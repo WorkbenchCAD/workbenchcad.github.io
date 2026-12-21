@@ -31,6 +31,12 @@ jobs:
           cp -a Upload_1/. _site/
           cp -a Upload_2/. _site/
           cp -a Upload_3/. _site/
+          # Adapt project-site URLs to the organization's root site.
+          find _site -type f \( -name '*.html' -o -name '*.xml' -o -name '*.txt' \) -exec sed -i 's|https://reyyan7062.github.io/workbench-cad/|https://workbenchcad.github.io/|g; s|/workbench-cad/|/|g' {} +
+          if grep -rE 'reyyan7062\.github\.io|/workbench-cad/' _site --include='*.html' --include='*.xml' --include='*.txt'; then
+            echo "Old deployment URL remains"
+            exit 1
+          fi
           touch _site/.nojekyll
           for file in index.html app.js data.js lessons.js v2.js style.css sw.js manifest.webmanifest sitemap.xml; do
             test -s "_site/$file"
