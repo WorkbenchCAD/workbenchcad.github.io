@@ -1,0 +1,27 @@
+name: Public website availability
+on:
+  schedule:
+    - cron: '23 14 * * 1,4'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-availability
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.repository == 'WorkbenchCAD/workbenchcad.github.io' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify production responses and indexing files
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://workbenchcad.github.io
+          curl --fail --silent --show-error --retry 2 --max-time 15 "$base/" | grep -qi 'Workbench'
+          curl --fail --silent --show-error --retry 2 --max-time 15 "$base/learn/" | grep -qi 'lesson'
+          curl --fail --silent --show-error --retry 2 --max-time 15 "$base/models/b01/" | grep -qi 'Sensor mounting blank'
+          curl --fail --silent --show-error --retry 2 --max-time 15 "$base/robots.txt" | grep -F 'Sitemap: https://workbenchcad.github.io/sitemap.xml'
+          curl --fail --silent --show-error --retry 2 --max-time 15 "$base/sitemap.xml" -o /tmp/sitemap.xml
+          python3 -c 'import xml.etree.ElementTree as E; assert len(E.parse("/tmp/sitemap.xml").getroot()) >= 145'
