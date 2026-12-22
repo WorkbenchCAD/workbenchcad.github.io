@@ -1,55 +1,84 @@
-name: Deploy Workbench CAD
+name: Workbench quality and Pages
 on:
+  pull_request:
+    branches: [main]
   push:
-    branches: ["main"]
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: Owner-approved release to production from main
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: workbench-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  quality:
+    if: github.repository == 'WorkbenchCAD/workbenchcad.github.io' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Validate geometry, JavaScript and progress behavior
+        run: |
+          python3 scripts/validate_geometry.py
+          python3 scripts/check_boolean_geometry.py
+          python3 scripts/check_model_pages.py
+          python3 tests/test_build_site.py
+          for file in Upload_1/*.js; do node --check "$file"; done
+          node tests/regression.cjs
+      - name: Build and check static content, internal links, accessibility and security basics
+        run: |
+          python3 scripts/build_site.py _site
+          python3 scripts/check_site.py _site
+
+  release-guard:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_production && github.ref == 'refs/heads/main' && github.repository == 'WorkbenchCAD/workbenchcad.github.io' && github.event.repository.visibility == 'public'
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require GitHub Pages reviewer protection
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 15 \
+            https://api.github.com/repos/WorkbenchCAD/workbenchcad.github.io/environments/github-pages \
+            | jq -e 'any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length > 0))' >/dev/null
+
   deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_production && github.ref == 'refs/heads/main' && github.repository == 'WorkbenchCAD/workbenchcad.github.io' && github.event.repository.visibility == 'public'
+    needs: [quality, release-guard]
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Assemble and validate static files
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p _site
-          cp -a Upload_1/. _site/
-          cp -a Upload_2/. _site/
-          cp -a Upload_3/. _site/
-          # Adapt project-site URLs to the organization's root site.
-          find _site -type f \( -name '*.html' -o -name '*.xml' -o -name '*.txt' \) -exec sed -i 's|https://reyyan7062.github.io/workbench-cad/|https://workbenchcad.github.io/|g; s|/workbench-cad/|/|g' {} +
-          if grep -rE 'reyyan7062\.github\.io|/workbench-cad/' _site --include='*.html' --include='*.xml' --include='*.txt'; then
-            echo "Old deployment URL remains"
-            exit 1
-          fi
-          touch _site/.nojekyll
-          for file in index.html app.js data.js lessons.js v2.js style.css sw.js manifest.webmanifest sitemap.xml; do
-            test -s "_site/$file"
-          done
-          test "$(find _site/learn -type f -name '*.html' | wc -l)" -ge 41
-          test "$(find _site/models -type f -name '*.html' | wc -l)" -ge 103
-          echo "Static content checks passed."
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/build_site.py _site
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: _site
-      - name: Deploy to GitHub Pages
+          retention-days: 1
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         id: deployment
-        uses: actions/deploy-pages@v5

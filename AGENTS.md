@@ -1,0 +1,32 @@
+# Workbench CAD maintenance instructions
+
+Canonical repository: https://github.com/WorkbenchCAD/workbenchcad.github.io
+
+Production: https://workbenchcad.github.io/
+
+Workbench is a free, independent, unofficial CAD learning site. Work in this repository only. Preserve the GitHub Pages origin, localStorage key `workbench-cad-v1`, version 1 backup compatibility and existing IDs for models, lessons and exams. Never read, commit, upload or request actual student progress backups, private notes, credentials, outreach identities or contact records. Use synthetic fixtures for testing.
+
+## Mandatory operating restrictions (all manual and automated runs)
+
+These restrictions apply before any tool call or other operation. They override routine backlog work and apply to every Workbench agent, CI change, automation and delegated task.
+
+- Maintain a strict $0 operating budget. Never purchase anything, activate a paid service, initiate a free trial that could convert into a paid subscription, modify billing settings/payment methods/subscription plans, call billable APIs or use paid credits. Only use verified no-additional-cost resources and existing included usage that is guaranteed to stop before paid credits. If an operation may incur cost, or its cost cannot be established, stop that operation immediately and report it. Never purchase or expand allowances to continue.
+- Operate exclusively in the Workbench workspace and the canonical public Workbench repository/website. Never access or modify Fuel Route, unrelated projects, personal documents, browser credentials, passwords, keychains, private progress records or unrelated files. Do not enumerate other projects or accounts. Use isolated synthetic test records and task-scoped, least-privilege access already granted. Never expand your own permissions or change account ownership, security settings, repository visibility or account settings.
+- Never expose, log, transmit or commit API keys, tokens, passwords, private information, personal learning records or outreach contacts. Do not seek credentials. If an accidental secret or private information is encountered, stop handling it, redact the report, and notify the owner without reproducing the value.
+- Never delete repositories or force-push Git history (including force-with-lease). Never automatically publish community posts or send outreach messages. Owner approval for communications is specific to the proposed activity; development automation must not send them.
+- Require explicit, contemporaneous owner approval before **every production deployment**, every new external integration, and every potentially destructive operation. Approval must cover the specific change/revision, destination and scope. Never self-approve or treat a schedule, prior approval, passing CI, a merge or an existing integration as release authorization. Only the owner may authorize and initiate production deployment. If approval or a protected release gate is missing, stop and report the blocker.
+- Perform routine development in the Workbench workspace with short-lived version-controlled branches, reproducible changes, synthetic data and automated tests. Never automatically merge. Keep automated jobs least-privileged, public/free, time-bounded and independent of deployment. Existing read-only public health checks are allowed within the verified free tier.
+- Consolidate nonurgent authorization requests in OWNER_ACTIONS.md for a single weekly owner review. For a suspected financial cost, imminent data exposure or destructive operation, stop the affected work and report immediately. Preserve safe pending work and do not circumvent a blocked control.
+
+## Every maintenance run
+
+1. Read this file, ROADMAP.md, BACKLOG.md, VALIDATION.md, OWNER_ACTIONS.md and recent CHANGELOG.md. Inspect current branch, pending PRs, remote head, CI and production availability. If an unfinished Workbench maintenance PR or dirty checkout exists, review its state; avoid overlapping edits and report blockers.
+2. Fetch the canonical repository and work from current `main` in one short-lived `maintenance/<task>` branch. Select the highest-priority eligible backlog item; prefer engineering/content accuracy, persistence and security, then accessibility and reliability, then discoverability. Respect owner approval gates. Limit each run to one coherent improvement.
+3. Read the existing implementation before editing. Reuse the existing static site layout, datasets and workflow; no competing site or repository. Preserve historic learning records, original IDs and unofficial branding. Use original exercises and publicly available topic objectives only. Avoid copied exam content or certification guarantees.
+4. Test with `python3 scripts/validate_geometry.py`, `python3 scripts/check_boolean_geometry.py`, `python3 scripts/check_model_pages.py`, `python3 tests/test_build_site.py`, `node tests/regression.cjs`, `node --check` for each app JS file, and `python3 scripts/build_site.py _site && python3 scripts/check_site.py _site` (use a new output directory if `_site` already exists). Inspect affected browser routes using synthetic data. Record results, limitations and exact validation evidence in VALIDATION.md when relevant. CAD workflow changes need actual rebuild evidence or remain explicitly pending. Never deploy without the explicit owner approval and protected release gate described above.
+5. Update backlog acceptance status, changelog and consolidated owner actions. Submit one PR for review when authorized access is available; wait for checks and fix recoverable failures. Never merge automatically. If repository write access is missing, preserve the branch and report the single blocker. Do not create a fork or alternate deployment.
+6. Apply every mandatory restriction throughout the run. No new accounts, analytics, fingerprints, advertising trackers, video marketing or automated outreach. Keep feedback public-safe, optional and self-directed.
+
+## Source layout
+
+`Upload_1/` contains the browser application, lesson index and static content. `Upload_2/` and `Upload_3/` contain static model pages. `scripts/build_site.py` assembles the existing three parts into the root site and generates the sitemap/social metadata. It rejects unexpected files, duplicate output paths and symlinks; changes to the explicit public-file boundary must be reviewed. Bump the service-worker cache version when the app shell changes. Keep static model feature schedules consistent with `Upload_1/data.js`. Never commit generated `_site/`.

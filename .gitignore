@@ -1,0 +1,13 @@
+_site/
+__pycache__/
+*.pyc
+
+# Local-only data and credential-shaped artifacts
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+workbench-progress-*.json
+workbench-recovery-*.json
