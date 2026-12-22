@@ -1,0 +1,35 @@
+name: CAD learning feedback
+description: Report a learning content correction, bug, exercise idea or accessibility issue.
+body:
+  - type: markdown
+    attributes:
+      value: This is a public GitHub issue. Please omit names, contact details, school details, personal learning records and private screenshots.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Incorrect engineering answer or drawing
+        - Broken feature
+        - Confusing explanation
+        - Suggested exercise
+        - Accessibility problem
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Lesson or exercise ID or Workbench page URL
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Expected behavior, observed behavior or suggestion
+      description: For a numerical correction, include units and a reproducible calculation if available.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps or relevant CAD/browser version (optional)
