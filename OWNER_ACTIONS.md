@@ -4,7 +4,7 @@ Nonurgent decisions are recorded here for one weekly review. Report possible fin
 
 | ID | Decision or dependency | When needed |
 |---|---|---|
-| OA-1 | Review the tested local maintenance branch through the owner’s existing authorized GitHub workflow. The connected account can read the canonical repository and the local Git client lacks authentication; no permissions may be expanded by the agent. | Highest priority |
+| OA-1 | Review the uploaded [maintenance branch](https://github.com/WorkbenchCAD/workbenchcad.github.io/tree/maintenance/project-foundation). The owner’s existing authenticated browser resolved upload access; the remote pending changes matched the tested local tree. Separate pull-request review and production approval remain pending. | Highest priority |
 | OA-2 | Provide access to appropriate existing, no-additional-cost CAD software or approve manual validation collaboration. | Before promoting content as CAD-verified |
 | OA-3 | Decide whether a verified free first-party search/host reporting integration is useful. New integrations require explicit approval and the same strict cost/privacy controls. | Optional after accuracy checks |
 | OA-4 | Approve a small organic pilot channel after engineering and accessibility milestones. Automated posts or outreach are prohibited; the owner handles publishing. | Before outreach |

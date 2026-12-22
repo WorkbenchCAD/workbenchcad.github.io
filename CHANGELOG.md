@@ -2,6 +2,7 @@
 
 ## Unreleased — operating restrictions and release protection (December 2026)
 
+- Uploaded the tested maintenance foundation to the isolated `maintenance/project-foundation` branch using the owner-authorized GitHub browser; verified the remote tree against the local source. Production is pending explicit owner review and approval.
 - Established strict zero-cost, project isolation, private-data, authorization and weekly owner review restrictions for every manual and automated run.
 - Prepared manual-only deployment with a required-reviewer configuration check, canonical public-repository guards and pinned official GitHub Actions revisions.
 - Added public-build file boundaries and synthetic tests against accidental publication of backups, unexpected files and symlinks.
