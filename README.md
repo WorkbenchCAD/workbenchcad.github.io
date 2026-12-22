@@ -1,2 +1,30 @@
-# workbench-cad
-Free independent CAD study companion — public beta.
+# Workbench CAD
+
+[Open Workbench CAD](https://workbenchcad.github.io/) — a free, independent CAD study companion in public beta. Learn modeling and design principles through 40 guided lessons, 102 original exercises and 10 unofficial timed practice exams.
+
+- [Fundamentals, CSWA and CSWP learning paths](https://workbenchcad.github.io/#curriculum)
+- [Model exercise library](https://workbenchcad.github.io/models/)
+- [Practice exams](https://workbenchcad.github.io/#exams)
+- [Mass properties checklist](https://workbenchcad.github.io/learn/mass-properties-checklist/) (unreleased until reviewed)
+- [Report an issue](https://github.com/WorkbenchCAD/workbenchcad.github.io/issues/new/choose)
+
+Workbench has no mandatory accounts, backend, paid APIs or tracking. Learning data is stored locally in the browser. Export private backups before clearing site data or changing browsers. Workbench is independent and unofficial, with no affiliation with SOLIDWORKS or Dassault Systèmes. Exercises and exams are original educational examples. Numerical validation checks geometry targets; actual CAD rebuilds and some drawing/workflow checks remain ongoing.
+
+## Develop the existing site
+
+Requirements: Python 3.9+ and Node.js 20+ (no package installation).
+
+```sh
+python3 scripts/build_site.py _site
+python3 scripts/check_site.py _site
+python3 scripts/validate_geometry.py
+python3 scripts/check_boolean_geometry.py
+python3 scripts/check_model_pages.py
+node tests/regression.cjs
+python3 tests/test_build_site.py
+python3 -m http.server 8765 --bind 127.0.0.1 --directory _site
+```
+
+Open `http://127.0.0.1:8765/`. Build to a new directory for each clean run. The existing upload folders are the source; `_site` is generated. GitHub Pages releases require explicit owner approval, manual workflow dispatch on main, successful quality checks and configured Pages required reviewers. Routine pushes and pull requests run quality checks without deploying. Standard GitHub-hosted runners are [free for public repositories](https://docs.github.com/en/actions/concepts/billing-and-usage); the workflow uses standard Ubuntu, timeouts of five minutes or less, no paid runners or extra retained artifacts, and one-day Pages artifact retention. The twice-weekly availability check is synthetic monitoring.
+
+Read [AGENTS.md](AGENTS.md) before working. See [ROADMAP.md](ROADMAP.md), [BACKLOG.md](BACKLOG.md), [VALIDATION.md](VALIDATION.md), [GROWTH.md](GROWTH.md), [OUTREACH.md](OUTREACH.md), [METRICS.md](METRICS.md), [CHANGELOG.md](CHANGELOG.md), and [OWNER_ACTIONS.md](OWNER_ACTIONS.md). [AUTOMATION.md](AUTOMATION.md) provides the recurring workflow prompt.

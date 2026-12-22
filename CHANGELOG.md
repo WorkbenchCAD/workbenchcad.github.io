@@ -1,0 +1,21 @@
+# Changelog
+
+## Unreleased — operating restrictions and release protection (December 2026)
+
+- Established strict zero-cost, project isolation, private-data, authorization and weekly owner review restrictions for every manual and automated run.
+- Prepared manual-only deployment with a required-reviewer configuration check, canonical public-repository guards and pinned official GitHub Actions revisions.
+- Added public-build file boundaries and synthetic tests against accidental publication of backups, unexpected files and symlinks.
+- Audited live repository protection and cost risks; no account settings or permissions changed. Updated the weekly automation and paused unattended starts pending a verifiable no-paid-credit control.
+
+## Unreleased — maintenance foundation (December 2026)
+
+- Established permanent project management, prioritized backlog, engineering validation, metrics, feedback and community strategy.
+- Added deterministic Pages assembly, full static sitemap, metadata and internal link checks, with standard GitHub Actions quality gates and scheduled production monitoring.
+- Recalculated all 162 signed-prism numerical targets, independently checked Boolean cross-sections, and compared 102 static model schedules with runtime data. Documented missing CAD rebuild evidence.
+- Added synthetic backup, storage, model drawing, readiness, exam scoring and timer regressions. Fixed failed-import in-memory replacement and clarified self-reported progress labels.
+- Added accessible progress bar labels and keyboard-focusable drawing scroll, a report draft and optional public issue form, an original mass properties checklist and descriptive page metadata.
+- Updated service-worker cache version while preserving the public URL and progress key/schema. Verified a synthetic browser lesson, timed exam and JSON export/import roundtrip; configured weekly local Codex maintenance.
+
+## Existing beta — baseline
+
+- Branded GitHub Pages root deployment, 40 guided lessons, 102 model exercises, 10 timed practice exams, static lesson/model routes and browser-only learning storage.
