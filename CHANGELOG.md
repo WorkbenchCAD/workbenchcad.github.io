@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — engineering validation review (23 December 2026)
+
+- Made model accuracy feedback, readiness and exam scoring use the same inclusive tolerance calculation, including a small allowance for binary floating-point rounding. Preserved scoring thresholds, answers, IDs and version 1 progress compatibility.
+- Strengthened Boolean validation with sampled feature containment and no-positive-volume-overlap checks, preventing tiny spurious Z slabs at decimal boundaries. Added tolerance boundary and static/interactive guide consistency regressions.
+- Improved the model preview default/reset orientation, grouped coincident drawing callouts, and clarified reproducible analytical/Boolean evidence versus the historical raster result and pending CAD rebuilds. Bumped the app-shell cache version.
+- Recorded merged Node.js 24 status, updated backlog and owner actions, and reviewed the separate automation responsibilities.
+
 ## Unreleased — GitHub Actions Node.js 24 migration (December 2026)
 
 - Updated both checkout steps to v7.0.1, configure-pages to v6.0.0 and upload-pages-artifact to v5.0.1 (its upload-artifact v7.0.1 dependency uses Node.js 24). Retained deploy-pages v5.0.1, which already uses Node.js 24.

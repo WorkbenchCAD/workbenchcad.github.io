@@ -1,5 +1,43 @@
 # Engineering validation and production audit
 
+## Technical maintenance review — 23 December 2026
+
+**Base revision:** canonical `main` [936eeac](https://github.com/WorkbenchCAD/workbenchcad.github.io/commit/936eeac7a3b7298a2d52385ca015327a44b70674). [PR #2](https://github.com/WorkbenchCAD/workbenchcad.github.io/pull/2) merged, [main quality run 51206749848](https://github.com/WorkbenchCAD/workbenchcad.github.io/actions/runs/51206749848) succeeded, and there were zero open PRs during the public review. The production homepage, feedback, lesson index, B01, robots and sitemap returned HTTPS 200. The public Pages environment had a required-reviewer rule. The existing repository connector reports read permission and `push=false`; the reviewed work is preserved locally and as a consolidated patch. Candidate deployment and remote CI remain pending authorized owner review.
+
+### Engineering content and mathematical checks
+
+| Area | Evidence and outcome |
+|---|---|
+| Lessons | Read all 40 original guides and concept answer explanations; no arithmetic discrepancy found in the reviewed worked examples. New automated test compares static lesson concepts, steps, examples and related model links against interactive guides and validates 40 concept answer indexes. |
+| Exercises and timed practice | Reused the existing 162-geometry dataset (102 library entries, 60 timed entries). Reviewed original core workflows and original/variant exam prompts against their stated target type. All ten exams contain six numerical and two conceptual questions; JS scoring regressions pass. Existing assembly, configuration and feature-workflow caveats still apply. |
+| Analytical targets | 162/162 pass with maximum absolute differences 0.000500000002 mm³ (rounding), 0.000049782 g and 0.000049600 mm from stored values. |
+| Independent Boolean geometry | 162/162 pass; maximum volume deviation 0.000951%, centroid deviation 0.000081 mm. New per-sampled-cross-section assertions check each cut is contained in existing material and each addition contributes its full width without overlap. Exact decimal Z endpoints remove phantom slabs (e.g. WP3-2, 12.6 + 9.45 = 22.05 mm). Synthetic overlapping addition and protruding cut each rejected by the new check. This is sampled mathematical evidence, with CAD feature applicability and topology still pending. |
+| Technical drawings | 102/102 static schedules match dimensions, operations, depth and density; 162 runtime SVG/schedule checks pass. Representative B01, B03, I09, A07 and A10 plan/front drawings visually inspected on desktop, along with the B03 mobile preview. The default/reset preview now projects positive Z upwards to make a boss visibly raised (B03). A10 and five related variants now group coincident F1/F2 callouts so both features can be read. Drawings and previews are schematic visual aids; exact dimensions remain in the schedule. |
+| Tolerances | Inclusive scoring boundaries could reject a mathematically valid exact limit because of binary rounding. Shared comparison now passes both limits, the 0.01 displayed-unit minimum, and rejects values 0.000001 past the limit at 0.01%, 1% and 5% for all 162 targets. Negative and zero reference values and actual 10-exam scoring are tested; model readiness retains its 1% ceiling. Existing IDs, actual values, attempt history and backup version remain intact. |
+| SOLIDWORKS evidence | No authorized SOLIDWORKS session was available or used. No actual sketches, feature tree, rebuild, configurations, mates, fit, interference or drawing files were generated. Earlier raster program/report unavailable; public wording now describes the reproducible analytic/Boolean checks and explicitly identifies prior raster evidence as historical. |
+
+Independent manual nominal calculations for representative models (millimeters, grams; uniform practice density):
+
+| ID | Formula or check | Independent result (agrees with target) |
+|---|---|---|
+| B01 | 64 × 38 × 8, aluminum 0.0027 g/mm³ | 19,456 mm³; 52.5312 g; centroid (32, 19, 4) mm |
+| B03 | 60 × 40 × 10 + 33 × 24 × 15 | 35,880 mm³; 96.876 g; centroid X 28.8411, Y 20, Z 9.1388 mm |
+| B04 | π(19² − 9²) × 24 | 21,111.5026 mm³; 165.7253 g |
+| B09 | 54 × 36 × 14 − 32 × 18 × 6; remaining floor 8 | 23,760 mm³; 64.152 g |
+| I09 | π(27² × 30 − 10² × 21 − 17² × 9), through bore plus wider 9 mm layer | 53,938.0043 mm³; 458.4730 g |
+| A07 | π(19² − 9²) × 22 + π9² × 84; collar and shaft separately | 40,727.6072 mm³; 319.7117 g; Z centroid 39.6242 mm; nominal travel 62 mm, clearance zero |
+| A08 | 92 × 54 × 8 + 24 × 30 × 19 + 43 × 30 × 19; target gap 39 − (10+24) | 77,934 mm³; 210.4218 g; X centroid 46.3474 mm; 5 mm gap; shifted overlap 1,140 mm³ |
+
+### Candidate browser and workflow verification
+
+- Local Node.js v24.20.0 and Python 3.9.6. Required geometry, Boolean, static model, three build-boundary tests, JS regressions, all five app JS syntax checks, assembly and public-site checks passed. Build generated 147 pages; checker validated 1,232 internal links. Output used a new ignored directory.
+- Isolated fresh Chrome profile, local loopback candidate origin, synthetic records only. Tested 20 routes at 320, 390, 768 and 1,440 CSS pixels (80 combinations); all had a main heading and no document-level horizontal overflow. Routes included home, onboarding, search, dashboard, curriculum, L01, L34, library, B01, I09, A07, A10, exams, history, diagnostics, tools, planner, log, about and privacy. Drawing container intentionally scrolls horizontally on mobile.
+- Mobile menu Escape restored focus; skip link focused main. Correct L01 answer and completion, B03 1% boundary attempt, WA1 answer/timer across actual reload and exam submission passed. Real v1 JSON download contained synthetic lesson and attempt records. Invalid import retained progress, valid import restored and added the synthetic lesson. Offline cached shell reload preserved progress and rendered the B01 route. Browser reported no runtime exceptions or external page requests in these flows.
+- Feedback route and public GitHub issue link verified without posting; draft textarea has a label, no submission form, no automatic external request and `form-action 'none'`. The public issue template has five expected categories and no requested identity or contact fields. GitHub publication would expose the account identity as explicitly described on the page. The public issue creation flow was not submitted.
+- Remaining limitations: actual device/browser matrix, assistive technology, comprehensive color-contrast and keyboard testing, all model projection visual inspections, cross-tab progress (source uses whole-state localStorage writes), disabled/quota storage in real browsers, cross-version service-worker activation and official external resource recheck were not completed. Existing synthetic failed-import tests pass. These items remain prioritized in BACKLOG.md.
+- Automation: PR quality, main quality, owner-dispatched protected release and public availability smoke have distinct responsibilities. The local weekly schedule is recorded as paused pending OA-6. No overlapping job or trigger requiring removal was identified; no schedule was started or added, and no release gate was weakened. No paid service, account settings, student records, outreach, merge or production deployment was involved.
+
+
 ## GitHub Actions Node.js 24 migration — 22 December 2026
 
 Canonical main `f81ecc0` had successful quality and deployment checks in runs [51126750270](https://github.com/WorkbenchCAD/workbenchcad.github.io/actions/runs/51126750270) and [51170906121](https://github.com/WorkbenchCAD/workbenchcad.github.io/actions/runs/51170906121), but their annotations identified Node.js 20 checkout, configure-pages and the uploader nested in upload-pages-artifact. Public homepage returned HTTP 200; the existing Pages environment had a required-reviewer rule. Both repository workflows were inspected; availability uses shell/Python only.
