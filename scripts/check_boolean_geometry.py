@@ -2,6 +2,7 @@
 """Independent x-interval Boolean cross-sections integrated over y and z."""
 import json
 import math
+from decimal import Decimal
 from validate_geometry import ROOT
 
 
@@ -63,12 +64,16 @@ def cut(intervals, new):
 
 
 def integrate(shapes, samples=1024):
-    z_edges = sorted({z for s in shapes for z in (s['z'],s['z']+s['t'])})
+    # Dataset dimensions denote decimal millimeters. Calculate coincident Z
+    # endpoints in decimal arithmetic before sampling to avoid phantom slabs.
+    prisms = [(s, float(Decimal(str(s['z']))),
+               float(Decimal(str(s['z']))+Decimal(str(s['t'])))) for s in shapes]
+    z_edges = sorted({z for _, lo, hi in prisms for z in (lo, hi)})
     volume = 0
     moments = [0,0,0]
     for z0,z1 in zip(z_edges,z_edges[1:]):
         z = (z0+z1)/2
-        active = [s for s in shapes if s['z'] < z < s['z']+s['t']]
+        active = [s for s, lo, hi in prisms if lo < z < hi]
         if not active:
             continue
         y_edges = sorted({y for s in active for y in y_extent(s)} | {p[1] for s in active if s['kind']=='polygon' for p in s['points']})
@@ -81,7 +86,17 @@ def integrate(shapes, samples=1024):
                 intervals = []
                 for s in active:
                     section = cross_section(s,y)
+                    before = sum(hi-lo for lo,hi in intervals)
+                    width = sum(hi-lo for lo,hi in section)
                     intervals = (add if s['op']=='+' else cut)(intervals,section)
+                    after = sum(hi-lo for lo,hi in intervals)
+                    # Signed-prism targets assume each cut is contained in existing
+                    # material and each addition has no positive-volume overlap.
+                    expected = width if s['op']=='+' else -width
+                    if not math.isclose(after-before, expected, rel_tol=1e-9, abs_tol=1e-8):
+                        raise ValueError(f'Feature {shapes.index(s)+1} ({s["op"]}): '
+                                         f'expected width change {expected:.9f}, '
+                                         f'actual {after-before:.9f} at y={y:.6f}, z={z:.6f}')
                 for lo,hi in intervals:
                     v = (hi-lo)*dy*(z1-z0)
                     volume += v
@@ -96,14 +111,17 @@ def main():
     worst_volume = worst_center = 0
     failures=[]
     for e in models:
-        volume, center = integrate(e['shapes'])
+        try:
+            volume, center = integrate(e['shapes'])
+        except ValueError as exc:
+            raise SystemExit(f'{e["id"]}: {exc}') from exc
         error = abs(volume-e['volume'])/e['volume']*100
         centroid = max(abs(a-b) for a,b in zip(center,e['com']))
         worst_volume = max(worst_volume,error)
         worst_center = max(worst_center,centroid)
         if error > .05 or centroid > .02:
             failures.append((e['id'],error,centroid))
-    print(f'{len(models)} Boolean cross-sections: max volume error {worst_volume:.6f}%; max centroid error {worst_center:.6f} mm')
+    print(f'{len(models)} Boolean cross-sections and sampled feature containment/non-overlap: max volume error {worst_volume:.6f}%; max centroid error {worst_center:.6f} mm')
     if failures:
         raise SystemExit(f'Boolean geometry discrepancies: {failures}')
 

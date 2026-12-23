@@ -1,27 +1,33 @@
 # Prioritized backlog
 
-Status key: Ready = eligible; Blocked = dependency or owner approval; Review = implemented on branch pending PR/CI; Done = verified and merged. Work on one eligible item per run.
+Status key: Ready = eligible; Blocked = dependency or owner approval; Review = implemented locally pending PR/CI; Done = verified and merged. Work on one eligible item per run.
 
 | Priority | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| P0 | Review maintenance branch and release protection | Owner reviews the uploaded isolated branch; checks green; owner configures protected Pages reviewer and main rules before deployment | Uploaded and tested locally; owner review and CI pending · OA-1, OA-5 |
-| P0 | Migrate GitHub Actions off Node.js 20 | All direct and composite action dependencies use Node.js 24, full SHA pins and release gates are retained, local and PR quality checks pass | Review · local suite passed; PR CI and future owner-approved deployment verification pending |
+| P0 | Review maintenance branch and release protection | Owner reviews the uploaded isolated branch; checks green; owner configures protected Pages reviewer and main rules before deployment | Foundation and Node.js 24 PRs merged; reviewer protection observed. Confirm main rules and approve any future release · OA-5 |
+| P0 | Migrate GitHub Actions off Node.js 20 | All direct and composite action dependencies use Node.js 24, full SHA pins and release gates are retained, local and PR quality checks pass | Done · PR #2 merged at 936eeac; main quality run 51206749848 passed. Release-only runtime verification pending · OA-9 |
 | P0 | Enforce zero-additional-cost automation | Owner confirms a hard no-paid-credit limit that covers scheduled starts; prompt restrictions verified; resume weekly run only when guaranteed | Blocked · OA-6 |
-| P0 | Actual CAD rebuild validation, starting with B01–B10 then intermediate/advanced cores and exam variants | Independent CAD file or reproducible feature tree, dimensions, density, mass/centroid and screenshot or written result per ID; identify workflow issues; no public proof claim without evidence | Ready when CAD software available |
-| P0 | Boolean geometry independent check | Check ordered geometric unions/cuts for all variants with independently integrated cross-sections; inspect feature-level containment and assembly CAD behavior | Cross-section comparison passed; feature-level CAD checks pending |
-| P0 | Drawing/static schedule cross-check | Map 102 static feature schedules to data, verify dimensions/density/depths and independently inspect schematic projections; fix mismatches with regression | All static schedules passed; projection visual review Ready |
-| P1 | Harden progress persistence | Test real browser reload and backup export/import with synthetic v1 history, disabled/quota storage, malformed import, active timer, concurrent tabs; no data loss | Synthetic real-browser roundtrip and logic checks pass; concurrent tabs and additional browser cases Ready |
-| P1 | Mobile and accessibility | Keyboard navigation, focus, forms, timer, contrast, screen reader and 320/390/768px layouts including drawings and controls; document WCAG gaps and fix critical findings | Ready |
-| P1 | Browser integration and offline update | Automated isolated browser smoke for all app routes, timers and import/export; check service worker updates and offline recovery; no stale shell after release | Ready |
-| P1 | Security and privacy | Review DOM escaping, import constraints, CSP and storage behavior; verify all requests are same-origin apart from explicit links; audit mixed content and public-file contents | Ready |
+| P0 | Actual CAD rebuild validation, starting with B01–B10 then intermediate/advanced cores and exam variants | Independent CAD file or reproducible feature tree, dimensions, density, mass/centroid and screenshot or written result per ID; identify workflow issues; no public proof claim without evidence | Blocked · no existing authorized CAD environment available in this run · OA-2 |
+| P0 | Boolean geometry independent check | Check ordered geometric unions/cuts for all variants with independently integrated cross-sections; inspect feature-level containment and assembly CAD behavior | Review · all 162 pass sampled feature containment and non-overlap checks; actual CAD checks pending |
+| P0 | Drawing/static schedule cross-check | Map 102 static feature schedules to data, verify dimensions/density/depths and independently inspect schematic projections; fix mismatches with regression | 102/102 static schedules match; five representative projections and preview reviewed; coincident dense callout fix Review; exhaustive projection review Ready |
+| P0 | Harden progress persistence | Test real browser reload and backup export/import with synthetic v1 history, disabled/quota storage, malformed import, active timer, concurrent tabs; no data loss | Single-tab browser reload, real v1 export/import and malformed input passed; concurrent tabs, quota/disabled storage in browser Ready |
+| P1 | Mobile and accessibility | Keyboard navigation, focus, forms, timer, contrast, screen reader and 320/390/768px layouts including drawings and controls; document WCAG gaps and fix critical findings | 80 Chrome route/viewport combinations, keyboard menu/focus and skip link passed; screen reader, contrast and physical devices Ready |
+| P1 | Browser integration and offline update | Automated isolated browser smoke for all app routes, timers and import/export; check service worker updates and offline recovery; no stale shell after release | Chrome cached shell and offline model navigation passed; update between versions and other browsers Ready |
+| P1 | Security and privacy | Review DOM escaping, import constraints, CSP and storage behavior; verify all requests are same-origin apart from explicit links; audit mixed content and public-file contents | Static checks and sample browser same-origin requests passed; full DOM/storage audit Ready |
 | P1 | External resource links | Check official links with redirects and confirm certification claims against current official objectives; avoid automated excessive requests | Ready |
 | P2 | Index and search visibility | Confirm deployed canonical, robots, sitemap and original useful reference page; periodically inspect indexing if owner approves a search dashboard | Review |
-| P2 | Feedback triage | Public issue form visible, account-free draft usable, five categories, no required identity fields; review public-safe reports weekly | Review |
+| P2 | Feedback triage | Public issue form visible, account-free draft usable, five categories, no required identity fields; review public-safe reports weekly | Draft, no form submission, identity warning, link and five issue categories verified; posting deliberately excluded |
 | P2 | Privacy-friendly metrics | Record confirmed numbers from permitted sources with period/definitions, or mark unavailable; approve any measurement service first | Blocked · OA-3 |
 | P2 | Community pilot | M2/M3 review, owner approves pilot channels, collect voluntary aggregate feedback and no personal records | Blocked · OA-4 |
 | P3 | New original learning content | One independently solved, clearly labeled, tested, accessible CAD concept/exercise per PR after accuracy work | Ready after P0 tasks |
 
-## Completed on this branch (review pending)
+## Maintenance review (23 December 2026)
+
+- P0 scoring precision: inclusive tolerance boundaries at 0.01, 1 and 5% now pass consistently across model feedback, readiness and exams. Regression covers all 162 targets and all ten exams. Review pending.
+- P0 engineering validation: sampled each feature contribution; checked 40 static/interactive lesson guides, workflow steps, model references and concept answer structure. Review pending.
+- P0 modeling evidence: prioritize B01–B10 actual SOLIDWORKS rebuilds before stronger accuracy claims. Document each independently with feature tree, material, mass/centroid, and tolerances.
+
+## Previously completed foundation (merged)
 
 - Permanent project instructions, roadmap, backlog, outreach, validation, metrics, change and owner action records.
 - All 162 signed-prism and independent Boolean cross-section checks passed; 102 model static feature schedules match runtime data.
