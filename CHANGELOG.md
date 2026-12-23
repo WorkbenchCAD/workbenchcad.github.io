@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — GitHub Actions Node.js 24 migration (December 2026)
+
+- Updated both checkout steps to v7.0.1, configure-pages to v6.0.0 and upload-pages-artifact to v5.0.1 (its upload-artifact v7.0.1 dependency uses Node.js 24). Retained deploy-pages v5.0.1, which already uses Node.js 24.
+- Preserved full commit SHA pins, the generated `.nojekyll` marker, read-only quality checks and owner-approved release gates. All local validation passed using Node.js 24.
+
 ## Unreleased — operating restrictions and release protection (December 2026)
 
 - Uploaded the tested maintenance foundation to the isolated `maintenance/project-foundation` branch using the owner-authorized GitHub browser; verified the remote tree against the local source. Production is pending explicit owner review and approval.

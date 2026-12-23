@@ -1,5 +1,20 @@
 # Engineering validation and production audit
 
+## GitHub Actions Node.js 24 migration — 22 December 2026
+
+Canonical main `f81ecc0` had successful quality and deployment checks in runs [51126750270](https://github.com/WorkbenchCAD/workbenchcad.github.io/actions/runs/51126750270) and [51170906121](https://github.com/WorkbenchCAD/workbenchcad.github.io/actions/runs/51170906121), but their annotations identified Node.js 20 checkout, configure-pages and the uploader nested in upload-pages-artifact. Public homepage returned HTTP 200; the existing Pages environment had a required-reviewer rule. Both repository workflows were inspected; availability uses shell/Python only.
+
+| Action | Selected revision and runtime |
+|---|---|
+| [`actions/checkout`](https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/action.yml) | v7.0.1, Node.js 24, both job references |
+| [`actions/configure-pages`](https://github.com/actions/configure-pages/blob/45bfe0192ca1faeb007ade9deae92b16b8254a0d/action.yml) | v6.0.0, Node.js 24 |
+| [`actions/upload-pages-artifact`](https://github.com/actions/upload-pages-artifact/blob/184611a949513b20f61dfa428290541c8711cfdf/action.yml) | v5.0.1, composite; pinned [`actions/upload-artifact` v7.0.1](https://github.com/actions/upload-artifact/blob/043fb46d1a93c77aae656e7c1c64a875d1fc6a0a/action.yml) uses Node.js 24 |
+| [`actions/deploy-pages`](https://github.com/actions/deploy-pages/blob/368f82528645a54fb793d4d04e342629a3f51346/action.yml) | Existing v5.0.1 pin, Node.js 24 |
+
+Local checks passed with Node.js v24.20.0 and Python 3.9.6. All 162 signed-prism targets and Boolean cross-sections passed (maximum Boolean volume error 0.000951%, centroid error 0.000081 mm); 102 static model feature schedules matched; three public-build boundary tests passed; synthetic JS regressions and all five app JS syntax checks passed; the build produced 147 public pages and the checker validated 1,232 links. The expected `.nojekyll` marker was the sole hidden build entry. Workflow comparison confirmed only action revisions/comments and the explicit hidden-file input changed; all direct pins are 40-character SHAs. The availability workflow, permissions, timeouts, quality commands and dispatch/reviewer gates were retained.
+
+The migration changes CI configuration only; browser routes and application source are identical to the baseline. Production deployment was not exercised. The Pages deploy action has a separately reported upstream [DEP0040 punycode warning](https://github.com/actions/deploy-pages/issues/434) in v5.0.1; confirmation of release-only runtime annotations awaits an owner-approved release. Standard public GitHub-hosted runners [have no usage charge](https://docs.github.com/en/actions/concepts/billing-and-usage); no added artifact, dependency service or paid resource is required.
+
 Baseline: canonical main commit `2e46809` (December 2026). Source contains 40 guided lessons, 30 core models, 72 variants, 60 timed-exam geometries, 10 practice exams (80 questions). This project is an educational beta.
 
 ## Verification evidence
