@@ -5,6 +5,7 @@ Status key: Ready = eligible; Blocked = dependency or owner approval; Review = i
 | Priority | Task | Acceptance criteria | Status |
 |---|---|---|---|
 | P0 | Review maintenance branch and release protection | Owner reviews the uploaded isolated branch; checks green; owner configures protected Pages reviewer and main rules before deployment | Uploaded and tested locally; owner review and CI pending · OA-1, OA-5 |
+| P0 | Migrate GitHub Actions off Node.js 20 | All direct and composite action dependencies use Node.js 24, full SHA pins and release gates are retained, local and PR quality checks pass | Review · local suite passed; PR CI and future owner-approved deployment verification pending |
 | P0 | Enforce zero-additional-cost automation | Owner confirms a hard no-paid-credit limit that covers scheduled starts; prompt restrictions verified; resume weekly run only when guaranteed | Blocked · OA-6 |
 | P0 | Actual CAD rebuild validation, starting with B01–B10 then intermediate/advanced cores and exam variants | Independent CAD file or reproducible feature tree, dimensions, density, mass/centroid and screenshot or written result per ID; identify workflow issues; no public proof claim without evidence | Ready when CAD software available |
 | P0 | Boolean geometry independent check | Check ordered geometric unions/cuts for all variants with independently integrated cross-sections; inspect feature-level containment and assembly CAD behavior | Cross-section comparison passed; feature-level CAD checks pending |
