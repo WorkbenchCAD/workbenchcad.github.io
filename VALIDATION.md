@@ -1,5 +1,9 @@
 # Engineering validation and production audit
 
+## Release guard authentication repair — 25 December 2026
+
+Main d9f60712642e5ebd76a8746ec0b230e9d3808dbb was merged and quality passed in workflow run 51913554225; release-guard failed with HTTP 403 from an unauthenticated environment API request and deployment was skipped. Changed only the guard authentication, job-scoped Actions read permission and failure messages. Bash syntax and mocked API tests passed: configured reviewer succeeds; missing/empty reviewers, malformed response and HTTP failure all fail closed. Real authenticated environment API access will be verified on the next owner-initiated main deployment. No protection settings changed and no deployment initiated.
+
 ## Integrated UX and CSWA review — 25 December 2026
 
 Verified GitHub main is 86e29add361a5d5217abfe72f7ab80dfb996a433; applied the integrated patch to a clean local checkout of that exact commit. Corrected malformed numeric exam data-answer attributes and reconciled overlapping test fixtures with the retained UX behavior (blank input does not overwrite the prior result). Independently recomputed the fixture plate mass and centroid: original 99.345 g, (−0.131, 0, 5.926) mm; edited 96.698 g, (−0.281, 0, 5.895) mm. Skipping the negative-X pocket leaves negative X centroid, not positive X. Regression tests cover both results.

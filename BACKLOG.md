@@ -1,5 +1,9 @@
 # Prioritized backlog
 
+## Release guard authentication · review pending
+
+- P0 deployment reliability · Workflow run 51913554225 passed quality but failed unauthenticated environment API verification with HTTP 403. Authenticated read-only guard fix and five fail-closed fixture checks completed; review PR and owner-initiated release pending.
+
 ## CSWA rebuild practice · review pending
 
 - Review · Added an original two-state elliptical plate rebuild to Concept diagnostic. The learner checks a skipped circular pattern, blind depth, mass and centroid, then follows targeted lesson links. Browser and CAD verification pending.

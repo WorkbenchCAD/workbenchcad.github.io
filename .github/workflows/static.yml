@@ -46,14 +46,27 @@ jobs:
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    permissions:
+      actions: read
     steps:
       - name: Require GitHub Pages reviewer protection
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --max-time 15 \
-            https://api.github.com/repos/WorkbenchCAD/workbenchcad.github.io/environments/github-pages \
-            | jq -e 'any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length > 0))' >/dev/null
+          if ! environment_json="$(curl --fail --silent --show-error --max-time 15 \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/WorkbenchCAD/workbenchcad.github.io/environments/github-pages)"; then
+            echo "::error::Unable to verify github-pages reviewer protection through the GitHub API; deployment remains blocked."
+            exit 1
+          fi
+          if ! jq -e 'any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length > 0))' >/dev/null <<<"$environment_json"; then
+            echo "::error::github-pages must have at least one required reviewer. Deployment remains blocked."
+            exit 1
+          fi
+          echo "GitHub Pages required reviewer protection verified."
 
   deploy:
     if: github.event_name == 'workflow_dispatch' && inputs.deploy_production && github.ref == 'refs/heads/main' && github.repository == 'WorkbenchCAD/workbenchcad.github.io' && github.event.repository.visibility == 'public'
