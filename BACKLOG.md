@@ -1,11 +1,21 @@
 # Prioritized backlog
 
+## CSWA rebuild practice · review pending
+
+- Review · Added an original two-state elliptical plate rebuild to Concept diagnostic. The learner checks a skipped circular pattern, blind depth, mass and centroid, then follows targeted lesson links. Browser and CAD verification pending.
+
+## Answer entry review
+
+- P0 scoring and persistence · Review. Model answers use the existing inclusive tolerance with a 1% readiness cap. Synthetic v1 saves retain historical minutes.
+- P1 mobile and accessibility · Review. Numeric labels, exam navigation and focus requests have regression coverage. Browser layout and assistive technology checks remain pending.
+
 Status key: Ready = eligible; Blocked = dependency or owner approval; Review = implemented locally pending PR/CI; Done = verified and merged. Work on one eligible item per run.
 
 | Priority | Task | Acceptance criteria | Status |
 |---|---|---|---|
 | P0 | Review maintenance branch and release protection | Owner reviews the uploaded isolated branch; checks green; owner configures protected Pages reviewer and main rules before deployment | Foundation and Node.js 24 PRs merged; reviewer protection observed. Confirm main rules and approve any future release · OA-5 |
 | P0 | Migrate GitHub Actions off Node.js 20 | All direct and composite action dependencies use Node.js 24, full SHA pins and release gates are retained, local and PR quality checks pass | Done · PR #2 merged at 936eeac; main quality run 51206749848 passed. Release-only runtime verification pending · OA-9 |
+| P0 | Learning experience overhaul | One numeric field per model, no manual time input, specific measurement guidance, clear navigation, preserved v1 records and browser/layout validation | Review · implemented and local tests pass; browser execution blocked; PR and release pending · OA-10 |
 | P0 | Enforce zero-additional-cost automation | Owner confirms a hard no-paid-credit limit that covers scheduled starts; prompt restrictions verified; resume weekly run only when guaranteed | Blocked · OA-6 |
 | P0 | Actual CAD rebuild validation, starting with B01–B10 then intermediate/advanced cores and exam variants | Independent CAD file or reproducible feature tree, dimensions, density, mass/centroid and screenshot or written result per ID; identify workflow issues; no public proof claim without evidence | Blocked · no existing authorized CAD environment available in this run · OA-2 |
 | P0 | Boolean geometry independent check | Check ordered geometric unions/cuts for all variants with independently integrated cross-sections; inspect feature-level containment and assembly CAD behavior | Review · all 162 pass sampled feature containment and non-overlap checks; actual CAD checks pending |

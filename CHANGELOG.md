@@ -1,4 +1,24 @@
+## Integrated review candidate — local checks passed
+
+- Merge of the previous answer-entry/CSWA patch and the learning-experience redesign; cache updated to v2.3.0-beta. Applied to the confirmed main commit and corrected exam input binding, conflicting regression assertions, and the diagnostic X-centroid signs. Browser smoke, actual CAD rebuild, hosted PR review, and owner-initiated release remain pending.
+
 # Changelog
+
+## CSWA rebuild practice · review pending
+
+- Added an original two-state elliptical plate rebuild to Concept diagnostic. The learner checks a skipped circular pattern, blind depth, mass and centroid, then follows targeted lesson links. Browser and CAD verification pending.
+
+## Unreleased — model and exam answer entry
+
+- Derive model status from the requested mass or X coordinate. Preserve historical minutes while removing manual exercise timing from readiness.
+- Show absolute error and tolerance in the requested units. Identify current and answered exam questions, focus the new prompt and enlarge mobile controls.
+- Update the shell cache to v2.3.0-beta and extend synthetic regressions.
+
+## Unreleased — Learning experience (December 2026)
+
+- Refined public learning paths, navigation, layout, contrast, keyboard focus and mobile/tablet styling.
+- Replaced model attempt forms with a single measured number and automatic correctness feedback; removed manual time inputs while preserving version-1 records, notes and timed exams.
+- Added answer-specific SOLIDWORKS measurement directions and optional browser smoke test. See UX_REVIEW.md for evidence and remaining browser/CAD verification gates.
 
 ## Unreleased — engineering validation review (23 December 2026)
 
