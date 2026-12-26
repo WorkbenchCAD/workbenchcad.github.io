@@ -15,3 +15,7 @@ Review milestones monthly during recurring development. Keep the operating targe
 ## Product reset — December 26
 
 Prioritize depth and real CAD-backed geometry over growth. See [PRODUCT_REBUILD.md](PRODUCT_REBUILD.md) for official objective mapping, prioritized projects and release gates. The expanded four-project, nine-state advanced lab is a review candidate, not completion of the full rebuild. See [CAD_LEARNING_RESEARCH.md](CAD_LEARNING_RESEARCH.md) for the research-to-design rubric. Next technical priority: independently validated assembly mates and more complex features.
+
+## Transferable CAD course
+
+Six-module dependency sequence across all 40 existing lesson IDs, from no-experience onboarding to project documentation. Practice first, optional certification index second. Next: visual sketch/constraint tutorials, additional independently reconstructed drawings, real native assembly verification and novice testing.

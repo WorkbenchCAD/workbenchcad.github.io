@@ -17,4 +17,6 @@ Nonurgent decisions are recorded here for one weekly review. Report possible fin
 
 | OA-11 | Review the new advanced lab on narrow/desktop screens; have all nine native SOLIDWORKS states independently modeled and check drawing completeness plus removed sections, reference frame, feature-tree edits and reversible configuration/suppression behavior. Review precise asset allowlist. No outreach or deployment until these gates are reviewed. | Before advanced lab release |
 
+| OA-12 | Verify beginner course routes and next/previous navigation in a browser, actual workflows in the four documented applications (including version-specific command names), task outcomes and independent novice testing. | Before promoting the course as complete |
+
 Merging a PR or passing CI is not approval to deploy. Every production deployment, new external integration and potentially destructive operation requires specific owner approval. No separate external outreach messages, accounts, subscriptions or paid resources are authorized.

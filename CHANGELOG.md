@@ -12,6 +12,12 @@
 
 # Changelog
 
+## Unreleased — Transferable CAD course
+
+- Expand all 40 lessons with detailed instruction, hands-on tasks, expected results and troubleshooting; group into six progressive learning modules, with new first-time setup and cross-product tool guidance.
+- Generate enriched static lesson pages from the same source; preserve IDs and v1 records, separate study completion from quiz recall, and retain an optional certification index.
+- 34 additional CAD-kernel geometry states checked against analytic volumes/centroids. Native software workflow/learner checks pending.
+
 ## Unreleased — Research-based expansion (26 December 2026)
 
 - Add configurable drafted enclosure, shelled body, rib, chamfered mirrored posts, blind cuts, driven parameters and three configuration states; now four projects/nine CAD solids.

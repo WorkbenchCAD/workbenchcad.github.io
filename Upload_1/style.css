@@ -195,3 +195,14 @@ input:not([type=checkbox]):not([type=radio]),textarea,select,.numeric-field{bord
 .lab-tree{list-style:none;padding:0;margin:12px 0}.lab-tree li{display:flex;align-items:center;gap:10px;padding:10px 10px;border-bottom:1px solid var(--line);font-size:14px}.lab-tree li>span{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:6px;background:var(--accentsoft);color:var(--accent);font-weight:700;flex-shrink:0}
 .lab-source-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lab-source-list>div{padding:12px;border:1px solid var(--line);border-radius:7px}.lab-source-list a{font-weight:650}.lab-source-list p{font-size:13px;color:var(--muted)}
 @media(max-width:670px){.lab-grid,.lab-source-list{grid-template-columns:minmax(0,1fr)}.lab-mode-label{flex-basis:100%}.lab-mode button,.lab-sheet-tabs button{flex:1 1 140px}.lab-mode-help{flex-basis:100%}}
+
+/* Transferable CAD course: study sequence, tool equivalents and practice. */
+.study-path{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.study-module{display:flex;flex-direction:column;gap:8px}.study-module h2{font-size:19px;line-height:1.25;margin:0}
+.study-module p{margin:0;color:var(--muted)}.study-module ol{margin:8px 0 14px;padding-left:23px;line-height:1.55}
+.study-module li{padding:5px 0;border-bottom:1px solid var(--line)}.study-module li span{margin-left:8px}.study-module .button{align-self:flex-start;margin-top:auto}
+.study-lesson p{line-height:1.65}.study-lesson h2{margin-top:0}
+.study-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.study-tools>div{border:1px solid var(--line);border-radius:7px;padding:10px}.study-tools p{font-size:13px;margin:4px 0 0;color:var(--muted)}
+.study-reveal{border-top:1px solid var(--line);padding:12px 0}.study-reveal summary{font-weight:700;color:var(--accent);cursor:pointer}.study-reveal p{margin-bottom:4px}
+.study-refs{list-style:none;padding:0;margin:0}.study-refs li{padding:9px 0;border-bottom:1px solid var(--line)}.study-refs li span{display:block;font-size:12px;color:var(--muted)}
+@media(max-width:670px){.study-path,.study-tools{grid-template-columns:minmax(0,1fr)}}

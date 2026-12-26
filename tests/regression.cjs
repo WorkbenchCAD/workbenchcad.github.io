@@ -43,7 +43,21 @@ for (const [id, guide] of Object.entries(context.window.LESSON_GUIDES)) {
 }
 vm.runInContext(`
   assert.equal(KEY, 'workbench-cad-v1');
-  assert.match(home(), /Start learning/);
+  assert.match(home(), /Start from zero/);
+  assert.equal(studyOrder().length,40);
+  assert.equal(new Set(studyOrder().map(l=>l.id)).size,40);
+  assert.equal(studyOrder()[0].id,'L01');
+  assert.equal(studyOrder()[1].id,'L25');
+  assert.equal(studyOrder().at(-1).id,'L40');
+  assert.match(onboarding(), /Make your first sketch/);
+  assert.match(lessonPage('L01'), /go:lesson:L25/);
+  for (const l of studyOrder()){
+    const out=lessonPage(l.id);
+    assert.equal(window.CAD_STUDY[l.id].length,4);
+    assert.ok(window.CAD_STUDY[l.id].every(t=>t.length>75));
+    assert.equal(window.CAD_TOOLS.filter(r=>r[1].split(' ').includes(l.id)).length,1);
+    for(const re of [/Hands-on build/,/Check your result/,/Troubleshoot common problems/,/Autodesk Fusion/,/Onshape/,/FreeCAD/,/SOLIDWORKS/])assert.match(out,re);
+  }
   assert.match(curriculum(), /Jump to a learning path/);
   assert.match(lessonPage('L01'), /aria-pressed="false"/);
   assert.match(exercise('B01'), /id="model-feedback" role="status" aria-live="polite"/);

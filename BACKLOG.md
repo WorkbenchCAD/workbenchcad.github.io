@@ -1,5 +1,10 @@
 # Prioritized backlog
 
+## P0 — Transferable CAD curriculum
+
+- Review · All 40 existing lessons expanded into six dependency-ordered modules, original hands-on tasks, analytical outcomes, troubleshooting, cross-CAD equivalent commands and official reference links. No-JS static lesson rendering uses the same source. Correct quizzes no longer automatically mark a lesson studied; historical completion preserved.
+- Blocked · Native verification in all four CAD applications, actual learner usability, drawing and assembly rebuilds; continue native exercise validation before outreach.
+
 ## P0 — Product reset after CSWP learner feedback
 
 - Review · Four original advanced lab projects, nine CAD-kernel valid B-reps, eight HLR/removed-section sheets, independent volume checks, STEP results, detailed workflows, guided/challenge modes, parameter and configuration revisions, and mass/centroid feedback. Research-driven enclosure includes draft, shell, rib, chamfer, mirror and blind holes.

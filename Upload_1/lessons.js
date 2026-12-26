@@ -44,3 +44,284 @@ L40:['A portfolio documents the engineering process, not just final renders. Rec
 window.EXTRA_LESSONS=[
 ['L25','Units and conversion','Materials and mass properties',0],['L26','Construction geometry','Sketch & dimensions',0],['L27','Offsets and converted entities','Sketch & dimensions',0],['L28','Hole geometry','Feature conditions',0],['L29','Shell and wall thickness','Feature conditions',1],['L30','Sweeps and lofts','Feature conditions',1],['L31','Draft and ribs','Design intent',1],['L32','Multi-body modeling','Assemblies',1],['L33','Mirrors and symmetry','Patterns',1],['L34','Drawing tolerances','Engineering drawings',1],['L35','Degrees of freedom','Assembly mates',1],['L36','Configuration tables','Configurations',2],['L37','Reference frames','Coordinate systems',2],['L38','Rebuild troubleshooting','Design modifications',2],['L39','Engineering validation','Mass properties',2],['L40','Design portfolio workflow','Design intent',2]
 ];
+
+/* Transferable CAD study: original practical labs; native execution pending. */
+window.CAD_STUDY = {
+  "L01": [
+    "A sketch is a two-dimensional coordinate system placed on a plane. Lines, arcs and circles define boundaries; shaded closed regions normally indicate areas usable for solid features. A rectangle consists of four endpoints joined in a loop. Its horizontal/vertical relations control orientation, dimensions control size, and a relation to the origin controls location. Do not try to make it precise by dragging with the mouse.",
+    "Open a new part, design or Part Studio. In FreeCAD create a PartDesign Body first. Set length units to mm; start a sketch on the XY plane. Draw a corner rectangle starting at the origin, dimension it 60 × 40, apply horizontal/vertical and coincident relations as needed. Finish the sketch and switch between top and isometric views. Reopen it and edit width to 70.",
+    "The sketch has four connected edges and one closed region; the opposite corner moves from (60,40) to (70,40), origin stays fixed. Check the solver indicates no unintended freedom. Restore 60.",
+    "If a rectangle slides, constrain one corner to the origin. If no region appears, zoom into corners and join endpoints; construction edges do not close a solid profile. Colors differ across tools, so check solver status rather than assuming a color means fully defined."
+  ],
+  "L02": [
+    "A free circle on a plane has three scalar freedoms: X center, Y center and radius. An equal constraint ties two radii together, so one driving diameter controls both. Reference or driven dimensions display measured values without adding constraints. Constraints should encode functional relationships rather than fixing every entity.",
+    "Sketch two circles centered at (15,20) and (45,20) mm. Locate one center using X/Y dimensions, align the centers horizontally, dimension their spacing 30, constrain radii equal, and drive the first diameter to 10. Edit the driving diameter to 14.",
+    "Both diameters become 14; centers stay 30 apart. Before the equal relation, the second radius should have had one free degree of freedom. Add a driven diameter to confirm.",
+    "If the solver reports redundant dimensions, remove the second driving diameter or the redundant center-Y dimension. Do not fix both circles as a shortcut; a fixed curve cannot respond to your intended edit."
+  ],
+  "L03": [
+    "An extrusion is the constant cross-section of a profile carried along a straight line. Choose add, remove or new body deliberately. Blind length measures from the starting plane, while through-all cuts continue through the target material. Symmetric extent may be expressed as total length or distance per side depending on software; inspect the preview.",
+    "Use the 60 × 40 rectangle from L01 to create a 10 mm solid in +Z. On its top sketch a Ø10 circle at (30,20); remove through all toward −Z. Edit base thickness from 10 to 15. The hole should remain through.",
+    "Original volume is 24,000 − 250π ≈ 23,214.602 mm³; edited volume is 36,000 − 375π ≈ 34,821.903 mm³. One body. Inspect the bottom opening and section.",
+    "If two solid bodies exist, check new body versus union/add. If the hole stops at 10 mm after revision, its cut was blind. If the preview adds a cylinder, switch the operation to remove."
+  ],
+  "L04": [
+    "A revolve is ideal for rotational symmetry: radial coordinate determines distance from the axis, axial coordinate determines length. The sketch must not cross the axis in a way that creates overlapping volume. A ring can be revolved from a rectangular radial interval rather than created from two separate cylinders.",
+    "On an axial plane draw a rectangle spanning radius 6 to 15 and axial length 20, with a construction axis at radius 0. Revolve 360°. Edit the inner radius from 6 to 8 without moving the outer edge. Then open the advanced bushing project.",
+    "Outer diameter 30, inner diameter 12 then 16; length 20. Volumes: 3,780π ≈ 11,875.220 mm³ then 3,220π ≈ 10,115.928 mm³. The bore is continuous.",
+    "If the revolve is solid, check that the inner edge does not touch the axis. If tool reports self-intersection, keep the section entirely to one side. Confirm the selected axis and angle rather than using a random model edge."
+  ],
+  "L05": [
+    "An edge fillet adds or removes a curved blend depending on whether the corner is concave or convex. A chamfer uses a flat bevel. These are normally secondary features; placing them late often avoids changing the faces needed by the main geometry. An equal-distance 45° chamfer removes a right-triangular cross-section from a perpendicular external edge.",
+    "Create a 40 × 30 × 10 block. Apply R3 fillets to its four vertical edges only. Save a second version of the sharp block and apply 3 mm equal-distance chamfers to those same edges. Inspect top view and measure thickness.",
+    "Filleted volume = (1200 − 4(9 − 9π/4)) × 10 ≈ 11,922.743 mm³. Chamfered volume = (1200 − 4×4.5) × 10 = 11,820 mm³. Thickness remains 10.",
+    "If top rim is rounded, the wrong edges were selected. If an R30 fillet fails, adjacent edges may collide. Reduce radius or revise the design; a failure is useful geometric information."
+  ],
+  "L06": [
+    "Datum planes, axes and points permit sketches at locations not coinciding with existing faces. An offset plane translates; an angled plane rotates about a line; a plane normal to a path supports sweep profiles. Referencing an original datum plus a dimension is often more stable than attaching to a small finishing face.",
+    "Create an XY-based 50 × 30 × 12 block from Z0. Add a plane offset +12 from XY, link offset to block height if supported, and sketch a centered 20 × 10 rectangle there. Extrude +8 and merge. Change height to 16 and update the plane through its parameter.",
+    "Total height 20 then 24; the upper pad remains attached. Original volume 19,600 mm³; revised 25,600 mm³. Check the plane's normal and location.",
+    "If the pad floats or cuts into the base, correct the sign or extent of the plane. An arbitrary offset is not automatically linked to thickness; explicitly use the same variable or reference."
+  ],
+  "L07": [
+    "Design intent is a list of what stays fixed and what varies. A center-based sketch keeps its center when width changes, whereas a corner-based sketch keeps its corner. Equal, symmetry and formula constraints encode these choices. The downstream geometry should respond without hand repair.",
+    "Build a centered 80 × 40 × 8 plate with two Ø8 through holes on Y=0, each 10 mm from its closest X end. Use symmetry and a dimension or an equation x = W/2 − 10. Edit W to 100 and restore 80.",
+    "Centers (−30,0),(30,0), then (−40,0),(40,0). Edge distance remains 10. Volume at W80 = 25,600 − 256π ≈ 24,795.752 mm³.",
+    "If only one hole moves, inspect its location relation. If both remain at fixed X coordinates, replace absolute offsets with the edge-relative design intent. Restore original dimensions to test reversibility."
+  ],
+  "L08": [
+    "Plan features from broad stable volumes to local detail: base, primary openings, repeated features, finishing edges. A feature tree is a computation sequence, not just a list of shapes. A later sketch referencing a removed or replaced edge may fail when its parent changes.",
+    "Create a 70 × 30 × 8 plate centered at origin, add two Ø6 through holes at X=±25, Y=0, then chamfer the four vertical exterior corners 2 mm. Change length to 90; keep hole offsets 10 from ends, and restore.",
+    "The hole centers move to ±35, the four corner bevels remain 2 and thickness 8. Suppress chamfers and confirm holes still exist; unsuppress and rebuild.",
+    "If the hole sketch depends on a chamfer edge, reorder only if dependencies permit, or redefine from the stable origin and variables. Fix the earliest failing feature first."
+  ],
+  "L09": [
+    "A pattern is a geometric transform of a seed feature. Linear patterns use a direction and pitch; circular patterns use an axis and angle. Distinguish pitch from total extent: n equally spaced locations occupy (n−1)p along a line. A full circle normally has n unique locations, not a duplicated 360° endpoint.",
+    "Build a 100 × 30 × 6 plate; place a Ø6 through seed at (10,15) from a lower-left origin. Repeat five total instances along X with 20 mm pitch. Change seed diameter to 8. Check pattern preview and target body.",
+    "Centers X=10,30,50,70,90. Original volume 18,000 − 270π ≈ 17,151.770 mm³. Revised 18,000 − 480π ≈ 16,492.036 mm³. End clearances stay symmetric.",
+    "If count is six, the tool may count copies rather than total instances. If four holes appear, inspect skipped instances. If spacing changes, determine whether the input means total span or pitch."
+  ],
+  "L10": [
+    "Volume is purely geometric; mass requires material density. Density 2.70 g/cm³ equals 0.00270 g/mm³ or 2700 kg/m³. Some applications display mass in kg while the model uses mm. Convert output units before comparing. Material appearance is not the same as physical density.",
+    "Create a 50 × 40 × 10 block. Measure volume, then assign a density of 0.00270 g/mm³ if your CAD permits it. Change material density to 0.00785 g/mm³ without changing geometry; compare values or compute mass from measured volume.",
+    "Volume stays 20,000 mm³. Masses 54 and 157 g, respectively. If CAD cannot set precise density, use measured volume × specified density and label the result calculated.",
+    "If values differ by 1000, check kg/g and cm³/mm³. If volume is wrong, solve geometry before density. Confirm the reported properties include only the intended solid(s)."
+  ],
+  "L11": [
+    "A part describes geometry; an assembly describes instances of parts and relative transforms. Identical parts may be reused many times without duplicating their definition. Components can have separate local coordinate frames. Ground one component so all comparisons use a stable assembly frame.",
+    "Create two separate models: base 80 × 40 × 10 and slider 20 × 20 × 10. Insert both into an assembly (or separate components in Fusion). Ground the base; position the slider on top and retain one intended X translation with a slider/prismatic relationship or equivalent constraints.",
+    "Slider remains above the base and can translate along X only. Drag and inspect its orientation. If your software lacks assembly tools, document the intended joint on paper; this is not a completed mate test.",
+    "Do not merge the two solids to represent an assembly. If the slider floats, ground only the base and inspect selected joint frames. Do not ground both components just to remove instability."
+  ],
+  "L12": [
+    "A rigid part can translate in X/Y/Z and rotate about X/Y/Z. A cylindrical alignment leaves axial translation and rotation, while a revolute joint leaves only rotation. A slider leaves only one translation. Different CAD systems encode this through multiple geometric constraints or a single joint between local frames.",
+    "Make a Ø10 × 40 pin and a sleeve with outer Ø24, inner Ø10, length 15. Insert as separate components, ground sleeve, align axes. Add an axial-position constraint or choose a revolute joint to preserve rotation while preventing translation.",
+    "Before axial positioning, axial motion and rotation may remain. After revolute alignment, drag should permit only rotation. Nominal zero clearance is idealized geometry, not a manufacturable fit recommendation.",
+    "If all motion vanishes, check lock rotation/rigid options. If the pin flips, inspect frame orientation and offset. For physical fit, specify tolerances separately rather than assuming exact matching diameters."
+  ],
+  "L13": [
+    "The centroid is an area or volume weighted average of location. Uniform-density center of mass matches volume centroid. A hole subtracts both volume and volume times its center, so an off-center removal moves center of mass away from the hole. Coordinates must use the same origin as the drawing.",
+    "Model 60 × 40 × 10 from lower-left (0,0,0); cut Ø20 through centered (45,20). Measure mass centroid using the original axes. Move the hole center to X=15 and repeat.",
+    "X centroid = (24,000×30 − 1000π×45)/(24,000−1000π) ≈ 27.741 mm; at X15 it is ≈32.259 mm. Y=20, Z=5 both cases.",
+    "If X sign or offset differs, check whether you measured from the center rather than lower-left origin. Use the same reference frame, even when the physical geometry has not moved."
+  ],
+  "L14": [
+    "Orthographic drawings use parallel sight lines. Front, top and side views share projected dimensions; isometric views aid spatial reasoning but not dimension measurement. Hidden lines show obscured edges, centerlines locate axes, and hatching indicates sectioned material. First- and third-angle placement differ: read the projection convention before interpreting views.",
+    "Build a 50 × 30 × 12 block and add a Ø10 blind hole from top, depth 7, centered on the block. Create a drawing from the part with top and front views, plus a central section through the hole. Dimension size, diameter and depth; label mm and projection convention.",
+    "Top view has outer rectangle and circle; section reveals a 5 mm floor beneath the hole. Front view alone cannot establish the hole diameter. Confirm all dimensions can be recovered without measuring the image.",
+    "Do not represent the blind hole as through. Verify the cut plane passes through its center. If hidden edges and section hatch are confusing, compare against the advanced lab section sheets and MIT drawing guide."
+  ],
+  "L15": [
+    "Modification is a design test rather than a new model. First classify features that follow the change, features that retain their original size and references that must move with parents. Preserve the original snapshot before editing so the result can be compared and restored.",
+    "Use L07 or WB-A01. Write a short before/after dimension table. Change one driver first, rebuild; record the result; then change other required parameters one at a time. Reopen the baseline or restore parameters.",
+    "All intended unchanged dimensions survive, features remain valid and the original mass returns after restoration. For L07, W100 centers ±40 then ±30 at W80.",
+    "If a change produces a different number of bodies or missing holes, inspect the first failure. Do not delete the whole tree or import a STEP result to pass the revision task."
+  ],
+  "L16": [
+    "Fluency means performing an accurate workflow predictably, not maximizing speed before understanding geometry. Split your work into interpreting requirements, selecting datum/strategy, sketching, modeling, validation and revision. Deliberately reserve validation time.",
+    "Choose a model you have not seen in the library. Write the intended feature sequence before opening CAD. Build without revealing answers; check the target units, geometry and properties, then make a second independent attempt after reviewing any mistake.",
+    "You can identify why the second attempt improved, and reproduce the nominal output with a clean tree. Timing is optional; accuracy and independent construction come first.",
+    "If you repeatedly misread dimensions, spend longer on the drawing. If the issue is command navigation, practice that feature on a small separate part instead of memorizing the answer."
+  ],
+  "L17": [
+    "A parameter tree links upstream geometry to later features. Model topology can change when features intersect or disappear, so references to edges or faces may become unstable. Prefer datum references, named values and deliberate feature interfaces.",
+    "Open WB-A02. Before building, list the two station planes, profile centers, matching outer and inner profiles and flange dependencies. Build the original, then change height and outlet center per Rev B, leaving profile dimensions and mounting offsets fixed.",
+    "The top flange follows its station, internal opening stays connected, and bolt-hole pattern follows the outlet center. Check both mass and X centroid via the lab. Restore Rev A.",
+    "If connectors twist, choose corresponding profile corners in matching order. If a moved flange stays behind, its location is independent of the station plane; tie them together."
+  ],
+  "L18": [
+    "Configurations represent alternative states of one design, often by varying dimensions, material or suppression. Suppressing a feature removes its result from that state, while deleting it removes its definition entirely. Tools differ: Onshape configurations, SOLIDWORKS configurations, Fusion configurations where supported and FreeCAD expression-driven variants are not identical.",
+    "Build WB-A04's Compact version. Create Tall and Service using the native configuration tool, or save named parameter snapshots if configurations are unavailable. In Service remove only the rib through suppression or an equivalent parameter-controlled variant.",
+    "Compact and Tall have ribs; Service does not. Posts and blind holes remain. Check the lab's three numerical states and switch back. A snapshot fallback practices parameter changes but not a native configuration workflow.",
+    "If all states change together, inspect parameter scope. If suppressing rib also removes posts, they probably depend on the rib rather than the shell floor."
+  ],
+  "L19": [
+    "Independent variables represent choices; derived equations express design rules. Expressions need consistent dimensions: a ratio of lengths is unitless, while a length plus an angle is invalid. A one-direction dependency graph avoids circular equations.",
+    "In a centered plate define W=80 mm, D=40 mm, T=8 mm, edge=10 mm, Xhole=W/2−edge. Sketch two mirrored Ø8 holes at ±Xhole. Change W to 100, then edge to 12, then restore.",
+    "Xhole=30, then 40, then 38 mm. Other dimensions unchanged. Measure centers directly; the formula is useful only if the sketch is actually driven by it.",
+    "If a dimension ignores a variable, inspect whether it was linked or merely typed once. If values become invalid, check units, circular dependencies and minimum geometric clearance."
+  ],
+  "L20": [
+    "A feature list gives order and references; a configuration table assigns values and suppression per state. It is possible to change a downstream feature without changing its parent, but moving it before the parent can invalidate its references. Tables should use explicit unit conventions and names.",
+    "Make a centered 60 × 40 × 8 plate with a Ø10 through cut and a final 1 mm outer edge chamfer. Prepare three rows: baseline W60, wide W80, plain W80 with chamfer off. Use your software's native configuration management or a written parameter matrix to rebuild.",
+    "Cut remains centered in every state; chamfer only appears in first two. Reordering the cut before the base is not legal. Compare wide and plain masses; plain is larger.",
+    "If a name is ambiguous, rename the parameter and verify its binding. Do not assume a table can be imported across products; use documentation for your installed version."
+  ],
+  "L21": [
+    "Limit joints constrain an allowed range, not a single position. A relative reference frame defines which direction corresponds to a positive value. In-context references are dependencies on neighboring components and can produce circular links if both depend on each other.",
+    "Return to the slider from L11. Center the base on X=0 and establish slider center X=0 at its neutral position. Set allowed translation −25 to +25 mm with the native limit mechanism, if available. Move the slider to both limits and midpoint.",
+    "The 20 mm slider spans X=−35 to −15 at left limit and 15 to 35 at right, both within base X=±40. No Y/Z translation or rotation. Record the actual behavior.",
+    "If travel is reversed, inspect the joint axis. If a limit is ignored, ensure it is enabled and assigned to the remaining translation. A manually placed sequence is not a verified joint."
+  ],
+  "L22": [
+    "Interference is positive shared solid volume; tangential or face contact alone does not create volume overlap. Static analysis tests only a sampled pose; a collision/motion tool may inspect motion but is not proof of real dynamics, friction or load capacity.",
+    "Create separate 20 mm cubes. Fix one at X0–20, Y0–20, Z0–20. Place the second at X20–40 with aligned Y/Z; run interference. Move it to X18–38, then X21–41.",
+    "At X20, contact with no positive volume. At X18, overlap 2×20×20=800 mm³. At X21, 1 mm gap. Check whether your application's report distinguishes contact from overlap.",
+    "If interference reports the wrong pair, ensure cubes are separate components and both included. A boolean intersection can check volume but does not verify assembly movement."
+  ],
+  "L23": [
+    "Coordinate changes are transformations, not changes to shape. For unchanged axis orientation, subtract the new origin coordinates from old point coordinates. A change in orientation needs projections into the new basis; do not just rename axes.",
+    "Build a 40 × 20 × 10 block spanning X=0–40; center Y=0; Z=0–10. Create a named coordinate reference with origin (10,0,0), axes unchanged. Inspect centroid in both frames or compute the transformation if CAD cannot report it directly.",
+    "Original centroid (20,0,5); new frame (10,0,5). Volume 8,000 mm³ unchanged. If rotated 180° about new Z, centroid becomes (−10,0,5).",
+    "If X increases when origin moves +X, check transformation direction. Check CAD output is in the requested coordinate system, not component local or world by default."
+  ],
+  "L24": [
+    "A robust model is organized around geometric intent. Use a simple primitive for a simple shape, a pattern for repeated identical features and a more advanced operation only when geometry demands it. Fewer features alone do not mean a better model.",
+    "Choose L09 plate. Build once with five individually dimensioned holes and once with a single seed and pattern. Change diameter for all to 8, then pitch to 18 and keep first center X10. Compare the steps required and evaluate which inputs are independent.",
+    "Both models can have identical initial geometry, but the pattern can control all diameters and spacing through a few parameters. Revised centers X10,28,46,64,82; check end-clearance intent.",
+    "Do not claim patterns are always preferable; nonidentical or differently oriented holes may require separate features. If equal edge clearance is intended, recenter the array or derive pitch."
+  ],
+  "L25": [
+    "Length, area and volume units scale differently. 1 cm = 10 mm, 1 cm² = 100 mm², 1 cm³ = 1000 mm³. Display units are preferences; importing a file with incorrect assumed units can rescale geometry. STEP usually carries units, STL often requires unit interpretation.",
+    "Create a 25.4 mm cube. Switch display to inches and measure its edge; then switch back to mm. Export STEP and reimport to a separate document if supported. Measure geometry again.",
+    "1 in edge, volume 16,387.064 mm³ (1 in³). At density 0.00270 mass ≈44.245 g. A display change should not alter physical size.",
+    "If the reimport edge is 1 mm or 645.16 mm, unit handling is wrong. Identify units explicitly before accepting exported or imported models."
+  ],
+  "L26": [
+    "Construction entities can constrain real geometry but are usually excluded from the final solid region. A centerline can define symmetry, a reference axis or a dimension baseline. It does not itself become a wall. Projected/reference geometry is different from hand-drawn unlinked guides.",
+    "Create a symmetric trapezoid centered on X=0 using a construction line. Lower width 60, upper width 30, height 25. Constrain left/right vertices symmetrically. Extrude 8 mm. Change the top width to 40.",
+    "Initial section area (60+30)/2×25=1125 mm²; volume 9,000 mm³. Revised volume 10,000 mm³. Centerline remains in sketch only.",
+    "If extrusion gives multiple contours or fails, switch the centerline to construction and inspect endpoints. A centerline used only as a visual guide may not actually constrain symmetry."
+  ],
+  "L27": [
+    "An offset creates a curve at a specified in-plane distance; it is not generally the same as perpendicular wall thickness on a tapered or curved solid. Project/use/convert references can link a sketch to existing geometry, so check whether the reference is associative. Offsets can self-intersect near tight corners.",
+    "Sketch a centered 60 × 40 rectangle and offset inward 4 to form 52 × 32. Extrude the ring 10. Change outer size to 70 × 40 and verify inner follows to 62 × 32. In your CAD choose a linked offset or explicit dimensions tied by expressions.",
+    "Volume (2400−1664)×10=7360 mm³; revised (2800−1984)×10=8160 mm³. Each vertical wall remains 4 mm thick.",
+    "If both regions extrude, select only the ring. If the inner profile does not update, the offset may not be associative; introduce expression-driven inner dimensions or the native relation."
+  ],
+  "L28": [
+    "A blind hole specifies depth from the selected start face; a through hole opens both sides. Counterbores add a larger cylindrical recess; countersinks are conical. Hole tools may add thread metadata rather than exact helical geometry. Match requested nominal geometry, not merely the tool name.",
+    "Make a 50 × 30 × 10 block. Add a centered Ø8 through hole, then from same top face add concentric Ø14 recess depth 3 (or equivalent native counterbore). Inspect a section and edit recess depth to 5.",
+    "Nominal volume 15,000−160π−99π=15,000−259π ≈14,186.327 mm³. At depth 5, volume 15,000−325π≈13,978.982 mm³. The small bore remains through.",
+    "If using two cuts, ensure the second removes only the larger recess. Do not subtract the shared small-hole volume twice. A countersink is not equivalent to a counterbore."
+  ],
+  "L29": [
+    "Shelling offsets faces to produce controlled normal wall thickness. On a rectangular box, the result is easily checked; on tapered faces and curved regions the cavity is more complex. Shell before small details whenever the design permits, since thin faces and sharp radii can cause offset failures.",
+    "Create a box 60 × 40 × 25. Shell inward 3 mm, remove only the top face. Inspect a section, then change thickness to 4 mm. If a shell tool is unavailable, subtract an explicitly dimensioned rectangular cavity; this alternative applies only to this simple shape.",
+    "Original volume 60×40×25−54×34×22=19,608 mm³. Revised 60×40×25−52×32×21=25,056 mm³. Floor and four walls match thickness; top is open.",
+    "If height shrinks or exterior grows, inspect shell direction. If there is a lid, verify top face selection. A cavity cut is not a general replacement for constant-normal-thickness shelling."
+  ],
+  "L30": [
+    "A sweep carries a profile along a path and usually controls orientation relative to the path. A loft connects two or more distinct profiles, with connectors controlling correspondence. A straight path with constant profile is an extrusion special case. A path radius smaller than the profile radius can create self-intersection.",
+    "Create a quarter-circle path R30 in XY and a Ø10 circle on a plane perpendicular at its start. Sweep it 90°. Separately loft a 40 × 30 rectangle at Z0 to 20 × 10 at Z40, centered with parallel edges, straight connectors. Use the advanced elbow and duct projects next.",
+    "Sweep volume = π×25×(15π) ≈3701.102 mm³. Straight rectangular loft volume = 40×(1200+4×600+200)/6≈25,333.333 mm³ (midsection 30×20). Verify no twist or self-intersection.",
+    "Select the path separately from profile; profile center must meet path with correct orientation. For the loft select matching corners; no guide-curve or curved end conditions in this nominal example."
+  ],
+  "L31": [
+    "Draft tapers faces relative to a pull direction or neutral plane. A rib adds reinforcement joined to surrounding geometry; native rib tools often extend a thin sketch to neighboring surfaces. Design dimensions and thickness matter more than the command used. These educational shapes do not establish load capacity or manufacturing suitability.",
+    "Build WB-A04 Compact guided. Review the base rectangle, inward 5° draft, shell, rib and post positions. Suppress the rib only and inspect the cavity; restore it. Compare configuration edits from the lab.",
+    "At height 26, outer top dimensions approximately 79.4506 × 53.4506 because each side retreats 26 tan(5°). The rib joins floor and sidewalls and should not interfere with posts.",
+    "If top grows, draft direction is reversed. If the rib extends outside the part, inspect sketch endpoints, material direction and merge behavior. The CAD preview is necessary but not proof of structural strength."
+  ],
+  "L32": [
+    "Boolean union combines overlapping solids; difference removes the tool's intersection from a target; intersection retains only overlap. Separate bodies in a single part differ from components in an assembly. Keep source tools when useful and check whether the product consumes them automatically.",
+    "Create two 20 mm cubes, one X0–20, one X10–30, same Y/Z ranges. Keep separate copies for three results. Use union, subtract cube B from A, and intersection.",
+    "Union volume 12,000 mm³; A−B volume 4,000; intersection 4,000. Restore the two free bodies and inspect which ones each operation retained.",
+    "If union gives 16,000, the bodies may be separate or you summed both before operation. If subtraction removes everything, check selection order and overlap. Contact-only union behavior varies by kernel."
+  ],
+  "L33": [
+    "Mirroring reflects points across a plane; unlike a circular pattern it reverses handedness. A symmetric seed can be mirrored as sketch geometry, feature or body depending on design intent. If future cuts must adapt to the target surface, verify the feature mirror mode.",
+    "Create a centered 80 × 40 × 8 plate. Cut Ø6 through at (25,10); mirror the cut across YZ, then mirror the two cuts across XZ. Change width to 100 and maintain 15 mm X edge offset using linked location.",
+    "Four hole centers at (±25,±10), then (±35,±10). All stay Ø6. Original volume 25,600−288π≈24,695.221 mm³.",
+    "If only two holes appear, mirror the seed and first mirror in the second step. If a full body is duplicated, select the cut feature rather than the base body."
+  ],
+  "L34": [
+    "Nominal size is the geometry you model before manufacturing variation. A bilateral tolerance gives upper and lower size limits; a unilateral tolerance permits variation primarily one way. Geometric tolerances control orientation, form and location separately. Do not confuse a course's numeric-answer tolerance with a drawing specification.",
+    "Model a nominal Ø12 mm shaft and Ø12.2 mm bore as separate parts. On a drawing, label shaft 12.00 ±0.05 and bore 12.20 ±0.05 for a hypothetical sizing exercise. Calculate minimum and maximum diametral clearance.",
+    "Minimum = 12.15−12.05=0.10 mm; maximum = 12.25−11.95=0.30 mm. CAD nominal clearance 0.20 mm. These numbers are illustrative, not a recommended actual fit.",
+    "Do not enlarge the nominal geometry by the tolerance unless specifically modeling a worst-case state. A tolerance is not a rounding instruction or guarantee of real assembly performance."
+  ],
+  "L35": [
+    "Rigid-body freedoms are relative to another body or ground. A revolute joint removes five independent freedoms; a cylindrical joint leaves rotation and translation along one axis. Additional constraints may be redundant or incompatible. Count the desired freedoms before creating mates.",
+    "Using L12 pin and sleeve, test three states: unconnected pin, cylindrical alignment and revolute alignment. Drag along axis, perpendicular to axis and rotate. Record allowed movements in a small table.",
+    "Free: 6 freedoms; cylindrical: 2; revolute: 1. Grounded sleeve remains fixed. If software uses combined joints, select the equivalent motion behavior rather than duplicate mates.",
+    "If a joint will not solve, remove redundant constraints one by one. A fixed or fastened joint is not an acceptable substitute for intended motion."
+  ],
+  "L36": [
+    "A configuration matrix should list independent values and feature states, not every derived dimension. For instance W changes while hole-center X is computed from W, edge offset and symmetry. Use named variables and explicit units, and avoid copying formulas between incompatible syntax systems.",
+    "Build WB-A04 with configuration names Compact, Tall and Service. Enter W,D,H,T from the lab; set rib on/off independently. Derive post locations from its equations. Use native per-configuration parameters where supported, or document and rebuild each snapshot.",
+    "Compact post centers ±28,±16; Tall and Service ±34,±19. Rib present only Compact/Tall. Return to Compact and verify original state. Compare all mass and centroid fields.",
+    "If edits leak into all configurations, check whether variable is global across variants. If software cannot vary suppression, use a documented manual variant and do not describe it as a configuration test."
+  ],
+  "L37": [
+    "A right-handed local coordinate frame needs both an origin and three oriented axes. Selecting a plane establishes a normal but may leave rotation about that normal ambiguous. For assembly and mass properties, identify the reference frame before taking readings.",
+    "Create the L23 block and a reference at (10,0,0), with local X pointing along old +Y, local Y along old −X and local Z along old +Z. Compute the transformed centroid and check against CAD if supported.",
+    "Subtract origin first: (10,0,5). Dot with local axes gives (0,−10,5). The component remains physically unchanged. Compare with an identity-frame reference.",
+    "If a coordinate system flips unexpectedly, inspect the direction of the primary and secondary axes and confirm handedness. Do not interpret screen left/right as world X/Y."
+  ],
+  "L38": [
+    "Rebuild failure often cascades from one upstream problem. Distinguish an overconstrained sketch, open profile, self-intersecting feature, missing reference and disconnected body. Roll back to the earliest failing feature; repair the cause before downstream warnings.",
+    "Build L05 fillet block and deliberately edit R3 to R30. Observe the failed feature or unexpected result, return to R3 and regenerate. Next remove a driving sketch constraint and inspect remaining freedom; restore it.",
+    "Original part recovers after each intentional change. Record earliest feature, error category, what you altered and the successful correction; do not submit the intentionally broken state as a solution.",
+    "If the application permits a different outcome at large radius, measure it and compare with the intended four-corner rounding. Avoid indiscriminately deleting downstream features."
+  ],
+  "L39": [
+    "Verification compares geometry, units, body count, relevant dimensions, physical-property results and rebuild behavior with independent requirements. Identical volume can conceal wrong hole placement or shapes. Centroid adds useful evidence but cannot prove all geometry is correct.",
+    "Using L13, build hole at X45 and X15 as separate states. Both have same volume/mass; compare centroid. Move a symmetric pair of equal holes without changing sum of volumes or moments and note why even mass+centroid are insufficient.",
+    "First two have equal volume but distinct X centroids. For symmetric rearrangement, centroid can also remain unchanged. Inspect feature locations and sections in addition to numerical checks.",
+    "If measured mass differs, check units, material, body selection and cut depths separately. Do not change density to force an answer; preserve the required physical properties."
+  ],
+  "L40": [
+    "A portfolio should demonstrate problem interpretation, geometry, constraints, decisions and reproducibility. A beautiful screenshot is not proof of understood modeling. Include a parameter table and a failed approach you improved; distinguish practice geometry from a manufactured or structurally validated part.",
+    "Choose a capstone from Advanced Modeling Lab. Save native files and a STEP copy, make a drawing with datum, dimensions and a section, capture a before/after revision, compare measured mass with target and write a short explanation of your feature strategy.",
+    "An independent learner should be able to rebuild your part from its specification, identify intended variations, and verify the measured outputs. Keep revision log and disclose unresolved warnings or untested native workflows.",
+    "Avoid uploading private notes or backups publicly. Do not claim certification or engineering fitness based on an exercise; describe the actual skills and verification performed."
+  ]
+};
+/* One learning sequence, independent of certification topic grouping. */
+window.CAD_MODULES = [
+ ["Start from zero","Navigate a part document; build constrained sketches and your first solids.","L01 L25 L02 L26 L03 L10 L14"],
+ ["Build purposeful parts","Use datum references, offsets, rotational features, finishing and repetition.","L06 L27 L04 L05 L09 L33"],
+ ["Design for change","Drive changes with constraints and parameters; compute and check properties.","L07 L08 L19 L15 L13"],
+ ["Complex geometry","Practice holes, shells, sweeps, lofts, draft, ribs and Boolean bodies.","L28 L29 L30 L31 L32 L38 L39 L17"],
+ ["Configurations and assemblies","Build alternate states and control motion between components.","L18 L20 L36 L11 L35 L12 L21 L22"],
+ ["Engineering workflow","Work with coordinate systems, tolerances, verification, speed and documentation.","L23 L37 L24 L34 L16 L40"]
+];
+window.CAD_TOOLS = [
+ ["Sketch and constrain","L01 L02 L26","Sketch / Sketch Relations / Smart Dimension","Create Sketch / Constraints / Sketch Dimension","Sketch / Constraints / Dimension","Sketcher / dimensional and geometric constraints"],
+ ["Add or remove material","L03 L07 L08 L15 L17 L24 L38","Extruded Boss/Base / Extruded Cut","Extrude: Join, Cut or New Body","Extrude: Add, Remove or New","PartDesign Pad / Pocket"],
+ ["Revolve","L04","Revolved Boss/Base / Revolved Cut","Revolve with Join or Cut","Revolve with Add or Remove","PartDesign Revolution / Groove"],
+ ["Round and bevel","L05","Fillet / Chamfer","Fillet / Chamfer","Fillet / Chamfer","PartDesign Fillet / Chamfer"],
+ ["References","L06 L23 L37","Reference Geometry: Plane, Axis, Coordinate System","Construct: planes and axes; origin / joint origin","Plane / Mate connector","PartDesign datum planes and lines; local coordinate system"],
+ ["Pattern and mirror","L09 L33","Linear Pattern / Circular Pattern / Mirror","Rectangular Pattern / Circular Pattern / Mirror","Linear Pattern / Circular Pattern / Mirror","PartDesign LinearPattern / PolarPattern / Mirrored"],
+ ["Properties and units","L10 L13 L25 L39","Evaluate: Mass Properties; Document Properties","Properties / Inspect / document units","Mass properties / workspace units","Measure; Shape Volume and CenterOfMass; unit preferences"],
+ ["Drawing","L14 L34 L40","Drawing / Model View / Section View","Drawing workspace / Base View / Section View","Drawing / Insert View / Section View","TechDraw / insert views and sections"],
+ ["Variables and variants","L18 L19 L20 L36","Equations / ConfigurationManager / Configure Feature","Change Parameters / configurations where available","Variable / Configurations","Expressions / named properties / spreadsheets; variants depend on version"],
+ ["Assembly behavior","L11 L12 L21 L22 L35","Assembly / Mates / Interference Detection","Components / Joint / As-Built Joint / Interference","Assembly / Mate connectors / Mates / Interference detection","Assembly workbench and joints in supported releases; check version-specific tools"],
+ ["Offset and project","L27","Offset Entities / Convert Entities","Offset / Project","Offset / Use","Sketcher external geometry / offset where supported"],
+ ["Hole, shell and rib","L28 L29 L31","Hole Wizard or Cut / Shell / Draft / Rib","Hole / Shell / Draft / Rib","Hole / Shell / Draft / Rib","PartDesign Hole / Thickness / Draft; additive geometry for ribs"],
+ ["Sweep and loft","L30","Swept Boss/Base / Swept Cut / Lofted Boss/Base / Lofted Cut","Sweep / Loft with Join or Cut","Sweep / Loft with Add or Remove","PartDesign Additive/Subtractive Pipe or Loft"],
+ ["Boolean operations","L32","Combine","Combine","Boolean","Part Boolean operations"],
+ ["Practice workflow","L16","Feature tree and Evaluate","Timeline and Inspect","Feature list and Mass properties","Tree view and Measure"]
+];
+window.CAD_REFERENCES = [
+ ["SOLIDWORKS Help","https://help.solidworks.com/","Feature tools and installed-version workflows"],
+ ["Autodesk Fusion: sketch constraints","https://help.autodesk.com/cloudhelp/ENU/Fusion-Sketch/files/SKT-FULLY-DEFINE-CONSTRAIN-SKETCH.htm","Constraints and dimensions"],
+ ["Autodesk Fusion: solid features","https://help.autodesk.com/view/fusion360/ENU/index.html?guid=SLD-CREATE-SOLID-FROM-SKETCH","Extrude, revolve, sweep, loft and operation types"],
+ ["Onshape: sketch constraints","https://cad.onshape.com/help/Content/Sketch/working_with_constraints.htm","Sketch relations and references"],
+ ["Onshape: assembly mates","https://cad.onshape.com/help/Content/Assembly/mates.htm","Joint frames and degrees of freedom"],
+ ["FreeCAD: Sketcher","https://github.com/FreeCAD/FreeCAD-documentation/blob/main/wiki/Sketcher_Workbench.md","Sketch constraints and solver"],
+ ["FreeCAD: PartDesign Pad","https://github.com/FreeCAD/FreeCAD-documentation/blob/main/wiki/PartDesign_Pad.md","Additive extrusion"],
+ ["FreeCAD: PartDesign Pocket","https://github.com/FreeCAD/FreeCAD-documentation/blob/main/wiki/PartDesign_Pocket.md","Subtractive extrusion"],
+ ["MIT OCW: Engineering drawing handbook","https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/pages/related-resources/drawing_and_sketching/","Projection, dimensions and sections"]
+];

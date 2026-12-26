@@ -1,5 +1,9 @@
 # Engineering validation and production audit
 
+## Transferable CAD curriculum — December 26, 2026
+
+All 40 existing lesson IDs enriched (5,516 words of new content), six recommended modules, CAD tools discovery equivalents for SOLIDWORKS, Fusion, Onshape and FreeCAD, 40 original practical tasks/checks, troubleshooting, native-file onboarding and source-linked guidance. Quiz answers and self-reported lesson completion remain separate; original progress is unchanged. The build renders the same lesson data into all 40 static pages. Optional `python3 scripts/check_learning_examples.py` used existing CadQuery 2.7/Open CASCADE and verified 34 additional exercise geometry states (including circular/rectangular cut, fillet, chamfer, shell, sweep, loft, Boolean and centroid checks). No installation required; no artifacts generated. Analytical checks and representative B-reps do not certify native feature history or joint behavior. Browser execution remains blocked by missing native browser executable; independent native workflow and accessibility/learner validation pending. Required local checks passed (162 targets, 102 schedules, 4 file boundary tests, syntax, regression coverage of every study route, advanced nine states, 148 pages, 1,323 links). No release or outreach.
+
 ## Research-based lab expansion — 26 December 2026
 
 Continues draft PR #7 from c52989c. Research mapping and learning rubric: CAD_LEARNING_RESEARCH.md. Added WB-A04 (draft, shell, rib, chamfer, mirror, blind holes, equations, three configurations), four planar removed-section sheets, guided/challenge mode, feature dependency plans and acceptance checklists. The shell envelope is validated against the kernel's native offset shell volume; the final intersect/fuse construction uses the equivalent ruled outer and constant-normal-offset cavity. This does not demonstrate the SOLIDWORKS Shell/Rib feature rebuild.
