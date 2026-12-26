@@ -257,3 +257,14 @@ input:not([type=checkbox]):not([type=radio]),textarea,select,.numeric-field{bord
 .project-check input,form[data-form="project-check"] input{display:block;width:100%;margin-top:5px}
 .project-result{min-height:1.5rem}
 @media(max-width:640px){.course-overview{align-items:stretch;flex-direction:column}}
+
+/* Skills studio: drawing-first independent challenges and optional worked methods. */
+.studio-tile{display:block;text-decoration:none;color:inherit}
+.studio-tile:hover,.studio-tile:focus-visible{border-color:var(--accent,#2a6da3)}
+.studio-question{border:1px solid var(--line,#acbac6);border-radius:9px;margin:0 0 16px;padding:16px;min-width:0}
+.studio-question legend{font-weight:650;padding:0 6px;max-width:100%}
+.studio-choice{display:flex;align-items:flex-start;gap:10px;padding:9px 0;line-height:1.5}
+.studio-choice input{width:auto;flex:0 0 auto;margin-top:5px}
+.studio-answer:empty,.studio-status:empty{display:none}
+.studio-sheet{display:block;width:100%;height:auto;min-width:650px}
+.studio-status{font-weight:650}

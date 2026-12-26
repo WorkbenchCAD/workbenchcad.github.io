@@ -26,7 +26,7 @@ const context = vm.createContext({
   confirm: () => true,
   console, assert, setTimeout: () => 0, clearTimeout() {},
 });
-for (const file of ['data.js', 'lessons.js', 'visual.js', 'v2.js', 'advanced-data.js', 'assembly-data.js', 'assembly.js', 'advanced.js', 'engineering-views-1.js', 'engineering-views-2.js', 'engineering-views-3.js', 'engineering-views-4.js', 'engineering-views-5.js', 'engineering-views-6.js', 'engineering.js', 'project-geometry-1.js', 'project-geometry-2.js', 'project-geometry-3.js', 'project-capstone-data.js', 'project-course.js', 'app.js']) {
+for (const file of ['data.js', 'lessons.js', 'visual.js', 'v2.js', 'advanced-data.js', 'assembly-data.js', 'assembly.js', 'advanced.js', 'engineering-views-1.js', 'engineering-views-2.js', 'engineering-views-3.js', 'engineering-views-4.js', 'engineering-views-5.js', 'engineering-views-6.js', 'engineering.js', 'project-geometry-1.js', 'project-geometry-2.js', 'project-geometry-3.js', 'project-capstone-data.js', 'project-course.js', 'skills-studio.js', 'app.js']) {
   let code = fs.readFileSync(path.join(root, file), 'utf8');
   if (file === 'app.js') code = code.split('try{recoveryRaw=localStorage.getItem(KEY)')[0];
   vm.runInContext(code, context, {filename: file});
@@ -43,6 +43,25 @@ for (const [id, guide] of Object.entries(context.window.LESSON_GUIDES)) {
 }
 vm.runInContext(`
   assert.equal(KEY, 'workbench-cad-v1');
+  assert.equal(STUDIO.length,14);assert.equal(new Set(STUDIO.map(c=>c.id)).size,14);
+  assert.match(studioPage(), /Skills studio/);
+  assert.match(home(), /go:studio/);
+  assert.match(dashboard(), /Skills studio/);
+  assert.match(lessonPage('L01'), /#studio:S01/);
+  for(const c of STUDIO){
+    location.hash='#studio:'+c.id;assert.equal(safeRoute(),'studio:'+c.id);
+    assert.ok(c.lessons.every(id=>allLessons.some(l=>l.id===id)));
+    assert.ok(projectById(c.project));assert.match(studioPage(c.id),/Check responses/);
+    for(const [j,q] of c.questions.entries())if(q[0]==='choice')assert.equal(new Set(studioOptionOrder(c,q,j).map(x=>x.k)).size,q[2].length);
+    const v=Object.fromEntries(c.questions.map((q,j)=>['q'+j,q[0]==='choice'?q[3]:studioTarget(c,q)]));
+    assert.ok(studioGrade(c,v).every(Boolean));
+    for(const [j,q] of c.questions.entries()){assert.equal(studioGrade(c,{...v,['q'+j]:''})[j],null);assert.equal(studioGrade(c,{...v,['q'+j]:q[0]==='choice'?(q[3]+1)%q[2].length:studioTarget(c,q)+10000})[j],false);}
+  }
+  location.hash='#studio:S15';assert.equal(safeRoute(),'home');location.hash='';
+  const old=defaults();delete old.studioChecks;assert.equal(Object.keys(validState(old).studioChecks).length,0);
+  assert.equal(validState({...old,studioChecks:{S01:true}}).studioChecks.S01,true);
+  assert.throws(()=>validState({...old,studioChecks:{S99:true}}));
+  console.log('14 skills studios, 42 answer checks, routes, references and backup compatibility passed');
   assert.equal(COURSE_PROJECTS.length,10);
   assert.equal(new Set(COURSE_PROJECTS.map(p=>p.id)).size,10);
   assert.match(home(), /#projects|go:projects/);
@@ -244,6 +263,19 @@ handlers.get('submit')({target:form,preventDefault(){}});
 assert.equal(vm.runInContext("state.records.B01.actual",context),'0','Failed submission must preserve prior record');
 context.localStorage.setItem=(k,v)=>storage.set(k,v);
 console.log('Single-field submission handler, repeat attempts, historical retention and failed-write rollback passed');
+
+const skillFields=new Map(),skill={dataset:{form:'studio-check',id:'S01'},values:vm.runInContext("Object.fromEntries(STUDIO[0].questions.map((q,j)=>['q'+j,q[3]]))",context),querySelector(k){if(!skillFields.has(k))skillFields.set(k,{});return skillFields.get(k)}};
+handlers.get('submit')({target:skill,preventDefault(){}});
+assert.match(skillFields.get('.studio-status').textContent,/Saved locally/);
+assert.equal(vm.runInContext('state.studioChecks.S01',context),true);
+skill.dataset.id='S04';skill.values=vm.runInContext("Object.fromEntries(STUDIO[3].questions.map((q,j)=>['q'+j,q[3]]))",context);
+context.localStorage.setItem=()=>{throw Error('Synthetic quota failure')};
+handlers.get('submit')({target:skill,preventDefault(){}});
+assert.equal(vm.runInContext('state.studioChecks.S04',context),undefined);
+assert.match(skillFields.get('.studio-status').textContent,/Not saved/);
+context.localStorage.setItem=(k,v)=>storage.set(k,v);
+console.log('Studio submit, local progress and failed-write rollback passed');
+
 console.log('Backup, local storage, routes, 40 lesson links, 162 drawing schedules and tolerance boundaries, 10 exams and timer regression checks passed');
 (async () => {
   const prior = storage.get('workbench-cad-v1');
