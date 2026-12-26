@@ -26,7 +26,7 @@ const context = vm.createContext({
   confirm: () => true,
   console, assert, setTimeout: () => 0, clearTimeout() {},
 });
-for (const file of ['data.js', 'lessons.js', 'visual.js', 'v2.js', 'advanced-data.js', 'assembly-data.js', 'assembly.js', 'advanced.js', 'app.js']) {
+for (const file of ['data.js', 'lessons.js', 'visual.js', 'v2.js', 'advanced-data.js', 'assembly-data.js', 'assembly.js', 'advanced.js', 'engineering-views-1.js', 'engineering-views-2.js', 'engineering-views-3.js', 'engineering-views-4.js', 'engineering-views-5.js', 'engineering-views-6.js', 'engineering.js', 'project-geometry-1.js', 'project-geometry-2.js', 'project-geometry-3.js', 'project-capstone-data.js', 'project-course.js', 'skills-studio.js', 'academy-data.js', 'academy-visuals.js', 'academy.js', 'app.js']) {
   let code = fs.readFileSync(path.join(root, file), 'utf8');
   if (file === 'app.js') code = code.split('try{recoveryRaw=localStorage.getItem(KEY)')[0];
   vm.runInContext(code, context, {filename: file});
@@ -43,6 +43,56 @@ for (const [id, guide] of Object.entries(context.window.LESSON_GUIDES)) {
 }
 vm.runInContext(`
   assert.equal(KEY, 'workbench-cad-v1');
+  assert.equal(STUDIO.length,14);assert.equal(new Set(STUDIO.map(c=>c.id)).size,14);
+  assert.match(studioPage(), /Skills studio/);
+  assert.match(home(), /go:studio/);
+  assert.match(dashboard(), /Skills studio/);
+  assert.match(lessonPage('L01'), /#studio:S01/);
+  for(const c of STUDIO){
+    location.hash='#studio:'+c.id;assert.equal(safeRoute(),'studio:'+c.id);
+    assert.ok(c.lessons.every(id=>allLessons.some(l=>l.id===id)));
+    assert.ok(projectById(c.project));assert.match(studioPage(c.id),/Check responses/);
+    for(const [j,q] of c.questions.entries())if(q[0]==='choice')assert.equal(new Set(studioOptionOrder(c,q,j).map(x=>x.k)).size,q[2].length);
+    const v=Object.fromEntries(c.questions.map((q,j)=>['q'+j,q[0]==='choice'?q[3]:studioTarget(c,q)]));
+    assert.ok(studioGrade(c,v).every(Boolean));
+    for(const [j,q] of c.questions.entries()){assert.equal(studioGrade(c,{...v,['q'+j]:''})[j],null);assert.equal(studioGrade(c,{...v,['q'+j]:q[0]==='choice'?(q[3]+1)%q[2].length:studioTarget(c,q)+10000})[j],false);}
+  }
+  location.hash='#studio:S15';assert.equal(safeRoute(),'home');location.hash='';
+  const old=defaults();delete old.studioChecks;assert.equal(Object.keys(validState(old).studioChecks).length,0);
+  assert.equal(validState({...old,studioChecks:{S01:true}}).studioChecks.S01,true);
+  assert.throws(()=>validState({...old,studioChecks:{S99:true}}));
+  console.log('14 skills studios, 42 answer checks, routes, references and backup compatibility passed');
+  assert.equal(COURSE_PROJECTS.length,10);
+  assert.equal(new Set(COURSE_PROJECTS.map(p=>p.id)).size,10);
+  assert.match(home(), /#projects|go:projects/);
+  assert.match(projectCatalog(), /10 projects checked/);
+  assert.match(dashboard(), /Project course progress/);
+  assert.match(lessonPage('L01'), /#project:P01/);
+  for(const p of COURSE_PROJECTS){
+    location.hash='#project:'+p.id;assert.equal(safeRoute(),'project:'+p.id);
+    assert.match(projectPage(p.id), /Download .*sheet|Download drawing/);
+    assert.ok(p.lessons.every(id=>allLessons.some(l=>l.id===id)));
+    if(p.id==='P10')continue;
+    assert.equal(projectData(p.id).states.length,2);
+    for(const [i,d] of projectData(p.id).states.entries()){
+      const v={mass:d.mass,centroid:d.centroid[projectAxis(p.id)],dimension:d.measurement};
+      assert.ok(d.mass>0&&d.volume>0&&Number.isFinite(d.measurement));
+      assert.equal(d.measurement,p.measure[i+1]);
+      assert.deepEqual(projectGrade(p.id,i?'B':'A',v),[true,true,true]);
+      assert.deepEqual(projectGrade(p.id,i?'B':'A',{...v,dimension:d.measurement+1}),[true,true,false]);
+      assert.equal(projectGrade(p.id,'A',{...v,mass:''}),null);
+    }
+  }
+  assert.equal(Object.values(window.PROJECT_GEOMETRY).flatMap(p=>p.states).filter(s=>s.analyticVolume!==null).length,10);
+  const cap=window.PROJECT_CAPSTONE;
+  assert.equal(cap.poses.length,7);
+  assert.ok(cap.poses.filter(p=>Math.abs(p.angle)<=65).every(p=>p.overlap<.0001));
+  assert.ok(cap.poses.filter(p=>Math.abs(p.angle)>65).every(p=>p.overlap>0));
+  assert.deepEqual(capstoneGrade({mass:cap.mass,centroid:cap.poses.find(p=>p.angle===0).centroidZ,overlap:cap.poses.find(p=>p.angle===160).overlap,dof:1}),[true,true,true,true]);
+  location.hash='#project:P11';assert.equal(safeRoute(),'home');
+  location.hash='#projects';assert.equal(safeRoute(),'projects');location.hash='';
+  console.log('Ten project routes, 18 measurement keys, hints, lesson links and capstone pose checks passed');
+
   assert.match(home(), /Start from zero/);
   assert.equal(studyOrder().length,40);
   assert.equal(new Set(studyOrder().map(l=>l.id)).size,40);
@@ -163,7 +213,7 @@ vm.runInContext(`
     assert.match(drawing(model), /<svg/);
     assert.match(schedule(model), /<table/);
     assert.doesNotMatch(drawing(model), /NaN|Infinity/);
-    if (model.title.startsWith('Linked modular rail')) assert.ok(drawing(model).includes('>F1/F2<'), model.id);
+    if (model.title.startsWith('Linked modular rail')) assert.match(drawing(model), /10X Ø[0-9.]+ THRU BASE/);
   }
   render = () => {};
   go = () => {};
@@ -213,7 +263,65 @@ handlers.get('submit')({target:form,preventDefault(){}});
 assert.equal(vm.runInContext("state.records.B01.actual",context),'0','Failed submission must preserve prior record');
 context.localStorage.setItem=(k,v)=>storage.set(k,v);
 console.log('Single-field submission handler, repeat attempts, historical retention and failed-write rollback passed');
+
+const skillFields=new Map(),skill={dataset:{form:'studio-check',id:'S01'},values:vm.runInContext("Object.fromEntries(STUDIO[0].questions.map((q,j)=>['q'+j,q[3]]))",context),querySelector(k){if(!skillFields.has(k))skillFields.set(k,{});return skillFields.get(k)}};
+handlers.get('submit')({target:skill,preventDefault(){}});
+assert.match(skillFields.get('.studio-status').textContent,/Saved locally/);
+assert.equal(vm.runInContext('state.studioChecks.S01',context),true);
+skill.dataset.id='S04';skill.values=vm.runInContext("Object.fromEntries(STUDIO[3].questions.map((q,j)=>['q'+j,q[3]]))",context);
+context.localStorage.setItem=()=>{throw Error('Synthetic quota failure')};
+handlers.get('submit')({target:skill,preventDefault(){}});
+assert.equal(vm.runInContext('state.studioChecks.S04',context),undefined);
+assert.match(skillFields.get('.studio-status').textContent,/Not saved/);
+context.localStorage.setItem=(k,v)=>storage.set(k,v);
+console.log('Studio submit, local progress and failed-write rollback passed');
+
 console.log('Backup, local storage, routes, 40 lesson links, 162 drawing schedules and tolerance boundaries, 10 exams and timer regression checks passed');
+vm.runInContext(`{
+  assert.equal(ACADEMY.length,6);
+  assert.equal(ACADEMY_LESSONS.length,40);
+  const allAcademyQuestions=ACADEMY_LESSONS.flatMap(l=>[...l.practice,l.transfer,l.review]);
+  assert.equal(allAcademyQuestions.length,200);
+  assert.equal(new Set(allAcademyQuestions.map(q=>q.prompt)).size,200);
+  const fixture=(q,i)=>{let k='q'+i;if(q.kind==='multi')return Object.fromEntries([[k+'_confirmed','1'],...q.answer.map(j=>[k+'_'+j,'1'])]);return {[k]:String(q.answer)}};
+  for(const l of ACADEMY_LESSONS){
+    assert.ok(l.concept.length>100&&l.workflow.length>70&&l.example.length>40&&l.trap.length>35,l.id);
+    assert.ok(AD[l.demo],l.id);assert.ok(l.steps.length>=3,l.id);
+    location.hash='#concept:'+l.id;assert.equal(safeRoute(),'concept:'+l.id);
+    const page=academyLessonPage(l.id);
+    assert.match(page,/How to use it in CAD/);assert.match(page,/academy-steps/);assert.match(page,/Transfer check/);assert.match(page,/data-academy-demo/);
+    for(const [i,q] of [...l.practice,l.transfer,l.review].entries()){
+      assert.equal(academyGrade(q,fixture(q,i),i),true,l.id+q.prompt);
+      assert.equal(academyGrade(q,{},i),false);
+      if(q.kind==='choice'){assert.ok(q.options[q.answer]);assert.equal(academyGrade(q,{['q'+i]:String((q.answer+1)%q.options.length)},i),false)}
+      if(q.kind==='number')assert.equal(academyGrade(q,{['q'+i]:String(q.answer+q.tolerance+1)},i),false);
+      if(q.kind==='multi'){let d=fixture(q,i);delete d['q'+i+'_'+q.answer[0]];assert.equal(academyGrade(q,d,i),false)}
+    }
+  }
+  for(const u of ACADEMY){location.hash='#unit:'+u.id;assert.equal(safeRoute(),'unit:'+u.id);location.hash='#unitcheck:'+u.id;assert.equal(safeRoute(),'unitcheck:'+u.id);assert.match(academyUnitCheck(u.id),/unit answers/)}
+  for(const [type,[label,min,max,initial]] of Object.entries(AD)){for(let v=min;v<=max;v++){let d=academyDemo(type,v);assert.match(d.svg,/viewBox="0 0 340 215"/);assert.ok(!/NaN|Infinity|undefined/.test(d.svg+d.message),type+v);assert.ok(d.message)}}
+  assert.equal(academyDemo('intent',70).message.includes('54 mm'),true);
+  assert.equal(academyDemo('mass',3).message.includes('30 g'),true);
+  assert.equal(academyDemo('groove',4).message.includes('32 mm'),true);
+  assert.equal(academyDemo('interference',22).message.includes('2 mm diametral overlap'),true);
+  const old=defaults();delete old.academy;assert.deepEqual(validState(old).academy,academyEmpty());
+  const before=state;state=defaults();
+  const testLesson=academyLesson('C01'),results={innerHTML:''};
+  const fakeForm=(kind,id)=>({dataset:{kind,id},querySelector(){return results}});
+  academySubmit(fakeForm('practice','C01'),Object.assign({},...testLesson.practice.map(fixture)));
+  assert.equal(state.academy.practice.C01,3);assert.equal(academyStatus(testLesson),'Review');
+  academySubmit(fakeForm('transfer','C01'),fixture(testLesson.transfer,0));assert.equal(academyStatus(testLesson),'Checked');
+  academySubmit(fakeForm('unit','U1'),Object.assign({},...academyUnit('U1').lessons.map((l,i)=>fixture(l.review,i))));
+  assert.equal(Object.keys(state.academy.review).length,4);assert.equal(state.academy.transfer.C02,undefined);
+  assert.equal(validState(JSON.parse(JSON.stringify(state))).academy.practice.C01,3);
+  assert.throws(()=>academyRestore({practice:{C01:4},transfer:{}}));
+  assert.throws(()=>academyRestore({practice:{C01:0},transfer:{C01:'yes'}}));
+  assert.match(academyHome(),/Learn to think/);assert.match(academyProgress(),/1 of 40 concepts checked/);
+  assert.ok(!academyHome().includes('Practice library'));assert.match(academyLearn(),/Design-intent capstone/);
+  state=before;location.hash='';
+  console.log('Concept academy: 40 lessons, 200 distinct questions, 34 interactive diagrams, all routes, grading, review and legacy backup passed');
+}`, context);
+
 (async () => {
   const prior = storage.get('workbench-cad-v1');
   const replacement = vm.runInContext('JSON.stringify(defaults())', context);
@@ -231,3 +339,5 @@ console.log('Backup, local storage, routes, 40 lesson links, 162 drawing schedul
 
 // Include Visual Lab coverage in the established quality entry point.
 require("./visual_lab.cjs");
+
+require("./engineering_drawings.cjs");

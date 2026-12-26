@@ -41,6 +41,7 @@ jobs:
         run: |
           python3 scripts/build_site.py _site
           python3 scripts/check_site.py _site
+          node tests/unified_course.cjs _site
 
   release-guard:
     if: github.event_name == 'workflow_dispatch' && inputs.deploy_production && github.ref == 'refs/heads/main' && github.repository == 'WorkbenchCAD/workbenchcad.github.io' && github.event.repository.visibility == 'public'
