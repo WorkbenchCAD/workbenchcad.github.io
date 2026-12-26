@@ -6,6 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../Upload_1');
 const elements = new Map();
 const storage = new Map();
+const handlers = new Map();
 const context = vm.createContext({
   window: {addEventListener() {}},
   document: {
@@ -13,7 +14,7 @@ const context = vm.createContext({
       if (!elements.has(selector)) elements.set(selector, {style: {}, classList: {remove() {}}, setAttribute() {}});
       return elements.get(selector);
     },
-    addEventListener() {},
+    addEventListener(type,fn) { handlers.set(type,fn); },
     documentElement: {dataset: {}},
   },
   localStorage: {
@@ -21,6 +22,7 @@ const context = vm.createContext({
     getItem(key) { return storage.get(key) ?? null; },
   },
   location: {hash: ''},
+  FormData: class { constructor(form){ return Object.entries(form.values); } },
   confirm: () => true,
   console, assert, setTimeout: () => 0, clearTimeout() {},
 });
@@ -41,6 +43,12 @@ for (const [id, guide] of Object.entries(context.window.LESSON_GUIDES)) {
 }
 vm.runInContext(`
   assert.equal(KEY, 'workbench-cad-v1');
+  assert.match(home(), /Start learning/);
+  assert.match(curriculum(), /Jump to a learning path/);
+  assert.match(lessonPage('L01'), /aria-pressed="false"/);
+  assert.match(exercise('B01'), /id="model-feedback" role="status" aria-live="polite"/);
+  assert.match(exercise('B01'), /aria-describedby="answer-help"/);
+
   assert.equal(allLessons.length, 40);
   assert.equal(library.length, 102);
   assert.equal(examDefs.length, 10);
@@ -49,11 +57,52 @@ vm.runInContext(`
   assert.throws(() => validState({...defaults(), records: {B01: {status:'passed', actual:'NaN'}}}));
   const original = {...defaults(), lessons: {L01: true}, notes: [{id:'n1', title:'Private practice', body:'Notes', date:'2026-12-21', done:false}]};
   assert.equal(validState(JSON.parse(JSON.stringify(original))).notes[0].body, 'Notes');
+  const practice = diagnostic('1');
+  assert.equal(practice.match(/<summary>/g).length, 5);
+  // Skip the negative-X pocket: the positive-X cut removes positive moment.
+  for (const [r, depth, mass, x, z] of [[4,6,99.345,-0.131,5.926],[5,8,96.698,-0.281,5.895]]) {
+    const full=Math.PI*40*25*12, cut=Math.PI*r*r*depth, volume=full-3*cut;
+    assert.ok(Math.abs(volume*.0027-mass)<.0005);
+    assert.ok(Math.abs(-16*cut/volume-x)<.0005);
+    assert.ok(Math.abs((full*6-3*cut*(12-depth/2))/volume-z)<.0005);
+    assert.ok(practice.includes('('+String(x).replace('-','−')+', 0, '+z+') mm'));
+  }
+  for (const id of ['L01', 'L09', 'L15', 'L10', 'L13']) {
+    assert.ok(practice.includes('go:lesson:' + id), id);
+    assert.ok(allLessons.some(lesson => lesson.id === id), id);
+  }
   const e = library[0];
   state.records[e.id] = {status:'passed', actual:'', minutes:10};
   assert.equal(verified(e), false);
   state.records[e.id].actual = String(target(e));
   assert.equal(verified(e), true);
+  // Answer submission requires only a valid numeric value; preserve legacy records.
+  const prior = {status:'passed',actual:'1',minutes:19,note:'Synthetic historical note'};
+  assert.equal(modelAnswer(e, '', prior), null);
+  assert.equal(modelAnswer(e, 'Infinity', prior), null);
+  assert.equal(modelAnswer(e, 'abc', prior), null);
+  assert.equal(modelAnswer(e, '1e13', prior), null);
+  const entered = modelAnswer(e, String(target(e)), prior);
+  assert.equal(entered.status, 'passed');
+  assert.equal(entered.minutes, 19);
+  assert.equal(entered.note, prior.note);
+  assert.equal(modelAnswer(e, String(target(e)+1000000), prior).status, 'needs-work');
+  state.records[e.id] = modelAnswer(e, String(target(e)), {});
+  assert.equal(state.records[e.id].minutes, '');
+  assert.equal(verified(e), true, 'Correct answers need no reported time');
+  assert.equal(validState(state).records[e.id].actual, String(target(e)));
+  for (const model of library) {
+    const a = answerSpec(model), html = exercise(model.id);
+    assert.equal(a.unit, model.question === 'comX' ? 'mm' : 'g');
+    assert.match(html, /Tools → Evaluate → Mass Properties/);
+    assert.match(html, /name="actual" required/);
+    assert.doesNotMatch(html, /name="minutes"|name="status"|name="note"/);
+    assert.equal(modelAnswer(model,String(target(model)),{}).status,'passed');
+  }
+  for(const html of [dashboard(),planner(),log()]) assert.doesNotMatch(html,/name="minutes"|Study hours/);
+  toolTab='custom';
+  assert.doesNotMatch(toolsPage(),/name="minutes"/);
+  toolTab='terms';
   const boundary = library.find(e => e.id === 'B03');
   state.records[boundary.id] = {status:'passed', actual:String(target(boundary)*1.01), minutes:10};
   assert.equal(verified(boundary), true);
@@ -104,6 +153,15 @@ vm.runInContext(`
     for (const q of qs) assert.ok(Number.isFinite(q.answer));
     state.active = {exam:ex.id, start:Date.now(), end:Date.now()+ex.minutes*60000, index:0, tol:1, answers:Object.fromEntries(qs.map((q,i)=>[i,String(q.options ? q.answer : q.answer + (i%2 ? -1 : 1)*Math.max(.01,Math.abs(q.answer)/100))]))};
     assert.equal(validState(state).active.exam, ex.id);
+    const examHtml = exam(ex.id);
+    assert.match(examHtml,/class="current" aria-label="Question 1, answered" aria-current="step"/);
+    assert.ok(examHtml.includes('<button disabled>← Previous</button>'));
+    for (const [index,q] of qs.entries()) {
+      state.active.index=index;
+      const page=exam(ex.id);
+      assert.match(page,/id="exam-question" tabindex="-1"/);
+      if(q.model) { assert.ok(page.includes('Your answer ('+q.unit+')')); assert.ok(page.includes('data-answer="'+index+'" type="number"')); }
+    }
     scoreExam('submitted');
     assert.equal(state.attempts[0].score, 100);
     assert.equal(state.active, null);
@@ -115,6 +173,25 @@ vm.runInContext(`
   assert.equal(state.attempts[0].reason, 'expired');
   assert.equal(validState(JSON.parse(JSON.stringify(state))).attempts.length, 11);
 `, context);
+// Exercise the registered handler with synthetic form entries, not just the pure helper.
+const modelTarget = vm.runInContext("String(target(library.find(e=>e.id==='B01')))", context);
+vm.runInContext("state.records.B01={status:'needs-work',actual:'0',minutes:12,note:'Synthetic previous note'}",context);
+const form = {dataset:{form:'model',id:'B01'},values:{actual:modelTarget}};
+handlers.get('submit')({target:form,preventDefault(){}});
+assert.equal(vm.runInContext("state.records.B01.status",context),'passed');
+assert.equal(vm.runInContext("state.records.B01.minutes",context),12);
+assert.equal(vm.runInContext("state.records.B01.note",context),'Synthetic previous note');
+assert.match(elements.get('#model-feedback').innerHTML,/Correct/);
+form.values.actual='0';
+handlers.get('submit')({target:form,preventDefault(){}});
+assert.equal(vm.runInContext("state.records.B01.status",context),'needs-work');
+assert.match(elements.get('#model-feedback').innerHTML,/Try again/);
+form.values.actual=modelTarget;
+context.localStorage.setItem=()=>{throw Error('Synthetic quota failure')};
+handlers.get('submit')({target:form,preventDefault(){}});
+assert.equal(vm.runInContext("state.records.B01.actual",context),'0','Failed submission must preserve prior record');
+context.localStorage.setItem=(k,v)=>storage.set(k,v);
+console.log('Single-field submission handler, repeat attempts, historical retention and failed-write rollback passed');
 console.log('Backup, local storage, routes, 40 lesson links, 162 drawing schedules and tolerance boundaries, 10 exams and timer regression checks passed');
 (async () => {
   const prior = storage.get('workbench-cad-v1');

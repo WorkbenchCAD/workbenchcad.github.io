@@ -1,5 +1,40 @@
 # Engineering validation and production audit
 
+## Integrated UX and CSWA review — 25 December 2026
+
+Verified GitHub main is 86e29add361a5d5217abfe72f7ab80dfb996a433; applied the integrated patch to a clean local checkout of that exact commit. Corrected malformed numeric exam data-answer attributes and reconciled overlapping test fixtures with the retained UX behavior (blank input does not overwrite the prior result). Independently recomputed the fixture plate mass and centroid: original 99.345 g, (−0.131, 0, 5.926) mm; edited 96.698 g, (−0.281, 0, 5.895) mm. Skipping the negative-X pocket leaves negative X centroid, not positive X. Regression tests cover both results.
+
+All required local checks pass: 162 analytical and Boolean geometries; 102 model schedules; three build boundary tests; JS regression including all ten exam render and score paths, five diagnostic disclosures and lesson links, legacy minutes and transactional backup import; five JS syntax checks; 147 pages and 1,232 internal links. No geometry dataset, learner storage key, backup version, or existing IDs changed. Main quality run 51227612682 succeeded.
+
+Browser smoke attempted using Playwright and the available Chromium wrapper; no Chromium executable exists behind the wrapper, so no candidate layout, physical device, screen-reader or service worker upgrade verification is claimed. Actual SOLIDWORKS rebuilds are pending. No deployment or outreach initiated.
+
+## Combined answer entry and CSWA review
+
+GitHub main 86e29add361a5d5217abfe72f7ab80dfb996a433 matched local c5801a8 for all 11 changed blobs since 936eeac. The previously isolated combined shell used v2.1.5-beta. Synthetic checks only.
+
+- python3 scripts/validate_geometry.py · 162 targets. Maximum absolute differences 0.000500000002 mm³, 0.000049782 g and 0.000049600 mm.
+- python3 scripts/check_boolean_geometry.py · 162 passed. Maximum volume error 0.000951% and centroid error 0.000081 mm.
+- python3 scripts/check_model_pages.py · 102 schedules matched. python3 tests/test_build_site.py · 3 passed.
+- node --check passed for all five app scripts. node tests/regression.cjs passed for 40 lessons, 102 model inputs, 162 tolerance boundaries, 10 exams, v1 imports, historical minutes, readiness without minutes, five disclosures and five lesson targets.
+- python3 scripts/build_site.py _site and python3 scripts/check_site.py _site · 147 pages and 1,232 links passed.
+- Loopback denied. Chrome exited with SIGABRT before rendering the local diagnostic, B01 and WA1 at 320 and 1440 px. Keyboard, layout, persistence and cache activation remain pending. Both CAD rebuilds remain pending.
+
+## Earlier standalone answer entry review
+
+Base main 86e29add361a5d5217abfe72f7ab80dfb996a433 (merged PR #3). The 11 changed files matched local c5801a8 by Git blob SHA. Tests ran in an isolated copy with synthetic records.
+
+- python3 scripts/validate_geometry.py · 162 targets, maximum absolute differences 0.000500000002 mm³, 0.000049782 g, 0.000049600 mm.
+- python3 scripts/check_boolean_geometry.py · 162 passed, maximum volume error 0.000951%, centroid error 0.000081 mm. CAD rebuild evidence remains pending.
+- python3 scripts/check_model_pages.py · 102 schedules matched.
+- python3 tests/test_build_site.py · 3 passed. node --check passed for all five app scripts.
+- node tests/regression.cjs · passed. Includes 40 lesson links, 102 model inputs, 162 tolerance boundaries, 10 exams, v1 import and a synthetic B01 form submission preserving 10 historical minutes.
+- python3 scripts/build_site.py _site_verified and python3 scripts/check_site.py _site_verified · 147 pages and 1,232 internal links passed.
+- Browser verification pending. Loopback binding denied and isolated local-file Chrome exited before rendering. Recheck narrow layouts, keyboard focus and service-worker refresh on an authorized test machine. Remote CI and production availability unverified.
+
+## Learning experience review — 25 December 2026
+
+Base main `86e29ad`. No geometry targets, model IDs, static feature schedules, lesson guides, or exam content changed. Local CI-equivalent validation passed; see UX_REVIEW.md for benchmark, tests and exact limitations. Added single-field answer and legacy-data retention tests; candidate browser execution is blocked by missing Chromium binary. No actual SOLIDWORKS rebuild or production deployment performed.
+
 ## Technical maintenance review — 23 December 2026
 
 **Base revision:** canonical `main` [936eeac](https://github.com/WorkbenchCAD/workbenchcad.github.io/commit/936eeac7a3b7298a2d52385ca015327a44b70674). [PR #2](https://github.com/WorkbenchCAD/workbenchcad.github.io/pull/2) merged, [main quality run 51206749848](https://github.com/WorkbenchCAD/workbenchcad.github.io/actions/runs/51206749848) succeeded, and there were zero open PRs during the public review. The production homepage, feedback, lesson index, B01, robots and sitemap returned HTTPS 200. The public Pages environment had a required-reviewer rule. The existing repository connector reports read permission and `push=false`; the reviewed work is preserved locally and as a consolidated patch. Candidate deployment and remote CI remain pending authorized owner review.
