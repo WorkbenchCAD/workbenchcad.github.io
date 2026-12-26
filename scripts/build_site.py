@@ -13,7 +13,7 @@ ORIGIN = 'https://workbenchcad.github.io'
 OLD = 'https://reyyan7062.github.io/workbench-cad/'
 NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 PUBLIC_ROOT_FILES = {
-    'README.md', 'index.html', 'app.js', 'data.js', 'lessons.js', 'v2.js',
+    'README.md', 'index.html', 'app.js', 'data.js', 'lessons.js', 'v2.js', 'visual.js',
     'style.css', 'sw.js', 'advanced.js', 'advanced-data.js', 'assembly.js', 'assembly-data.js', 'manifest.webmanifest', 'sitemap.xml', 'robots.txt',
     'icon.svg', 'hero-part.svg',
 }

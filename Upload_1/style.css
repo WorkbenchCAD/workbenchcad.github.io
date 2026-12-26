@@ -216,3 +216,30 @@ input:not([type=checkbox]):not([type=radio]),textarea,select,.numeric-field{bord
 .slide-state{font-weight:700}.slide-part-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.slide-part{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.slide-part h3{font-size:16px;margin:0 0 10px}.slide-part img{width:100%;border:1px solid var(--line);background:white}.slide-part .row{align-items:center;flex-wrap:wrap;margin-top:10px}
 .slide-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.slide-form label{display:grid;gap:6px;font-size:13px;font-weight:650}.slide-form input{width:100%;min-width:0}.slide-form [data-slide-result]{grid-column:1/-1}.lab-heading~.lab-panel{margin-bottom:16px}
 @media(max-width:670px){.slide-intro,.slide-part-grid,.slide-form,.slide-readouts{grid-template-columns:minmax(0,1fr)}}
+
+/* Visual lab: original, scaled schematic geometry, not drawing sheets. */
+.visual-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+.visual-diagram{display:block;width:100%;height:auto;border-radius:12px;background:#f4f8fc;border:1px solid #c9d8e5;color:#20394c}
+.visual-diagram .solid{fill:#bad1e5;stroke:#305e82;stroke-width:1.6}
+.visual-diagram .void{fill:#f4f8fc;stroke:#305e82;stroke-width:1.4}
+.visual-diagram .profile{fill:#c4eafa;fill-opacity:.65;stroke:#007a9f;stroke-width:2}
+.visual-diagram .seed{fill:#92d7e9;stroke:#006688;stroke-width:2}
+.visual-diagram .guide,.visual-diagram .axis{fill:none;stroke:#45667c;stroke-width:1.2;stroke-dasharray:5 4}
+.visual-diagram .axis{stroke:#087e8b}
+.visual-diagram text{fill:#20394c;font-size:11px;font-family:system-ui,sans-serif}
+.visual-controls{display:grid;gap:.9rem}
+.visual-controls label:not(.visual-check){display:grid;gap:.35rem}
+.visual-controls label span{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.visual-controls input[type=range]{width:100%;accent-color:#1481a7;min-height:36px}
+.visual-check{display:flex;align-items:center;gap:8px;min-height:40px}
+.visual-check input{width:20px;height:20px;accent-color:#1481a7}
+.visual-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:10px}
+.visual-metrics div{border:1px solid currentColor;border-color:#8195a34a;border-radius:8px;padding:8px;display:grid;gap:3px}
+.visual-metrics span{font-size:.8rem;line-height:1.3}.visual-metrics strong{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.visual-challenge{margin:1rem 0}.visual-challenge input{width:120px;max-width:100%}
+.visual-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.visual-tile{text-decoration:none;color:inherit;display:grid;align-content:start;gap:8px}
+.visual-tile h2{font-size:1.15rem;margin:0}.visual-tile p{margin:0}.visual-tile:hover,.visual-tile:focus-visible{outline:2px solid #1481a7}
+@media(max-width:700px){.visual-grid{grid-template-columns:1fr}.visual-controls{gap:.65rem}}
+.visual-diagram .opening{stroke:#f4f8fc;stroke-width:3}
+.visual-diagram text{paint-order:stroke fill;stroke:#f4f8fc;stroke-width:2.5px;stroke-linejoin:round}

@@ -26,7 +26,7 @@ const context = vm.createContext({
   confirm: () => true,
   console, assert, setTimeout: () => 0, clearTimeout() {},
 });
-for (const file of ['data.js', 'lessons.js', 'v2.js', 'advanced-data.js', 'assembly-data.js', 'assembly.js', 'advanced.js', 'app.js']) {
+for (const file of ['data.js', 'lessons.js', 'visual.js', 'v2.js', 'advanced-data.js', 'assembly-data.js', 'assembly.js', 'advanced.js', 'app.js']) {
   let code = fs.readFileSync(path.join(root, file), 'utf8');
   if (file === 'app.js') code = code.split('try{recoveryRaw=localStorage.getItem(KEY)')[0];
   vm.runInContext(code, context, {filename: file});
@@ -52,6 +52,10 @@ vm.runInContext(`
   assert.match(onboarding(), /Make your first sketch/);
   assert.match(lessonPage('L01'), /go:lesson:L25/);
   assert.match(lessonPage('L21'), /#advanced:WB-A05/);
+  assert.match(home(), /Try visual lab/);
+  for(const demo of VISUALS){location.hash='#visual:'+demo.id;assert.equal(safeRoute(),'visual:'+demo.id);assert.match(visualPage(demo.id),/Check prediction/);for(const lesson of demo.lessons)assert.ok(lessonPage(lesson).includes('#visual:'+demo.id));}
+  location.hash='#visual:invalid';assert.equal(safeRoute(),'home');
+  location.hash='#visual';assert.equal(safeRoute(),'visual');
   location.hash='#advanced:WB-A05'; assert.equal(safeRoute(),'advanced:WB-A05');location.hash='';
   for (const l of studyOrder()){
     const out=lessonPage(l.id);
@@ -167,7 +171,8 @@ vm.runInContext(`
     const qs = questions(ex);
     assert.equal(qs.length, 8);
     for (const q of qs) assert.ok(Number.isFinite(q.answer));
-    state.active = {exam:ex.id, start:Date.now(), end:Date.now()+ex.minutes*60000, index:0, tol:1, answers:Object.fromEntries(qs.map((q,i)=>[i,String(q.options ? q.answer : q.answer + (i%2 ? -1 : 1)*Math.max(.01,Math.abs(q.answer)/100))]))};
+    const start = Date.now();
+    state.active = {exam:ex.id, start, end:start+ex.minutes*60000, index:0, tol:1, answers:Object.fromEntries(qs.map((q,i)=>[i,String(q.options ? q.answer : q.answer + (i%2 ? -1 : 1)*Math.max(.01,Math.abs(q.answer)/100))]))};
     assert.equal(validState(state).active.exam, ex.id);
     const examHtml = exam(ex.id);
     assert.match(examHtml,/class="current" aria-label="Question 1, answered" aria-current="step"/);
@@ -223,3 +228,6 @@ console.log('Backup, local storage, routes, 40 lesson links, 162 drawing schedul
   assert.equal(storage.get('workbench-cad-v1'), replacement);
   console.log('Failed and successful imports preserve or replace progress transactionally');
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
+// Include Visual Lab coverage in the established quality entry point.
+require("./visual_lab.cjs");
