@@ -26,7 +26,7 @@ const context = vm.createContext({
   confirm: () => true,
   console, assert, setTimeout: () => 0, clearTimeout() {},
 });
-for (const file of ['data.js', 'lessons.js', 'visual.js', 'v2.js', 'advanced-data.js', 'assembly-data.js', 'assembly.js', 'advanced.js', 'engineering-views-1.js', 'engineering-views-2.js', 'engineering-views-3.js', 'engineering-views-4.js', 'engineering-views-5.js', 'engineering-views-6.js', 'engineering.js', 'project-geometry-1.js', 'project-geometry-2.js', 'project-geometry-3.js', 'project-capstone-data.js', 'project-course.js', 'skills-studio.js', 'app.js']) {
+for (const file of ['data.js', 'lessons.js', 'visual.js', 'v2.js', 'advanced-data.js', 'assembly-data.js', 'assembly.js', 'advanced.js', 'engineering-views-1.js', 'engineering-views-2.js', 'engineering-views-3.js', 'engineering-views-4.js', 'engineering-views-5.js', 'engineering-views-6.js', 'engineering.js', 'project-geometry-1.js', 'project-geometry-2.js', 'project-geometry-3.js', 'project-capstone-data.js', 'project-course.js', 'skills-studio.js', 'academy-data.js', 'academy-visuals.js', 'academy.js', 'app.js']) {
   let code = fs.readFileSync(path.join(root, file), 'utf8');
   if (file === 'app.js') code = code.split('try{recoveryRaw=localStorage.getItem(KEY)')[0];
   vm.runInContext(code, context, {filename: file});
@@ -277,6 +277,51 @@ context.localStorage.setItem=(k,v)=>storage.set(k,v);
 console.log('Studio submit, local progress and failed-write rollback passed');
 
 console.log('Backup, local storage, routes, 40 lesson links, 162 drawing schedules and tolerance boundaries, 10 exams and timer regression checks passed');
+vm.runInContext(`{
+  assert.equal(ACADEMY.length,6);
+  assert.equal(ACADEMY_LESSONS.length,36);
+  const allAcademyQuestions=ACADEMY_LESSONS.flatMap(l=>[...l.practice,l.transfer,l.review]);
+  assert.equal(allAcademyQuestions.length,180);
+  assert.equal(new Set(allAcademyQuestions.map(q=>q.prompt)).size,180);
+  const fixture=(q,i)=>{let k='q'+i;if(q.kind==='multi')return Object.fromEntries([[k+'_confirmed','1'],...q.answer.map(j=>[k+'_'+j,'1'])]);return {[k]:String(q.answer)}};
+  for(const l of ACADEMY_LESSONS){
+    assert.ok(l.concept.length>100&&l.workflow.length>70&&l.example.length>40&&l.trap.length>35,l.id);
+    assert.ok(AD[l.demo],l.id);assert.ok(l.steps.length>=3,l.id);
+    location.hash='#concept:'+l.id;assert.equal(safeRoute(),'concept:'+l.id);
+    const page=academyLessonPage(l.id);
+    assert.match(page,/How to use it in CAD/);assert.match(page,/academy-steps/);assert.match(page,/Transfer check/);assert.match(page,/data-academy-demo/);
+    for(const [i,q] of [...l.practice,l.transfer,l.review].entries()){
+      assert.equal(academyGrade(q,fixture(q,i),i),true,l.id+q.prompt);
+      assert.equal(academyGrade(q,{},i),false);
+      if(q.kind==='choice'){assert.ok(q.options[q.answer]);assert.equal(academyGrade(q,{['q'+i]:String((q.answer+1)%q.options.length)},i),false)}
+      if(q.kind==='number')assert.equal(academyGrade(q,{['q'+i]:String(q.answer+q.tolerance+1)},i),false);
+      if(q.kind==='multi'){let d=fixture(q,i);delete d['q'+i+'_'+q.answer[0]];assert.equal(academyGrade(q,d,i),false)}
+    }
+  }
+  for(const u of ACADEMY){location.hash='#unit:'+u.id;assert.equal(safeRoute(),'unit:'+u.id);location.hash='#unitcheck:'+u.id;assert.equal(safeRoute(),'unitcheck:'+u.id);assert.match(academyUnitCheck(u.id),/unit answers/)}
+  for(const [type,[label,min,max,initial]] of Object.entries(AD)){for(let v=min;v<=max;v++){let d=academyDemo(type,v);assert.match(d.svg,/viewBox="0 0 340 215"/);assert.ok(!/NaN|Infinity|undefined/.test(d.svg+d.message),type+v);assert.ok(d.message)}}
+  assert.equal(academyDemo('intent',70).message.includes('54 mm'),true);
+  assert.equal(academyDemo('mass',3).message.includes('30 g'),true);
+  assert.equal(academyDemo('groove',4).message.includes('32 mm'),true);
+  assert.equal(academyDemo('interference',22).message.includes('2 mm diametral overlap'),true);
+  const old=defaults();delete old.academy;assert.deepEqual(validState(old).academy,academyEmpty());
+  const before=state;state=defaults();
+  const testLesson=academyLesson('C01'),results={innerHTML:''};
+  const fakeForm=(kind,id)=>({dataset:{kind,id},querySelector(){return results}});
+  academySubmit(fakeForm('practice','C01'),Object.assign({},...testLesson.practice.map(fixture)));
+  assert.equal(state.academy.practice.C01,3);assert.equal(academyStatus(testLesson),'Review');
+  academySubmit(fakeForm('transfer','C01'),fixture(testLesson.transfer,0));assert.equal(academyStatus(testLesson),'Checked');
+  academySubmit(fakeForm('unit','U1'),Object.assign({},...academyUnit('U1').lessons.map((l,i)=>fixture(l.review,i))));
+  assert.equal(Object.keys(state.academy.review).length,4);assert.equal(state.academy.transfer.C02,undefined);
+  assert.equal(validState(JSON.parse(JSON.stringify(state))).academy.practice.C01,3);
+  assert.throws(()=>academyRestore({practice:{C01:4},transfer:{}}));
+  assert.throws(()=>academyRestore({practice:{C01:0},transfer:{C01:'yes'}}));
+  assert.match(academyHome(),/Learn to think/);assert.match(academyProgress(),/1 of 36 concepts checked/);
+  assert.match(academyArchive(),/Modeling project course/);assert.match(academyLearn(),/Design-intent capstone/);
+  state=before;location.hash='';
+  console.log('Concept academy: 36 lessons, 180 distinct questions, 30 interactive diagrams, all routes, grading, review and legacy backup passed');
+}`, context);
+
 (async () => {
   const prior = storage.get('workbench-cad-v1');
   const replacement = vm.runInContext('JSON.stringify(defaults())', context);
