@@ -1,3 +1,7 @@
+## Release guard authentication repair — review pending
+
+- Authenticate the existing GitHub Pages reviewer-protection check with the built-in job token and job-scoped Actions read access. Missing reviewer protection, malformed responses and API failures still block deployment. No environment settings or release conditions changed.
+
 ## Integrated review candidate — local checks passed
 
 - Merge of the previous answer-entry/CSWA patch and the learning-experience redesign; cache updated to v2.3.0-beta. Applied to the confirmed main commit and corrected exam input binding, conflicting regression assertions, and the diagnostic X-centroid signs. Browser smoke, actual CAD rebuild, hosted PR review, and owner-initiated release remain pending.
