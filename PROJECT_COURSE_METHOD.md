@@ -1,0 +1,9 @@
+# Project course: educational verification method
+
+The primary course comprises nine original part projects with baseline and edited configurations, and one five-instance pivot assembly. Earlier drills and labs remain supplementary; their IDs and learner records are preserved.
+
+The part generator constructs solid boundary representations with CadQuery/OpenCascade, checks solid validity and exports/reimports both configurations as STEP. The numerical key is measured from the actual solid: volume, mass at 0.00270 g/mm³, centroid and a separate dimension or count. Five projects (ten configurations) also have independent analytical volume checks. The four remaining part projects rely on solid-kernel and STEP checks rather than an independent closed-form formula. Baseline neutral STEP files and exact hash-verified regenerated drawing files are assembled by the public build. Part revisions are specified in the course, not supplied as downloadable solutions. Neutral STEP does not preserve a native feature tree.
+
+P10 reuses P02 and adds a link, pin and two washers. Actual solid intersection is evaluated at seven poses; five sample poses inside the specified limits are clear and two outside are interfering. Sample tests do not prove continuous clearance, physical retention, structural performance or native mate behavior. The three new component models are checked analytically and reimported.
+
+Drawings use three aligned orthographic projections, hidden edges, grouped repeated feature callouts, selected direct dimensions, and actual removed sections where applicable. Supplemental nominal feature definitions complete the geometry; they are educational drawings, not certified manufacturing drawings or a claim of ASME/ISO compliance. Numerical matching is not proof of feature history, fully constrained sketches, manufacturing readiness or professional CAD proficiency. Use independent CAD and inspect the resulting model and design intent.

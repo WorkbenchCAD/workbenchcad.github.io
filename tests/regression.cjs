@@ -26,7 +26,7 @@ const context = vm.createContext({
   confirm: () => true,
   console, assert, setTimeout: () => 0, clearTimeout() {},
 });
-for (const file of ['data.js', 'lessons.js', 'visual.js', 'v2.js', 'advanced-data.js', 'assembly-data.js', 'assembly.js', 'advanced.js', 'engineering-views-1.js', 'engineering-views-2.js', 'engineering-views-3.js', 'engineering-views-4.js', 'engineering-views-5.js', 'engineering-views-6.js', 'engineering.js', 'app.js']) {
+for (const file of ['data.js', 'lessons.js', 'visual.js', 'v2.js', 'advanced-data.js', 'assembly-data.js', 'assembly.js', 'advanced.js', 'engineering-views-1.js', 'engineering-views-2.js', 'engineering-views-3.js', 'engineering-views-4.js', 'engineering-views-5.js', 'engineering-views-6.js', 'engineering.js', 'project-geometry-1.js', 'project-geometry-2.js', 'project-geometry-3.js', 'project-capstone-data.js', 'project-course.js', 'app.js']) {
   let code = fs.readFileSync(path.join(root, file), 'utf8');
   if (file === 'app.js') code = code.split('try{recoveryRaw=localStorage.getItem(KEY)')[0];
   vm.runInContext(code, context, {filename: file});
@@ -43,6 +43,37 @@ for (const [id, guide] of Object.entries(context.window.LESSON_GUIDES)) {
 }
 vm.runInContext(`
   assert.equal(KEY, 'workbench-cad-v1');
+  assert.equal(COURSE_PROJECTS.length,10);
+  assert.equal(new Set(COURSE_PROJECTS.map(p=>p.id)).size,10);
+  assert.match(home(), /#projects|go:projects/);
+  assert.match(projectCatalog(), /10 projects checked/);
+  assert.match(dashboard(), /Project course progress/);
+  assert.match(lessonPage('L01'), /#project:P01/);
+  for(const p of COURSE_PROJECTS){
+    location.hash='#project:'+p.id;assert.equal(safeRoute(),'project:'+p.id);
+    assert.match(projectPage(p.id), /Download .*sheet|Download drawing/);
+    assert.ok(p.lessons.every(id=>allLessons.some(l=>l.id===id)));
+    if(p.id==='P10')continue;
+    assert.equal(projectData(p.id).states.length,2);
+    for(const [i,d] of projectData(p.id).states.entries()){
+      const v={mass:d.mass,centroid:d.centroid[projectAxis(p.id)],dimension:d.measurement};
+      assert.ok(d.mass>0&&d.volume>0&&Number.isFinite(d.measurement));
+      assert.equal(d.measurement,p.measure[i+1]);
+      assert.deepEqual(projectGrade(p.id,i?'B':'A',v),[true,true,true]);
+      assert.deepEqual(projectGrade(p.id,i?'B':'A',{...v,dimension:d.measurement+1}),[true,true,false]);
+      assert.equal(projectGrade(p.id,'A',{...v,mass:''}),null);
+    }
+  }
+  assert.equal(Object.values(window.PROJECT_GEOMETRY).flatMap(p=>p.states).filter(s=>s.analyticVolume!==null).length,10);
+  const cap=window.PROJECT_CAPSTONE;
+  assert.equal(cap.poses.length,7);
+  assert.ok(cap.poses.filter(p=>Math.abs(p.angle)<=65).every(p=>p.overlap<.0001));
+  assert.ok(cap.poses.filter(p=>Math.abs(p.angle)>65).every(p=>p.overlap>0));
+  assert.deepEqual(capstoneGrade({mass:cap.mass,centroid:cap.poses.find(p=>p.angle===0).centroidZ,overlap:cap.poses.find(p=>p.angle===160).overlap,dof:1}),[true,true,true,true]);
+  location.hash='#project:P11';assert.equal(safeRoute(),'home');
+  location.hash='#projects';assert.equal(safeRoute(),'projects');location.hash='';
+  console.log('Ten project routes, 18 measurement keys, hints, lesson links and capstone pose checks passed');
+
   assert.match(home(), /Start from zero/);
   assert.equal(studyOrder().length,40);
   assert.equal(new Set(studyOrder().map(l=>l.id)).size,40);

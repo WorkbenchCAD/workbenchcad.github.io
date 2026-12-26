@@ -6,6 +6,9 @@ import json
 import re
 import shutil
 import subprocess
+import base64
+import gzip
+import hashlib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -14,7 +17,7 @@ ORIGIN = 'https://workbenchcad.github.io'
 OLD = 'https://reyyan7062.github.io/workbench-cad/'
 NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 PUBLIC_ROOT_FILES = {
-    'README.md', 'index.html', 'app.js', 'data.js', 'lessons.js', 'v2.js', 'visual.js', 'engineering.js', 'engineering-views-1.js', 'engineering-views-2.js', 'engineering-views-3.js', 'engineering-views-4.js', 'engineering-views-5.js', 'engineering-views-6.js',
+    'README.md', 'index.html', 'app.js', 'data.js', 'lessons.js', 'v2.js', 'visual.js', 'project-geometry-1.js', 'project-geometry-2.js', 'project-geometry-3.js', 'project-capstone-data.js', 'project-course.js', 'engineering.js', 'engineering-views-1.js', 'engineering-views-2.js', 'engineering-views-3.js', 'engineering-views-4.js', 'engineering-views-5.js', 'engineering-views-6.js',
     'style.css', 'sw.js', 'advanced.js', 'advanced-data.js', 'assembly.js', 'assembly-data.js', 'manifest.webmanifest', 'sitemap.xml', 'robots.txt',
     'icon.svg', 'hero-part.svg',
 }
@@ -62,6 +65,28 @@ def build(output):
     output.mkdir(parents=True, exist_ok=False)
     for name in ('Upload_1', 'Upload_2', 'Upload_3'):
         copy_public_source(ROOT/name, output)
+    # Original course drawings and exact, hash-verified STEP byte streams.
+    course = json.loads(subprocess.check_output(['node', str(ROOT/'scripts/render_project_course.cjs')], text=True))
+    directory = output/'learn'/'project-course'
+    directory.mkdir(exist_ok=True)
+    expected = {f'p{i:02}.step' for i in range(1,10)} | {'p10-assembly.step','p10-link.step','p10-pin.step','p10-washer.step'}
+    expected_sheets = {f'p{i:02}.svg' for i in range(1,11)} | {'p10-link.svg','p10-pin.svg','p10-washer.svg'}
+    packed = {}
+    for i in range(1,5):
+        shard=json.loads((ROOT/'scripts'/f'project-step-data-{i}.json').read_text())
+        if set(shard)&set(packed):
+            raise ValueError('Duplicate packed project STEP')
+        packed.update(shard)
+    if set(packed) != expected or set(course['steps']) != expected or set(course['sheets']) != expected_sheets:
+        raise ValueError('Unexpected project asset names')
+    for name,item in packed.items():
+        raw = gzip.decompress(base64.b64decode(item['gzip'], validate=True))
+        if len(raw) > 500000 or not raw.startswith(b'ISO-10303-21;') or hashlib.sha256(raw).hexdigest() != item['sha256'] or item['sha256'] != course['steps'][name]:
+            raise ValueError('Unverified project STEP')
+        (directory/name).write_bytes(raw)
+    for name,svg in course['sheets'].items():
+        ET.fromstring(svg)
+        (directory/name).write_text(svg)
     # Identical printable engineering sheets for no-JS model routes.
     definitions = json.loads(subprocess.check_output(['node', str(ROOT/'scripts/render_engineering_pages.cjs')], text=True))
     drawing_dir = output/'drawings'

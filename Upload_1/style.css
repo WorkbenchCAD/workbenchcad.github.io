@@ -246,3 +246,14 @@ input:not([type=checkbox]):not([type=radio]),textarea,select,.numeric-field{bord
 /* Engineering sheets are intentionally full-size horizontally scrollable, with uniform view scales. */
 .engineering-drawing svg{display:block;width:100%;min-width:950px;height:auto}
 @media print{.engineering-drawing svg{min-width:0;width:100%}.engineering-drawing{overflow:visible!important}}
+
+/* The project course is the primary progression; drawings remain readable at full scale. */
+.course-overview{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.course-tile{display:grid;gap:12px;text-decoration:none;color:inherit;align-content:start}
+.course-tile svg{width:100%;max-height:160px}.course-tile h3{font-size:1.15rem;margin:6px 0}.course-tile p{margin:8px 0}
+.course-tile:hover,.course-tile:focus-visible{outline:2px solid #1481a7}
+.project-check form,form[data-form="project-check"]{display:grid;gap:10px;margin-top:12px}
+.project-check input,form[data-form="project-check"] input{display:block;width:100%;margin-top:5px}
+.project-result{min-height:1.5rem}
+@media(max-width:640px){.course-overview{align-items:stretch;flex-direction:column}}
