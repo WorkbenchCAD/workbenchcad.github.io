@@ -11,3 +11,7 @@ Mission: help high school, college and independent learners practice transferabl
 | M5 · Sustainable community | Feedback reviewed weekly; consent-based educational sharing after M2/M3; aggregate impact where feasible | Public-safe draft and issue guidance verified; no outreach performed |
 
 Review milestones monthly during recurring development. Keep the operating target at $0 per month; prioritize accurate exercises over adding quantity.
+
+## Product reset — December 26
+
+Prioritize depth and real CAD-backed geometry over growth. See [PRODUCT_REBUILD.md](PRODUCT_REBUILD.md) for official objective mapping, prioritized projects and release gates. The initial advanced lab is a review candidate, not completion of the full rebuild.

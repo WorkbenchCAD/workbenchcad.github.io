@@ -1,5 +1,11 @@
 # Prioritized backlog
 
+## P0 — Product reset after CSWP learner feedback
+
+- Review · Three original advanced lab projects, six CAD-kernel valid B-reps, independent volume checks, STEP results, aligned HLR drawing sheets, detailed workflows, parametric revisions and mass/centroid feedback.
+- Blocked · Native SOLIDWORKS rebuilds for all six states, independent drawing review (section/detail/feature callouts), actual learner browser testing.
+- Ready after validation · Expand sketch/drawing depth, shell/draft/rib/Hole Wizard, complex lofts/sweeps, configs/equations and genuinely mated assemblies. See PRODUCT_REBUILD.md. Pause community pilot until accuracy gates pass.
+
 ## Release guard authentication · review pending
 
 - P0 deployment reliability · Workflow run 51913554225 passed quality but failed unauthenticated environment API verification with HTTP 403. Authenticated read-only guard fix and five fail-closed fixture checks completed; review PR and owner-initiated release pending.

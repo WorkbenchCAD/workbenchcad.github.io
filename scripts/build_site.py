@@ -12,7 +12,7 @@ OLD = 'https://reyyan7062.github.io/workbench-cad/'
 NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 PUBLIC_ROOT_FILES = {
     'README.md', 'index.html', 'app.js', 'data.js', 'lessons.js', 'v2.js',
-    'style.css', 'sw.js', 'manifest.webmanifest', 'sitemap.xml', 'robots.txt',
+    'style.css', 'sw.js', 'advanced.js', 'advanced-data.js', 'manifest.webmanifest', 'sitemap.xml', 'robots.txt',
     'icon.svg', 'hero-part.svg',
 }
 
@@ -20,6 +20,13 @@ PUBLIC_ROOT_FILES = {
 def public_path(upload, relative):
     path = relative.as_posix()
     if upload == 'Upload_1':
+        # Exact allowlist for original, generated CAD lab assets. No general STEP
+        # or SVG upload allowance; private learner files remain rejected.
+        lab_files = {f'learn/advanced-modeling-lab/{name}{suffix}' for name in
+                     ('flanged-bushing', 'offset-transition', 'swept-elbow')
+                     for suffix in ('.svg', '-preview.svg', '-a.step', '-b.step')}
+        if path in lab_files:
+            return True
         return path in PUBLIC_ROOT_FILES or path == 'feedback/index.html' or bool(
             re.fullmatch(r'learn/(?:[a-z0-9-]+/)?index\.html', path))
     if upload in ('Upload_2', 'Upload_3'):

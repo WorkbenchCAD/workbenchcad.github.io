@@ -1,5 +1,20 @@
 # Engineering validation and production audit
 
+## Advanced modeling lab — 26 December 2026
+
+Base main 25cb1edd; 3 original multi-feature designs with 2 states each. CAD generation via CadQuery 2.7.0/Open CASCADE, one valid solid per state, STEP round-trip confirmed, volume independently derived (cylindrical sums, integration of linear rectangular sections, sweep length × section). All six agree to within 0.001 mm³. Uniform density 0.00270 g/mm³. Centroids taken from kernel.
+
+| Model | A mass (g) | B mass (g) | Centroid axis A / B (mm) |
+|---|---:|---:|---:|
+| WB-A01 | 79.835 | 83.907 | Z 10.586 / 12.420 |
+| WB-A02 | 216.660 | 254.460 | X 4.784 / 8.133 |
+| WB-A03 | 72.146 | 83.267 | X 45.023 / 52.860 |
+
+Three geometry-derived SVG sheets visually rendered and inspected: aligned top/front/right directions, hidden-line projection, dimension/feature schedules, title block, overall dimension lines; isometric preview. Display tessellation deflection 0.02 mm; no formal drafting-standard compliance claim. Native SOLIDWORKS model feature tree, actual rebuilds and independent CAD user review are pending.
+
+Local CI-equivalent checks passed: 162 old analytical and Boolean targets, 102 schedules, four build boundary tests, all JS syntax checks, legacy regression, advanced artifact hash/scoring tests, 148 pages and 1,244 links. Browser verification blocked: installed Chromium wrapper has no executable, Playwright cache lacks browser. No production deployment or outreach.
+
+
 ## Release guard authentication repair — 25 December 2026
 
 Main d9f60712642e5ebd76a8746ec0b230e9d3808dbb was merged and quality passed in workflow run 51913554225; release-guard failed with HTTP 403 from an unauthenticated environment API request and deployment was skipped. Changed only the guard authentication, job-scoped Actions read permission and failure messages. Bash syntax and mocked API tests passed: configured reviewer succeeds; missing/empty reviewers, malformed response and HTTP failure all fail closed. Real authenticated environment API access will be verified on the next owner-initiated main deployment. No protection settings changed and no deployment initiated.

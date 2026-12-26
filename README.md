@@ -1,8 +1,9 @@
 # Workbench CAD
 
-[Open Workbench CAD](https://workbenchcad.github.io/) — a free, independent CAD study companion in public beta. Learn modeling and design principles through 40 guided lessons, 102 original exercises and 10 unofficial timed practice exams.
+[Open Workbench CAD](https://workbenchcad.github.io/) — a free, independent CAD study companion in public beta. Learn modeling and design principles through 40 foundational lesson guides, 102 foundational exercises, 10 unofficial timed practice drills, and an advanced modeling lab with three original CAD-kernel projects (six states).
 
 - [Fundamentals, CSWA and CSWP learning paths](https://workbenchcad.github.io/#curriculum)
+- [Advanced modeling lab](https://workbenchcad.github.io/learn/advanced-modeling-lab/) — real B-rep geometry, STEP solutions and guided revisions
 - [Model exercise library](https://workbenchcad.github.io/models/)
 - [Practice exams](https://workbenchcad.github.io/#exams)
 - [Mass properties checklist](https://workbenchcad.github.io/learn/mass-properties-checklist/) (unreleased until reviewed)
@@ -22,6 +23,7 @@ python3 scripts/check_boolean_geometry.py
 python3 scripts/check_model_pages.py
 node tests/regression.cjs
 python3 tests/test_build_site.py
+node tests/advanced_lab.cjs
 python3 -m http.server 8765 --bind 127.0.0.1 --directory _site
 ```
 

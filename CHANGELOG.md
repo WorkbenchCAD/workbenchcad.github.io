@@ -12,6 +12,12 @@
 
 # Changelog
 
+## Unreleased — Advanced modeling lab (26 December 2026)
+
+- New dedicated modeling lab, three original multi-feature projects, six independently checked CAD solids and STEP solutions; original HLR orthographic sheets and optional guided workflows.
+- Modeling lab navigation and homepage emphasis, responsive challenge layout, feature revision and mass/centroid tests, exact static-file allowlist. Legacy IDs, v1 backups and 102 foundational models unchanged.
+- Product reset roadmap and review gates; native SOLIDWORKS rebuild, full drawing review and browser verification remain pending.
+
 ## CSWA rebuild practice · review pending
 
 - Added an original two-state elliptical plate rebuild to Concept diagnostic. The learner checks a skipped circular pattern, blind depth, mass and centroid, then follows targeted lesson links. Browser and CAD verification pending.
