@@ -26,7 +26,7 @@ const context = vm.createContext({
   confirm: () => true,
   console, assert, setTimeout: () => 0, clearTimeout() {},
 });
-for (const file of ['data.js', 'lessons.js', 'v2.js', 'advanced-data.js', 'advanced.js', 'app.js']) {
+for (const file of ['data.js', 'lessons.js', 'v2.js', 'advanced-data.js', 'assembly-data.js', 'assembly.js', 'advanced.js', 'app.js']) {
   let code = fs.readFileSync(path.join(root, file), 'utf8');
   if (file === 'app.js') code = code.split('try{recoveryRaw=localStorage.getItem(KEY)')[0];
   vm.runInContext(code, context, {filename: file});
@@ -51,6 +51,8 @@ vm.runInContext(`
   assert.equal(studyOrder().at(-1).id,'L40');
   assert.match(onboarding(), /Make your first sketch/);
   assert.match(lessonPage('L01'), /go:lesson:L25/);
+  assert.match(lessonPage('L21'), /#advanced:WB-A05/);
+  location.hash='#advanced:WB-A05'; assert.equal(safeRoute(),'advanced:WB-A05');location.hash='';
   for (const l of studyOrder()){
     const out=lessonPage(l.id);
     assert.equal(window.CAD_STUDY[l.id].length,4);

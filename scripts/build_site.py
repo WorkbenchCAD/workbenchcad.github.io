@@ -14,7 +14,7 @@ OLD = 'https://reyyan7062.github.io/workbench-cad/'
 NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 PUBLIC_ROOT_FILES = {
     'README.md', 'index.html', 'app.js', 'data.js', 'lessons.js', 'v2.js',
-    'style.css', 'sw.js', 'advanced.js', 'advanced-data.js', 'manifest.webmanifest', 'sitemap.xml', 'robots.txt',
+    'style.css', 'sw.js', 'advanced.js', 'advanced-data.js', 'assembly.js', 'assembly-data.js', 'manifest.webmanifest', 'sitemap.xml', 'robots.txt',
     'icon.svg', 'hero-part.svg',
 }
 
@@ -27,7 +27,10 @@ def public_path(upload, relative):
         lab_files = {f'learn/advanced-modeling-lab/{name}{suffix}' for name in
                      ('flanged-bushing', 'offset-transition', 'swept-elbow', 'sensor-enclosure')
                      for suffix in ('.svg', '-preview.svg', '-section.svg', '-a.step', '-b.step')}
-        if path in lab_files or path == 'learn/advanced-modeling-lab/sensor-enclosure-c.step':
+        slide_assets={f'learn/advanced-modeling-lab/guide-slide-{part}{suffix}'
+                      for part in ('base','support','rail','carriage') for suffix in ('.svg','.step')}
+        slide_assets.update(('learn/advanced-modeling-lab/guide-slide-preview.svg','learn/advanced-modeling-lab/guide-slide-assembly.step'))
+        if path in lab_files or path in slide_assets or path == 'learn/advanced-modeling-lab/sensor-enclosure-c.step':
             return True
         return path in PUBLIC_ROOT_FILES or path == 'feedback/index.html' or bool(
             re.fullmatch(r'learn/(?:[a-z0-9-]+/)?index\.html', path))

@@ -1,5 +1,10 @@
 # Prioritized backlog
 
+## P0 — Assembly capstone and learning-platform benchmark
+
+- Review · WB-A05 six-instance guide slide; four CAD-kernel part B-reps, four dimensioned sheets, neutral reference assembly STEP, nine pose/interference checks, interactive predict/explore lesson, independent acceptance test and prerequisite links.
+- Blocked · Native assembly mate/limit verification and independent learner/drawing review. Geometry verification is not motion-solver verification.
+
 ## P0 — Transferable CAD curriculum
 
 - Review · All 40 existing lessons expanded into six dependency-ordered modules, original hands-on tasks, analytical outcomes, troubleshooting, cross-CAD equivalent commands and official reference links. No-JS static lesson rendering uses the same source. Correct quizzes no longer automatically mark a lesson studied; historical completion preserved.

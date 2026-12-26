@@ -1,6 +1,6 @@
 # Workbench CAD
 
-[Open Workbench CAD](https://workbenchcad.github.io/) — a free, independent CAD study companion in public beta. Learn modeling and design principles through 40 in-depth transferable CAD lessons across six progressive modules, 102 foundational exercises, 10 unofficial timed practice drills, and an advanced modeling lab with four original CAD-kernel projects (nine states).
+[Open Workbench CAD](https://workbenchcad.github.io/) — a free, independent CAD study companion in public beta. Learn modeling and design principles through 40 in-depth transferable CAD lessons across six progressive modules, 102 foundational exercises, 10 unofficial timed practice drills, and an advanced modeling lab with four original CAD-kernel part projects (nine states) and a six-instance guide-slide assembly.
 
 - [Fundamentals, CSWA and CSWP learning paths](https://workbenchcad.github.io/#curriculum)
 - [Advanced modeling lab](https://workbenchcad.github.io/learn/advanced-modeling-lab/) — real B-rep geometry, orthographic/section sheets, guided or independent projects, STEP solutions and configuration revisions

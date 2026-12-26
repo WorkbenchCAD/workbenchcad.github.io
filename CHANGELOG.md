@@ -12,6 +12,12 @@
 
 # Changelog
 
+## Unreleased — Assembly project and guided exploration
+
+- Add original guide-slide assembly, four independent part designs and STEP files, neutral six-instance assembly STEP, four geometry-derived drawings and CAD isometric projection.
+- Explore travel, contact, interference and X centroid with a constrained interactive top view; then complete the native assembly and a five-measurement challenge. Inspired by research-supported guided exploration and practice/assessment sequences, not copied designs.
+- Nine actual kernel pose intersections agree with analytic overlap, mass and centroid; native mate and browser testing remain pending.
+
 ## Unreleased — Transferable CAD course
 
 - Expand all 40 lessons with detailed instruction, hands-on tasks, expected results and troubleshooting; group into six progressive learning modules, with new first-time setup and cross-product tool guidance.

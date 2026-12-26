@@ -19,3 +19,7 @@ Prioritize depth and real CAD-backed geometry over growth. See [PRODUCT_REBUILD.
 ## Transferable CAD course
 
 Six-module dependency sequence across all 40 existing lesson IDs, from no-experience onboarding to project documentation. Practice first, optional certification index second. Next: visual sketch/constraint tutorials, additional independently reconstructed drawings, real native assembly verification and novice testing.
+
+## First assembly capstone
+
+WB-A05 guide slide combines four original component designs, six instances, a constrained travel specification and nine independently checked geometric poses. A predict/explore/build/measure sequence connects lessons to applied assessment. Native mate solving, actual browser and learner validation remain required.
