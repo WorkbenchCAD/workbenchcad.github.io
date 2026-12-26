@@ -1,0 +1,23 @@
+# CAD learning research — December 26, 2026
+
+Workbench is independent and unofficial. Study vendor documentation and engineering educational sources, then develop original tasks rather than reprinting courses, examples, screenshots or exam questions. These are research and design decisions, not independent native SOLIDWORKS certification of the implementation.
+
+| Authoritative learning source | Product implication | Implemented evidence / next step |
+|---|---|---|
+| [SOLIDWORKS sketching and 2D-to-3D workflow](https://help.solidworks.com/2026/english/SolidWorks/acadhelp/t_moving2d3d_sketching_overview.htm) | Fully define geometry with dimensions, relations and stable reference planes; plan how a constrained sketch changes. | Lab walks through named references, profiles and dependency plans; actual native sketch constraint audits remain pending. |
+| [SOLIDWORKS global variables](https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_global_variables.htm) and [configuration overview](https://help.solidworks.com/2026/english/solidworks/sldworks/c_Configurations_Overview.htm) | Model design intent with a parameter family; varying dimensions or suppressing features must preserve the other features. | WB-A04 three configurations, dependent dimensions, rib suppression, independent mass/centroid results. Configure Feature or Modify Configurations without an additional spreadsheet requirement. |
+| [SOLIDWORKS shell reference](https://help.solidworks.com/2026/english/SolidWorks/sldworks/c_Shells_Folder.htm) | A shell follows wall normals, unlike a simple rectangular subtract; sequence draft/shell before details. | Enclosure with 5° draft, normal-thickness walls, rib, mirrored chamfered posts, blind holes. CAD kernel validates the shell envelope and final solids, not the native SOLIDWORKS feature algorithm. |
+| [MIT 2.007 engineering drawing and sketching handbook](https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/pages/related-resources/drawing_and_sketching/) | Distinguish visible/hidden/center/cut-plane lines; use orthographic alignment, dimensions, hatching and section views for interior information. | Actual B-rep HLR projections and planar removed sections with locator, annotations and title block for four original parts. Read both sheets and nominal schedules. Not a manufacturing-tolerance specification or claim of ASME/ISO compliance. |
+| [Autodesk Fusion Core CAD Foundations](https://app.learn-one.autodesk.com/learn/ondemand/course/fusion-core-cad-foundations); [Onshape parametric feature-based CAD](https://learn.onshape.com/courses/introduction-to-parametric-feature-based-cad) | Practice in actual CAD software; guided build followed by independently solved engineering problems, not a paragraph followed by trivia. | Lab modes, feature plans, independent dimension changes, error-specific troubleshooting and acceptance checks. |
+| [Official CSWP objectives](https://www.solidworks.com/certifications/solidworks-design-professional) | Part rebuilds are necessary but not sufficient: configurations and assemblies, mates, motion and interference also matter. | First nine states cover part modeling/revision and a configuration family. Assembly practice and native validation remain substantial gaps. |
+
+## Quality rubric for every subsequent project
+1. State engineering function, baseline datum/units/material and complete nominal geometry.
+2. Specify original learning objective, stable references and at least one meaningful dependency or alternate design decision.
+3. Derive projection/section geometry from the source solid. Dimension for reconstruction, not for decoration; review line styles, leader targets and readability.
+4. Provide a guided rebuild, an independent challenge, error diagnosis and a measurable acceptance test. Avoid relying on MCQs.
+5. Recompute each state independently and verify imported geometry; validate actual native rebuild, constraint status, relevant feature settings and a reversible parameter edit before claiming native workflow verification.
+6. Test with learners; report failures as gates, not as hidden caveats.
+
+## Next coherent project
+A two-component or multi-component fixture/linear-slide assembly with explicitly stated degrees of freedom, mate types, range of motion, component configurations, interference at multiple states, and assembly coordinate-system mass properties. Use independently built components; verify native assembly behavior before asserting it works. Then expand guide-curve lofts, 3D sweeps, surface and multibody strategies, and independently reviewed practice exams. See PRODUCT_REBUILD.md for ordering and prerequisites. No new dependencies, integrations or subscriptions are required for the current lab.

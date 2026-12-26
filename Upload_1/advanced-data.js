@@ -31,7 +31,8 @@ window.WB_ADVANCED_GEOMETRY = {
         "sha256": "38e0ca24b296e5385e4f9f8cf1e6c57c61770cd0d7ba820da2b84b8fac7241e8"
       }
     ],
-    "drawing": "flanged-bushing.svg"
+    "drawing": "flanged-bushing.svg",
+    "section": "flanged-bushing-section.svg"
   },
   "WB-A02": {
     "slug": "offset-transition",
@@ -64,7 +65,8 @@ window.WB_ADVANCED_GEOMETRY = {
         "sha256": "390860811c5d6c7acf4ae85df880ce95aefeb1dee658d575f9381d04b7999da2"
       }
     ],
-    "drawing": "offset-transition.svg"
+    "drawing": "offset-transition.svg",
+    "section": "offset-transition-section.svg"
   },
   "WB-A03": {
     "slug": "swept-elbow",
@@ -97,6 +99,54 @@ window.WB_ADVANCED_GEOMETRY = {
         "sha256": "cd87d58a9221acdaa1143dc3936f9a204a6d78b489967b43694a68cd5e454c87"
       }
     ],
-    "drawing": "swept-elbow.svg"
+    "drawing": "swept-elbow.svg",
+    "section": "swept-elbow-section.svg"
+  },
+  "WB-A04": {
+    "slug": "sensor-enclosure",
+    "title": "Configurable sensor enclosure",
+    "stages": [
+      {
+        "stage": "a",
+        "volume": 37616.19031,
+        "analyticVolume": 37616.19031,
+        "mass": 101.56371,
+        "centroid": [
+          -0.0,
+          0.0,
+          8.54969
+        ],
+        "step": "sensor-enclosure-a.step",
+        "sha256": "9aa0c561114b8ff87981adefa8474cb8230862150aca47e55a42fc3ca647136b"
+      },
+      {
+        "stage": "b",
+        "volume": 57373.22741,
+        "analyticVolume": 57373.22741,
+        "mass": 154.90771,
+        "centroid": [
+          -0.0,
+          0.0,
+          10.7343
+        ],
+        "step": "sensor-enclosure-b.step",
+        "sha256": "7b2b70815abebad89b2ddc2f099a578899e88466e569bfb855f1a867586a81c0"
+      },
+      {
+        "stage": "c",
+        "volume": 53404.55871,
+        "analyticVolume": 53404.55871,
+        "mass": 144.19231,
+        "centroid": [
+          -0.0,
+          0.0,
+          10.79097
+        ],
+        "step": "sensor-enclosure-c.step",
+        "sha256": "37cace0bfe2b9ecedc66533f1430edef7d7c044d3302a9704738214120b9f14e"
+      }
+    ],
+    "drawing": "sensor-enclosure.svg",
+    "section": "sensor-enclosure-section.svg"
   }
 };

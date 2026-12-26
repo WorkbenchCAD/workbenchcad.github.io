@@ -14,4 +14,4 @@ Review milestones monthly during recurring development. Keep the operating targe
 
 ## Product reset — December 26
 
-Prioritize depth and real CAD-backed geometry over growth. See [PRODUCT_REBUILD.md](PRODUCT_REBUILD.md) for official objective mapping, prioritized projects and release gates. The initial advanced lab is a review candidate, not completion of the full rebuild.
+Prioritize depth and real CAD-backed geometry over growth. See [PRODUCT_REBUILD.md](PRODUCT_REBUILD.md) for official objective mapping, prioritized projects and release gates. The expanded four-project, nine-state advanced lab is a review candidate, not completion of the full rebuild. See [CAD_LEARNING_RESEARCH.md](CAD_LEARNING_RESEARCH.md) for the research-to-design rubric. Next technical priority: independently validated assembly mates and more complex features.

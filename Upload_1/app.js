@@ -100,7 +100,7 @@ function nav(){let group='';let parent=route.startsWith('lesson:')?'curriculum':
  $('#nav').innerHTML=NAV.map(([g,k,icon,label])=>{let pre=g!==group?'<div class="navlabel">'+g+'</div>':'';group=g;return pre+'<button data-go="'+k+'" class="'+(parent===k?'active':'')+'" '+(parent===k?'aria-current="page"':'')+'><span class="navicon" aria-hidden="true">'+icon+'</span>'+label+'</button>'}).join('');
  $('#crumb').textContent=NAV.find(n=>n[1]===parent)?.[3]||'Workbench';
 }
-function safeRoute(){try{let r=decodeURIComponent(location.hash.slice(1))||'home';if(NAV.some(n=>n[1]===r)||/^advanced:WB-A0[1-3]$/.test(r)||/^diagnostic:[1-3]$/.test(r)||allLessons.some(l=>r==='lesson:'+l.id)||library.some(e=>r==='exercise:'+e.id)||examDefs.some(e=>r==='exam:'+e.id))return r;return 'home'}catch{return 'home'}}
+function safeRoute(){try{let r=decodeURIComponent(location.hash.slice(1))||'home';if(NAV.some(n=>n[1]===r)||/^advanced:WB-A0[1-4]$/.test(r)||/^diagnostic:[1-3]$/.test(r)||allLessons.some(l=>r==='lesson:'+l.id)||library.some(e=>r==='exercise:'+e.id)||examDefs.some(e=>r==='exam:'+e.id))return r;return 'home'}catch{return 'home'}}
 function go(r){location.hash=r;if(route===r)render()}
 function closeMenu(focus=false){$('.sidebar').classList.remove('open');document.body.classList.remove('menu-open');$('.workspace').inert=false;$('#menu').setAttribute('aria-expanded','false');if(focus)$('#menu').focus()}
 window.addEventListener('hashchange',()=>{route=safeRoute();closeMenu();render();window.scrollTo(0,0);main.focus({preventScroll:true})});

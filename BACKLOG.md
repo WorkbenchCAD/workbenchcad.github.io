@@ -2,9 +2,9 @@
 
 ## P0 — Product reset after CSWP learner feedback
 
-- Review · Three original advanced lab projects, six CAD-kernel valid B-reps, independent volume checks, STEP results, aligned HLR drawing sheets, detailed workflows, parametric revisions and mass/centroid feedback.
-- Blocked · Native SOLIDWORKS rebuilds for all six states, independent drawing review (section/detail/feature callouts), actual learner browser testing.
-- Ready after validation · Expand sketch/drawing depth, shell/draft/rib/Hole Wizard, complex lofts/sweeps, configs/equations and genuinely mated assemblies. See PRODUCT_REBUILD.md. Pause community pilot until accuracy gates pass.
+- Review · Four original advanced lab projects, nine CAD-kernel valid B-reps, eight HLR/removed-section sheets, independent volume checks, STEP results, detailed workflows, guided/challenge modes, parameter and configuration revisions, and mass/centroid feedback. Research-driven enclosure includes draft, shell, rib, chamfer, mirror and blind holes.
+- Blocked · Native SOLIDWORKS rebuilds for all nine states, independent drawing review (section/detail/feature callouts and reconstruction from sheets alone), actual learner browser testing.
+- Ready after validation · Expand sketch/drawing depth, Hole Wizard, fillets, complex lofts/sweeps, advanced configuration/equation edits and genuinely mated assemblies. See PRODUCT_REBUILD.md. Pause community pilot until accuracy gates pass.
 
 ## Release guard authentication · review pending
 

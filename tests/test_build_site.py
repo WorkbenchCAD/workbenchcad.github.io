@@ -35,9 +35,12 @@ class PublicSourceTests(unittest.TestCase):
         lab = self.source / 'learn' / 'advanced-modeling-lab'
         lab.mkdir(parents=True)
         (lab / 'swept-elbow-a.step').write_text('synthetic public CAD')
+        (lab / 'sensor-enclosure-c.step').write_text('synthetic public CAD')
+        (lab / 'sensor-enclosure-section.svg').write_text('synthetic public drawing')
         copy_public_source(self.source, self.output)
         self.assertTrue((self.output / 'learn/advanced-modeling-lab/swept-elbow-a.step').is_file())
-        (lab / 'private.step').write_text('synthetic private CAD')
+        self.assertTrue((self.output / 'learn/advanced-modeling-lab/sensor-enclosure-c.step').is_file())
+        (lab / 'swept-elbow-c.step').write_text('synthetic unapproved CAD')
         target = self.root / 'other'
         target.mkdir()
         with self.assertRaisesRegex(ValueError, 'Unexpected file'):

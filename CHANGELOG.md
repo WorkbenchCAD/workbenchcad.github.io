@@ -12,6 +12,13 @@
 
 # Changelog
 
+## Unreleased — Research-based expansion (26 December 2026)
+
+- Add configurable drafted enclosure, shelled body, rib, chamfered mirrored posts, blind cuts, driven parameters and three configuration states; now four projects/nine CAD solids.
+- Add removed-section sheets derived from planar B-rep intersections, with locator views, hatch, direct annotations and full-sheet download.
+- Add guided/challenge modes, feature dependency plans, acceptance checklists, configuration matrix, authoritative resource library and exact asset boundary/cache updates.
+- Native SOLIDWORKS rebuild and independent drafting/browser review remain explicit release gates.
+
 ## Unreleased — Advanced modeling lab (26 December 2026)
 
 - New dedicated modeling lab, three original multi-feature projects, six independently checked CAD solids and STEP solutions; original HLR orthographic sheets and optional guided workflows.

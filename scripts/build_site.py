@@ -23,9 +23,9 @@ def public_path(upload, relative):
         # Exact allowlist for original, generated CAD lab assets. No general STEP
         # or SVG upload allowance; private learner files remain rejected.
         lab_files = {f'learn/advanced-modeling-lab/{name}{suffix}' for name in
-                     ('flanged-bushing', 'offset-transition', 'swept-elbow')
-                     for suffix in ('.svg', '-preview.svg', '-a.step', '-b.step')}
-        if path in lab_files:
+                     ('flanged-bushing', 'offset-transition', 'swept-elbow', 'sensor-enclosure')
+                     for suffix in ('.svg', '-preview.svg', '-section.svg', '-a.step', '-b.step')}
+        if path in lab_files or path == 'learn/advanced-modeling-lab/sensor-enclosure-c.step':
             return True
         return path in PUBLIC_ROOT_FILES or path == 'feedback/index.html' or bool(
             re.fullmatch(r'learn/(?:[a-z0-9-]+/)?index\.html', path))

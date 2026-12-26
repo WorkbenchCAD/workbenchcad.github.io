@@ -18,6 +18,10 @@ What makes an independent product worthwhile alongside official lessons:
 4. Repeatable verification from real model geometry, numeric values, and original reference models.
 5. Focused misconceptions and troubleshooting; no inflated lesson-count or certification-readiness claims.
 
+## Research-based expansion
+
+See [CAD_LEARNING_RESEARCH.md](CAD_LEARNING_RESEARCH.md) for the research synthesis and quality rubric. Added WB-A04 (draft, shell, rib, chamfer, mirror, blind cuts, dependent parameters, three configurations), four removed-section sheets, independent mode, dependency plans and acceptance checks. Four original projects and nine valid CAD solids are now in the review candidate. Actual native builds and drafting review remain pending; assembly and advanced feature coverage are not yet complete.
+
 ## Ordered coverage roadmap (not a delivery claim)
 
 | Priority | Original project concept | Skills / acceptance |

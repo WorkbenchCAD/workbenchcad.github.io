@@ -1,5 +1,19 @@
 # Engineering validation and production audit
 
+## Research-based lab expansion — 26 December 2026
+
+Continues draft PR #7 from c52989c. Research mapping and learning rubric: CAD_LEARNING_RESEARCH.md. Added WB-A04 (draft, shell, rib, chamfer, mirror, blind holes, equations, three configurations), four planar removed-section sheets, guided/challenge mode, feature dependency plans and acceptance checklists. The shell envelope is validated against the kernel's native offset shell volume; the final intersect/fuse construction uses the equivalent ruled outer and constant-normal-offset cavity. This does not demonstrate the SOLIDWORKS Shell/Rib feature rebuild.
+
+| Configuration | CAD volume mm³ | Mass g | Z centroid mm |
+|---|---:|---:|---:|
+| Compact | 37616.190308 | 101.563714 | 8.549691 |
+| Tall | 57373.227405 | 154.907714 | 10.734304 |
+| Service (rib suppressed) | 53404.558707 | 144.192309 | 10.790972 |
+
+All nine solids single valid B-reps, independent analytic volume agreement within 0.001 mm³, STEP reimport volume/centroid verified and artifact hashes tested. Removed sections intersect actual CAD solids with labeled plane faces; hatch and locator generated from the geometry. Rendered and visually inspected all four sections plus enclosure orthographic sheet; corrected leader positions and label collisions. Not a full standards audit; dimensions are nominal, no fabrication tolerances. Existing app IDs and progress compatibility preserved.
+
+Local required tests passed: 162 geometry targets and Boolean feature checks, 102 matching public schedules, 4 build-boundary tests, all app JS syntax, legacy regressions, nine advanced artifact hashes/checker boundaries, challenge disclosure/sheet-switch interaction fixtures, 148 pages and 1,245 internal links. Actual browser route/layout and native SOLIDWORKS rebuild unavailable in this environment. Native feature-tree and configuration reversibility, independent drawing reconstruction and learner testing remain review gates. No production deployment or outreach.
+
 ## Advanced modeling lab — 26 December 2026
 
 Base main 25cb1edd; 3 original multi-feature designs with 2 states each. CAD generation via CadQuery 2.7.0/Open CASCADE, one valid solid per state, STEP round-trip confirmed, volume independently derived (cylindrical sums, integration of linear rectangular sections, sweep length × section). All six agree to within 0.001 mm³. Uniform density 0.00270 g/mm³. Centroids taken from kernel.
