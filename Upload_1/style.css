@@ -243,3 +243,6 @@ input:not([type=checkbox]):not([type=radio]),textarea,select,.numeric-field{bord
 @media(max-width:700px){.visual-grid{grid-template-columns:1fr}.visual-controls{gap:.65rem}}
 .visual-diagram .opening{stroke:#f4f8fc;stroke-width:3}
 .visual-diagram text{paint-order:stroke fill;stroke:#f4f8fc;stroke-width:2.5px;stroke-linejoin:round}
+/* Engineering sheets are intentionally full-size horizontally scrollable, with uniform view scales. */
+.engineering-drawing svg{display:block;width:100%;min-width:950px;height:auto}
+@media print{.engineering-drawing svg{min-width:0;width:100%}.engineering-drawing{overflow:visible!important}}

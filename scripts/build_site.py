@@ -5,6 +5,7 @@ import html
 import json
 import re
 import shutil
+import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -13,7 +14,7 @@ ORIGIN = 'https://workbenchcad.github.io'
 OLD = 'https://reyyan7062.github.io/workbench-cad/'
 NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 PUBLIC_ROOT_FILES = {
-    'README.md', 'index.html', 'app.js', 'data.js', 'lessons.js', 'v2.js', 'visual.js',
+    'README.md', 'index.html', 'app.js', 'data.js', 'lessons.js', 'v2.js', 'visual.js', 'engineering.js', 'engineering-views-1.js', 'engineering-views-2.js', 'engineering-views-3.js', 'engineering-views-4.js', 'engineering-views-5.js', 'engineering-views-6.js',
     'style.css', 'sw.js', 'advanced.js', 'advanced-data.js', 'assembly.js', 'assembly-data.js', 'manifest.webmanifest', 'sitemap.xml', 'robots.txt',
     'icon.svg', 'hero-part.svg',
 }
@@ -25,7 +26,7 @@ def public_path(upload, relative):
         # Exact allowlist for original, generated CAD lab assets. No general STEP
         # or SVG upload allowance; private learner files remain rejected.
         lab_files = {f'learn/advanced-modeling-lab/{name}{suffix}' for name in
-                     ('flanged-bushing', 'offset-transition', 'swept-elbow', 'sensor-enclosure')
+                     ('flanged-bushing', 'offset-transition', 'swept-elbow', 'sensor-enclosure', 'grooved-roller')
                      for suffix in ('.svg', '-preview.svg', '-section.svg', '-a.step', '-b.step')}
         slide_assets={f'learn/advanced-modeling-lab/guide-slide-{part}{suffix}'
                       for part in ('base','support','rail','carriage') for suffix in ('.svg','.step')}
@@ -61,6 +62,28 @@ def build(output):
     output.mkdir(parents=True, exist_ok=False)
     for name in ('Upload_1', 'Upload_2', 'Upload_3'):
         copy_public_source(ROOT/name, output)
+    # Identical printable engineering sheets for no-JS model routes.
+    definitions = json.loads(subprocess.check_output(['node', str(ROOT/'scripts/render_engineering_pages.cjs')], text=True))
+    drawing_dir = output/'drawings'
+    drawing_dir.mkdir()
+    for key, (sheet, _) in definitions.items():
+        if not re.fullmatch(r'(?:[BIA]\d{2}(?:V\d+)?|W[AP]\d+-\d+)', key):
+            raise ValueError('Invalid drawing ID')
+        ET.fromstring(sheet) # fail closed for malformed SVGs
+        (drawing_dir/(key.lower()+'.svg')).write_text(sheet)
+    for path in (output/'learn'/'advanced-modeling-lab').glob('grooved-roller*.svg'):
+        ET.parse(path)
+    for path in (output/'models').glob('*/index.html'):
+        key = path.parent.name.upper()
+        if key not in definitions:
+            raise ValueError('Missing engineering model definition')
+        sheet, table = definitions[key]
+        original = path.read_text()
+        replacement = '<h2>Engineering drawing (mm)</h2><div class="drawing engineering-drawing" tabindex="0" role="region" aria-label="Engineering drawing">' + sheet + '</div><p><a class="button" href="/drawings/' + key.lower() + '.svg" download>Download drawing (SVG)</a></p><details><summary>Accessible dimension definition</summary>' + table + '</details>'
+        content, count = re.subn(r'<h2>Feature schedule \(mm\)</h2><div class="tablewrap">.*?</table></div>', lambda _: replacement, original, count=1, flags=re.S)
+        if count != 1:
+            raise ValueError('Missing original model schedule')
+        path.write_text(content)
     # Render the same deeper lesson content into static pages for no-JS access.
     source = (ROOT/'Upload_1/lessons.js').read_text()
     def data(name):

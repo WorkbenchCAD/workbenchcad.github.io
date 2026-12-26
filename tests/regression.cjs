@@ -26,7 +26,7 @@ const context = vm.createContext({
   confirm: () => true,
   console, assert, setTimeout: () => 0, clearTimeout() {},
 });
-for (const file of ['data.js', 'lessons.js', 'visual.js', 'v2.js', 'advanced-data.js', 'assembly-data.js', 'assembly.js', 'advanced.js', 'app.js']) {
+for (const file of ['data.js', 'lessons.js', 'visual.js', 'v2.js', 'advanced-data.js', 'assembly-data.js', 'assembly.js', 'advanced.js', 'engineering-views-1.js', 'engineering-views-2.js', 'engineering-views-3.js', 'engineering-views-4.js', 'engineering-views-5.js', 'engineering-views-6.js', 'engineering.js', 'app.js']) {
   let code = fs.readFileSync(path.join(root, file), 'utf8');
   if (file === 'app.js') code = code.split('try{recoveryRaw=localStorage.getItem(KEY)')[0];
   vm.runInContext(code, context, {filename: file});
@@ -163,7 +163,7 @@ vm.runInContext(`
     assert.match(drawing(model), /<svg/);
     assert.match(schedule(model), /<table/);
     assert.doesNotMatch(drawing(model), /NaN|Infinity/);
-    if (model.title.startsWith('Linked modular rail')) assert.ok(drawing(model).includes('>F1/F2<'), model.id);
+    if (model.title.startsWith('Linked modular rail')) assert.match(drawing(model), /10X Ø[0-9.]+ THRU BASE/);
   }
   render = () => {};
   go = () => {};
@@ -231,3 +231,5 @@ console.log('Backup, local storage, routes, 40 lesson links, 162 drawing schedul
 
 // Include Visual Lab coverage in the established quality entry point.
 require("./visual_lab.cjs");
+
+require("./engineering_drawings.cjs");

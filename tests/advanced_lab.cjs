@@ -3,7 +3,7 @@ const root=path.resolve(__dirname,'../Upload_1'), handlers={}, groups={};
 const ctx=vm.createContext({window:{},FormData:class{constructor(f){this.fields=f.fields}entries(){return Object.entries(this.fields)}},document:{addEventListener(t,fn){handlers[t]=fn},querySelectorAll(s){return groups[s]||[]}},assert});
 for(const file of ['advanced-data.js','assembly-data.js','assembly.js','advanced.js']) vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx,{filename:file});
 const data=ctx.window.WB_ADVANCED_GEOMETRY;
-assert.equal(Object.keys(data).length,4);
+assert.equal(Object.keys(data).length,5);
 let states=0;
 for(const [id,g] of Object.entries(data)){
  const dir=path.join(root,'learn','advanced-modeling-lab');
@@ -21,14 +21,14 @@ for(const [id,g] of Object.entries(data)){
  assert.ok(g.stages[1].volume>g.stages[0].volume,id);
  if(id==='WB-A04'){assert.ok(g.stages[2].mass<g.stages[1].mass);assert.ok(g.stages[2].mass>g.stages[0].mass)}
 }
-assert.equal(states,9);
+assert.equal(states,11);
 vm.runInContext(`
 assert.equal(labCheck('',5,.1),null);
 assert.equal(labCheck('NaN',5,.1),null);
 assert.equal(labCheck(5.1,5,.1),true);
 assert.equal(labCheck(5.101,5,.1),false);
 assert.equal(labCheck(-.1,0,.1),true);
-assert.match(advancedPage(),/5 projects · 4 part labs/);
+assert.match(advancedPage(),/6 projects · 5 part labs/);
 for(const id of Object.keys(LAB)){
  const out=advancedPage(id);
  assert.match(out,/Independent rebuild/);
@@ -59,7 +59,7 @@ assert.equal(hooks['[data-lab-image]'].src,'section.svg');assert.match(hooks['[d
 for(const k of ['full','open','download'])assert.equal(hooks['[data-lab-'+k+']'].href,'section.svg');
 handlers.click({target:{closest:()=>orth}});
 assert.equal(hooks['[data-lab-image]'].src,'orth.svg');assert.equal(orth.attrs['aria-pressed'],'true');
-console.log('Advanced lab: 4 projects, 9 CAD artifact hashes, section assets, checker boundaries, challenge disclosure and sheet controls passed');
+console.log('Advanced lab: 5 projects, 11 CAD artifact hashes, section assets, checker boundaries, challenge disclosure and sheet controls passed');
 
 const slide=ctx.window.WB_SLIDE,dir=path.join(root,'learn','advanced-modeling-lab');
 assert.equal(Object.keys(slide.parts).length,5);
