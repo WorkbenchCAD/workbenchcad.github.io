@@ -12,6 +12,31 @@
 
 # Changelog
 
+## Unreleased — Assembly project and guided exploration
+
+- Add original guide-slide assembly, four independent part designs and STEP files, neutral six-instance assembly STEP, four geometry-derived drawings and CAD isometric projection.
+- Explore travel, contact, interference and X centroid with a constrained interactive top view; then complete the native assembly and a five-measurement challenge. Inspired by research-supported guided exploration and practice/assessment sequences, not copied designs.
+- Nine actual kernel pose intersections agree with analytic overlap, mass and centroid; native mate and browser testing remain pending.
+
+## Unreleased — Transferable CAD course
+
+- Expand all 40 lessons with detailed instruction, hands-on tasks, expected results and troubleshooting; group into six progressive learning modules, with new first-time setup and cross-product tool guidance.
+- Generate enriched static lesson pages from the same source; preserve IDs and v1 records, separate study completion from quiz recall, and retain an optional certification index.
+- 34 additional CAD-kernel geometry states checked against analytic volumes/centroids. Native software workflow/learner checks pending.
+
+## Unreleased — Research-based expansion (26 December 2026)
+
+- Add configurable drafted enclosure, shelled body, rib, chamfered mirrored posts, blind cuts, driven parameters and three configuration states; now four projects/nine CAD solids.
+- Add removed-section sheets derived from planar B-rep intersections, with locator views, hatch, direct annotations and full-sheet download.
+- Add guided/challenge modes, feature dependency plans, acceptance checklists, configuration matrix, authoritative resource library and exact asset boundary/cache updates.
+- Native SOLIDWORKS rebuild and independent drafting/browser review remain explicit release gates.
+
+## Unreleased — Advanced modeling lab (26 December 2026)
+
+- New dedicated modeling lab, three original multi-feature projects, six independently checked CAD solids and STEP solutions; original HLR orthographic sheets and optional guided workflows.
+- Modeling lab navigation and homepage emphasis, responsive challenge layout, feature revision and mass/centroid tests, exact static-file allowlist. Legacy IDs, v1 backups and 102 foundational models unchanged.
+- Product reset roadmap and review gates; native SOLIDWORKS rebuild, full drawing review and browser verification remain pending.
+
 ## CSWA rebuild practice · review pending
 
 - Added an original two-state elliptical plate rebuild to Concept diagnostic. The learner checks a skipped circular pattern, blind depth, mass and centroid, then follows targeted lesson links. Browser and CAD verification pending.

@@ -36,6 +36,7 @@ jobs:
           python3 tests/test_build_site.py
           for file in Upload_1/*.js; do node --check "$file"; done
           node tests/regression.cjs
+          node tests/advanced_lab.cjs
       - name: Build and check static content, internal links, accessibility and security basics
         run: |
           python3 scripts/build_site.py _site

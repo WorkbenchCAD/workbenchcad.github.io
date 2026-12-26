@@ -1,5 +1,44 @@
 # Engineering validation and production audit
 
+## Assembly capstone and guided exploration — December 26, 2026
+
+WB-A05 guide slide has four valid independently calculated CAD component B-reps (base, support, rail, carriage) and six placed instances. Separate STEP part reimports retain volume and centroid; neutral assembly reimport retains six solids, volumes and placed centroids. Pairwise CAD Boolean intersections at X=−40,−35,−32,−16,0,16,32,35,40 agree with the independent analytic overlap. Zero positive overlap at ±35 contact and within; at ±40 overlap 5114.098525 mm³ between only the carriage and corresponding support. Mixed-density mass 468.695965 g, X centroid +5.361490 mm at X32, gap 3 mm. 64 mm specified travel and one intended DOF are engineering requirements, not a tested native solver. Rendered and inspected four nominal orthographic sheets and HLR assembly preview.
+
+Interactive top-view diagram presents analytically prescribed poses from −40 to +40 and exposes gap, shared volume and centroid; deliberately permits out-of-range exploration. Guided/independent modes and measured acceptance checks have VM fixtures, not real browser execution. Benchmark PhET, Khan Academy and Onshape teaching choices in CAD_LEARNING_RESEARCH.md. New exact asset allowlist and service-worker shell; no legacy IDs or progress change. All required regression/build checks pass, 148 pages and 1,330 links. Browser binary and native CAD GUIs unavailable; formal drawing compliance, native mating/limits/joint behavior and learner testing pending. No deployment or outreach.
+
+## Transferable CAD curriculum — December 26, 2026
+
+All 40 existing lesson IDs enriched (5,516 words of new content), six recommended modules, CAD tools discovery equivalents for SOLIDWORKS, Fusion, Onshape and FreeCAD, 40 original practical tasks/checks, troubleshooting, native-file onboarding and source-linked guidance. Quiz answers and self-reported lesson completion remain separate; original progress is unchanged. The build renders the same lesson data into all 40 static pages. Optional `python3 scripts/check_learning_examples.py` used existing CadQuery 2.7/Open CASCADE and verified 34 additional exercise geometry states (including circular/rectangular cut, fillet, chamfer, shell, sweep, loft, Boolean and centroid checks). No installation required; no artifacts generated. Analytical checks and representative B-reps do not certify native feature history or joint behavior. Browser execution remains blocked by missing native browser executable; independent native workflow and accessibility/learner validation pending. Required local checks passed (162 targets, 102 schedules, 4 file boundary tests, syntax, regression coverage of every study route, advanced nine states, 148 pages, 1,323 links). No release or outreach.
+
+## Research-based lab expansion — 26 December 2026
+
+Continues draft PR #7 from c52989c. Research mapping and learning rubric: CAD_LEARNING_RESEARCH.md. Added WB-A04 (draft, shell, rib, chamfer, mirror, blind holes, equations, three configurations), four planar removed-section sheets, guided/challenge mode, feature dependency plans and acceptance checklists. The shell envelope is validated against the kernel's native offset shell volume; the final intersect/fuse construction uses the equivalent ruled outer and constant-normal-offset cavity. This does not demonstrate the SOLIDWORKS Shell/Rib feature rebuild.
+
+| Configuration | CAD volume mm³ | Mass g | Z centroid mm |
+|---|---:|---:|---:|
+| Compact | 37616.190308 | 101.563714 | 8.549691 |
+| Tall | 57373.227405 | 154.907714 | 10.734304 |
+| Service (rib suppressed) | 53404.558707 | 144.192309 | 10.790972 |
+
+All nine solids single valid B-reps, independent analytic volume agreement within 0.001 mm³, STEP reimport volume/centroid verified and artifact hashes tested. Removed sections intersect actual CAD solids with labeled plane faces; hatch and locator generated from the geometry. Rendered and visually inspected all four sections plus enclosure orthographic sheet; corrected leader positions and label collisions. Not a full standards audit; dimensions are nominal, no fabrication tolerances. Existing app IDs and progress compatibility preserved.
+
+Local required tests passed: 162 geometry targets and Boolean feature checks, 102 matching public schedules, 4 build-boundary tests, all app JS syntax, legacy regressions, nine advanced artifact hashes/checker boundaries, challenge disclosure/sheet-switch interaction fixtures, 148 pages and 1,245 internal links. Actual browser route/layout and native SOLIDWORKS rebuild unavailable in this environment. Native feature-tree and configuration reversibility, independent drawing reconstruction and learner testing remain review gates. No production deployment or outreach.
+
+## Advanced modeling lab — 26 December 2026
+
+Base main 25cb1edd; 3 original multi-feature designs with 2 states each. CAD generation via CadQuery 2.7.0/Open CASCADE, one valid solid per state, STEP round-trip confirmed, volume independently derived (cylindrical sums, integration of linear rectangular sections, sweep length × section). All six agree to within 0.001 mm³. Uniform density 0.00270 g/mm³. Centroids taken from kernel.
+
+| Model | A mass (g) | B mass (g) | Centroid axis A / B (mm) |
+|---|---:|---:|---:|
+| WB-A01 | 79.835 | 83.907 | Z 10.586 / 12.420 |
+| WB-A02 | 216.660 | 254.460 | X 4.784 / 8.133 |
+| WB-A03 | 72.146 | 83.267 | X 45.023 / 52.860 |
+
+Three geometry-derived SVG sheets visually rendered and inspected: aligned top/front/right directions, hidden-line projection, dimension/feature schedules, title block, overall dimension lines; isometric preview. Display tessellation deflection 0.02 mm; no formal drafting-standard compliance claim. Native SOLIDWORKS model feature tree, actual rebuilds and independent CAD user review are pending.
+
+Local CI-equivalent checks passed: 162 old analytical and Boolean targets, 102 schedules, four build boundary tests, all JS syntax checks, legacy regression, advanced artifact hash/scoring tests, 148 pages and 1,244 links. Browser verification blocked: installed Chromium wrapper has no executable, Playwright cache lacks browser. No production deployment or outreach.
+
+
 ## Release guard authentication repair — 25 December 2026
 
 Main d9f60712642e5ebd76a8746ec0b230e9d3808dbb was merged and quality passed in workflow run 51913554225; release-guard failed with HTTP 403 from an unauthenticated environment API request and deployment was skipped. Changed only the guard authentication, job-scoped Actions read permission and failure messages. Bash syntax and mocked API tests passed: configured reviewer succeeds; missing/empty reviewers, malformed response and HTTP failure all fail closed. Real authenticated environment API access will be verified on the next owner-initiated main deployment. No protection settings changed and no deployment initiated.

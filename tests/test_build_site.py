@@ -31,6 +31,22 @@ class PublicSourceTests(unittest.TestCase):
             copy_public_source(self.source, self.output)
         self.assertEqual(list(self.output.iterdir()), [])
 
+    def test_lab_assets_allowlist_is_exact(self):
+        lab = self.source / 'learn' / 'advanced-modeling-lab'
+        lab.mkdir(parents=True)
+        (lab / 'swept-elbow-a.step').write_text('synthetic public CAD')
+        (lab / 'sensor-enclosure-c.step').write_text('synthetic public CAD')
+        (lab / 'sensor-enclosure-section.svg').write_text('synthetic public drawing')
+        (lab / 'guide-slide-assembly.step').write_text('synthetic public assembly')
+        copy_public_source(self.source, self.output)
+        self.assertTrue((self.output / 'learn/advanced-modeling-lab/swept-elbow-a.step').is_file())
+        self.assertTrue((self.output / 'learn/advanced-modeling-lab/sensor-enclosure-c.step').is_file())
+        (lab / 'guide-slide-private.step').write_text('synthetic unapproved CAD')
+        target = self.root / 'other'
+        target.mkdir()
+        with self.assertRaisesRegex(ValueError, 'Unexpected file'):
+            copy_public_source(self.source, target)
+
     def test_symlink_cannot_publish_file_outside_source(self):
         outside = self.root / 'synthetic-private.txt'
         outside.write_text('synthetic private test data')

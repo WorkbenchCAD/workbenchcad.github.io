@@ -1,5 +1,21 @@
 # Prioritized backlog
 
+## P0 — Assembly capstone and learning-platform benchmark
+
+- Review · WB-A05 six-instance guide slide; four CAD-kernel part B-reps, four dimensioned sheets, neutral reference assembly STEP, nine pose/interference checks, interactive predict/explore lesson, independent acceptance test and prerequisite links.
+- Blocked · Native assembly mate/limit verification and independent learner/drawing review. Geometry verification is not motion-solver verification.
+
+## P0 — Transferable CAD curriculum
+
+- Review · All 40 existing lessons expanded into six dependency-ordered modules, original hands-on tasks, analytical outcomes, troubleshooting, cross-CAD equivalent commands and official reference links. No-JS static lesson rendering uses the same source. Correct quizzes no longer automatically mark a lesson studied; historical completion preserved.
+- Blocked · Native verification in all four CAD applications, actual learner usability, drawing and assembly rebuilds; continue native exercise validation before outreach.
+
+## P0 — Product reset after CSWP learner feedback
+
+- Review · Four original advanced lab projects, nine CAD-kernel valid B-reps, eight HLR/removed-section sheets, independent volume checks, STEP results, detailed workflows, guided/challenge modes, parameter and configuration revisions, and mass/centroid feedback. Research-driven enclosure includes draft, shell, rib, chamfer, mirror and blind holes.
+- Blocked · Native SOLIDWORKS rebuilds for all nine states, independent drawing review (section/detail/feature callouts and reconstruction from sheets alone), actual learner browser testing.
+- Ready after validation · Expand sketch/drawing depth, Hole Wizard, fillets, complex lofts/sweeps, advanced configuration/equation edits and genuinely mated assemblies. See PRODUCT_REBUILD.md. Pause community pilot until accuracy gates pass.
+
 ## Release guard authentication · review pending
 
 - P0 deployment reliability · Workflow run 51913554225 passed quality but failed unauthenticated environment API verification with HTTP 403. Authenticated read-only guard fix and five fail-closed fixture checks completed; review PR and owner-initiated release pending.

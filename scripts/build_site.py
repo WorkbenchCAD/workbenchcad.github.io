@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Assemble the existing three upload directories into the branded Pages site."""
 import argparse
+import html
+import json
 import re
 import shutil
 import xml.etree.ElementTree as ET
@@ -11,8 +13,8 @@ ORIGIN = 'https://workbenchcad.github.io'
 OLD = 'https://reyyan7062.github.io/workbench-cad/'
 NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 PUBLIC_ROOT_FILES = {
-    'README.md', 'index.html', 'app.js', 'data.js', 'lessons.js', 'v2.js',
-    'style.css', 'sw.js', 'manifest.webmanifest', 'sitemap.xml', 'robots.txt',
+    'README.md', 'index.html', 'app.js', 'data.js', 'lessons.js', 'v2.js', 'visual.js',
+    'style.css', 'sw.js', 'advanced.js', 'advanced-data.js', 'assembly.js', 'assembly-data.js', 'manifest.webmanifest', 'sitemap.xml', 'robots.txt',
     'icon.svg', 'hero-part.svg',
 }
 
@@ -20,6 +22,16 @@ PUBLIC_ROOT_FILES = {
 def public_path(upload, relative):
     path = relative.as_posix()
     if upload == 'Upload_1':
+        # Exact allowlist for original, generated CAD lab assets. No general STEP
+        # or SVG upload allowance; private learner files remain rejected.
+        lab_files = {f'learn/advanced-modeling-lab/{name}{suffix}' for name in
+                     ('flanged-bushing', 'offset-transition', 'swept-elbow', 'sensor-enclosure')
+                     for suffix in ('.svg', '-preview.svg', '-section.svg', '-a.step', '-b.step')}
+        slide_assets={f'learn/advanced-modeling-lab/guide-slide-{part}{suffix}'
+                      for part in ('base','support','rail','carriage') for suffix in ('.svg','.step')}
+        slide_assets.update(('learn/advanced-modeling-lab/guide-slide-preview.svg','learn/advanced-modeling-lab/guide-slide-assembly.step'))
+        if path in lab_files or path in slide_assets or path == 'learn/advanced-modeling-lab/sensor-enclosure-c.step':
+            return True
         return path in PUBLIC_ROOT_FILES or path == 'feedback/index.html' or bool(
             re.fullmatch(r'learn/(?:[a-z0-9-]+/)?index\.html', path))
     if upload in ('Upload_2', 'Upload_3'):
@@ -49,6 +61,25 @@ def build(output):
     output.mkdir(parents=True, exist_ok=False)
     for name in ('Upload_1', 'Upload_2', 'Upload_3'):
         copy_public_source(ROOT/name, output)
+    # Render the same deeper lesson content into static pages for no-JS access.
+    source = (ROOT/'Upload_1/lessons.js').read_text()
+    def data(name):
+        return json.JSONDecoder().raw_decode(source.split('window.'+name+' = ', 1)[1])[0]
+    study, tools, modules, refs = (data(n) for n in ('CAD_STUDY','CAD_TOOLS','CAD_MODULES','CAD_REFERENCES'))
+    sequence = [k for m in modules for k in m[2].split()]
+    if len(sequence) != 40 or len(set(sequence)) != 40 or set(sequence) != set(study):
+        raise ValueError('Invalid recommended lesson sequence')
+    for i, key in enumerate(sequence):
+        path = output/'learn'/key.lower()/'index.html'
+        text = path.read_text()
+        concept, task, result, mistakes = map(html.escape, study[key])
+        row = next(r for r in tools if key in r[1].split())
+        equivalents = ''.join(f'<li><strong>{n}:</strong> {html.escape(t)}</li>' for n,t in zip(('SOLIDWORKS','Fusion','Onshape','FreeCAD'),row[2:]))
+        links = ''.join(f'<li><a href="{html.escape(u, quote=True)}">{html.escape(t)}</a> — {html.escape(d)}</li>' for t,u,d in refs)
+        previous = f'<a class="button" href="/learn/{sequence[i-1].lower()}/">Previous lesson</a>' if i else ''
+        following = f'<a class="button primary" href="/learn/{sequence[i+1].lower()}/">Next lesson</a>' if i<len(sequence)-1 else ''
+        extra = f'<section class="card study-lesson"><h2>In depth</h2><p>{concept}</p><h2>Equivalent CAD tools</h2><ul>{equivalents}</ul><p>Names and availability vary by version.</p><h2>Hands-on build</h2><p>{task}</p><details><summary>Check your result</summary><p>{result}</p></details><details><summary>Troubleshoot</summary><p>{mistakes}</p></details><p>Nominal exercises; native workflows require verification.</p><div class="row">{previous}{following}</div><details><summary>Software documentation</summary><ul>{links}</ul></details></section>'
+        path.write_text(text.replace('<h2>Related models</h2>',extra+'<h2>Related models</h2>'))
     for path in output.rglob('*'):
         if not path.is_file() or path.suffix not in ('.html', '.txt', '.xml'):
             continue

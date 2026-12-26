@@ -1,14 +1,19 @@
 # Workbench CAD
 
-[Open Workbench CAD](https://workbenchcad.github.io/) — a free, independent CAD study companion in public beta. Learn modeling and design principles through 40 guided lessons, 102 original exercises and 10 unofficial timed practice exams.
+[Open Workbench CAD](https://workbenchcad.github.io/) — a free, independent CAD study companion in public beta. Learn modeling and design principles through 40 in-depth transferable CAD lessons across six progressive modules, 102 foundational exercises, 10 unofficial timed practice drills, and an advanced modeling lab with four original CAD-kernel part projects (nine states) and a six-instance guide-slide assembly.
 
 - [Fundamentals, CSWA and CSWP learning paths](https://workbenchcad.github.io/#curriculum)
+- [Advanced modeling lab](https://workbenchcad.github.io/learn/advanced-modeling-lab/) — real B-rep geometry, orthographic/section sheets, guided or independent projects, STEP solutions and configuration revisions
 - [Model exercise library](https://workbenchcad.github.io/models/)
 - [Practice exams](https://workbenchcad.github.io/#exams)
 - [Mass properties checklist](https://workbenchcad.github.io/learn/mass-properties-checklist/) (unreleased until reviewed)
 - [Report an issue](https://github.com/WorkbenchCAD/workbenchcad.github.io/issues/new/choose)
 
 Workbench has no mandatory accounts, backend, paid APIs or tracking. Learning data is stored locally in the browser. Export private backups before clearing site data or changing browsers. Workbench is independent and unofficial, with no affiliation with SOLIDWORKS or Dassault Systèmes. Exercises and exams are original educational examples. Numerical validation checks geometry targets; actual CAD rebuilds and some drawing/workflow checks remain ongoing.
+
+## Learning approach
+
+The recommended sequence is software-neutral. Every lesson includes a concept explanation, equivalent tool names across four CAD applications, a hands-on original task, an expected outcome and troubleshooting. Native software-specific results remain pending; certification topic labels are in a separate optional index.
 
 ## Develop the existing site
 
@@ -22,6 +27,7 @@ python3 scripts/check_boolean_geometry.py
 python3 scripts/check_model_pages.py
 node tests/regression.cjs
 python3 tests/test_build_site.py
+node tests/advanced_lab.cjs
 python3 -m http.server 8765 --bind 127.0.0.1 --directory _site
 ```
 

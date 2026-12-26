@@ -15,4 +15,10 @@ Nonurgent decisions are recorded here for one weekly review. Report possible fin
 | OA-9 | Node.js 24 migration PR #2 merged and main quality passed. Confirm deployment-job runtime annotations only during a separately authorized production release. | At next owner-approved release |
 | OA-10 | Review the single integrated UX and CSWA PR and hosted quality checks; complete remaining browser checks before owner-initiated release. Preserve v1 backups. | Before next release |
 
+| OA-11 | Review the new advanced lab on narrow/desktop screens; have all nine native SOLIDWORKS states independently modeled and check drawing completeness plus removed sections, reference frame, feature-tree edits and reversible configuration/suppression behavior. Review precise asset allowlist. No outreach or deployment until these gates are reviewed. | Before advanced lab release |
+
+| OA-12 | Verify beginner course routes and next/previous navigation in a browser, actual workflows in the four documented applications (including version-specific command names), task outcomes and independent novice testing. | Before promoting the course as complete |
+
+| OA-13 | Have a learner construct WB-A05 native components from the sheets, verify the six instances, single X translation, limit settings, contact/interference and matched numerical results; review browser interaction and keyboard controls. | Before native assembly or learning-effectiveness claims |
+
 Merging a PR or passing CI is not approval to deploy. Every production deployment, new external integration and potentially destructive operation requires specific owner approval. No separate external outreach messages, accounts, subscriptions or paid resources are authorized.
