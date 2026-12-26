@@ -1,3 +1,7 @@
+## Search Console verification — review pending
+
+- Add the owner-authorized Google Search Console URL-prefix ownership marker to the homepage and advance the app-shell cache version. No analytics scripts, tracking cookies, storage changes, or external browser requests added. Verification and sitemap submission require an owner-initiated deployment.
+
 ## Release guard authentication repair — review pending
 
 - Authenticate the existing GitHub Pages reviewer-protection check with the built-in job token and job-scoped Actions read access. Missing reviewer protection, malformed responses and API failures still block deployment. No environment settings or release conditions changed.
