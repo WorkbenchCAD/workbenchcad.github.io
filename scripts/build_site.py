@@ -17,31 +17,14 @@ ORIGIN = 'https://workbenchcad.github.io'
 OLD = 'https://reyyan7062.github.io/workbench-cad/'
 NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 PUBLIC_ROOT_FILES = {
-    'README.md', 'index.html', 'app.js', 'data.js', 'lessons.js', 'v2.js', 'visual.js', 'project-geometry-1.js', 'project-geometry-2.js', 'project-geometry-3.js', 'project-capstone-data.js', 'project-course.js', 'skills-studio.js', 'academy-data.js', 'academy-visuals.js', 'academy.js', 'engineering.js', 'engineering-views-1.js', 'engineering-views-2.js', 'engineering-views-3.js', 'engineering-views-4.js', 'engineering-views-5.js', 'engineering-views-6.js',
-    'style.css', 'sw.js', 'advanced.js', 'advanced-data.js', 'assembly.js', 'assembly-data.js', 'manifest.webmanifest', 'sitemap.xml', 'robots.txt',
-    'icon.svg', 'hero-part.svg',
+    'index.html', 'style.css', 'sw.js', 'academy-data.js', 'academy-visuals.js',
+    'academy.js', 'academy-foundations.js', 'academy-projects.js', 'course-app.js',
+    'manifest.webmanifest', 'robots.txt', 'icon.svg', 'feedback/index.html',
 }
-
-
+# Retired sources remain in repository history/validation, never in a deployment.
+RETIRED_SOURCE_PATHS = set(json.loads((ROOT/'scripts'/'retired_source_paths.json').read_text()))
 def public_path(upload, relative):
-    path = relative.as_posix()
-    if upload == 'Upload_1':
-        # Exact allowlist for original, generated CAD lab assets. No general STEP
-        # or SVG upload allowance; private learner files remain rejected.
-        lab_files = {f'learn/advanced-modeling-lab/{name}{suffix}' for name in
-                     ('flanged-bushing', 'offset-transition', 'swept-elbow', 'sensor-enclosure', 'grooved-roller')
-                     for suffix in ('.svg', '-preview.svg', '-section.svg', '-a.step', '-b.step')}
-        slide_assets={f'learn/advanced-modeling-lab/guide-slide-{part}{suffix}'
-                      for part in ('base','support','rail','carriage') for suffix in ('.svg','.step')}
-        slide_assets.update(('learn/advanced-modeling-lab/guide-slide-preview.svg','learn/advanced-modeling-lab/guide-slide-assembly.step'))
-        if path in lab_files or path in slide_assets or path == 'learn/advanced-modeling-lab/sensor-enclosure-c.step':
-            return True
-        return path in PUBLIC_ROOT_FILES or path == 'feedback/index.html' or bool(
-            re.fullmatch(r'learn/(?:[a-z0-9-]+/)?index\.html', path))
-    if upload in ('Upload_2', 'Upload_3'):
-        return bool(re.fullmatch(r'models/(?:[bia]\d{2}(?:v\d+)?/)?index\.html', path))
-    return False
-
+    return upload == 'Upload_1' and relative.as_posix() in PUBLIC_ROOT_FILES
 
 def copy_public_source(source, output):
     if source.is_symlink() or not source.is_dir():
@@ -52,7 +35,11 @@ def copy_public_source(source, output):
         if path.is_dir():
             continue
         relative = path.relative_to(source)
-        if not path.is_file() or not public_path(source.name, relative):
+        if not path.is_file():
+            raise ValueError('Unexpected file in public sources; publication blocked')
+        if not public_path(source.name, relative):
+            if source.name+'/'+relative.as_posix() in RETIRED_SOURCE_PATHS:
+                continue
             raise ValueError('Unexpected file in public sources; publication blocked')
         target = output / relative
         if target.exists():
@@ -67,7 +54,7 @@ def build(output):
         copy_public_source(ROOT/name, output)
     # Original course drawings and exact, hash-verified STEP byte streams.
     course = json.loads(subprocess.check_output(['node', str(ROOT/'scripts/render_project_course.cjs')], text=True))
-    directory = output/'learn'/'project-course'
+    directory = output/'projects'
     directory.mkdir(exist_ok=True)
     expected = {f'p{i:02}.step' for i in range(1,10)} | {'p10-assembly.step','p10-link.step','p10-pin.step','p10-washer.step'}
     expected_sheets = {f'p{i:02}.svg' for i in range(1,11)} | {'p10-link.svg','p10-pin.svg','p10-washer.svg'}
@@ -87,47 +74,27 @@ def build(output):
     for name,svg in course['sheets'].items():
         ET.fromstring(svg)
         (directory/name).write_text(svg)
-    # Identical printable engineering sheets for no-JS model routes.
-    definitions = json.loads(subprocess.check_output(['node', str(ROOT/'scripts/render_engineering_pages.cjs')], text=True))
-    drawing_dir = output/'drawings'
-    drawing_dir.mkdir()
-    for key, (sheet, _) in definitions.items():
-        if not re.fullmatch(r'(?:[BIA]\d{2}(?:V\d+)?|W[AP]\d+-\d+)', key):
-            raise ValueError('Invalid drawing ID')
-        ET.fromstring(sheet) # fail closed for malformed SVGs
-        (drawing_dir/(key.lower()+'.svg')).write_text(sheet)
-    for path in (output/'learn'/'advanced-modeling-lab').glob('grooved-roller*.svg'):
-        ET.parse(path)
-    for path in (output/'models').glob('*/index.html'):
-        key = path.parent.name.upper()
-        if key not in definitions:
-            raise ValueError('Missing engineering model definition')
-        sheet, table = definitions[key]
-        original = path.read_text()
-        replacement = '<h2>Engineering drawing (mm)</h2><div class="drawing engineering-drawing" tabindex="0" role="region" aria-label="Engineering drawing">' + sheet + '</div><p><a class="button" href="/drawings/' + key.lower() + '.svg" download>Download drawing (SVG)</a></p><details><summary>Accessible dimension definition</summary>' + table + '</details>'
-        content, count = re.subn(r'<h2>Feature schedule \(mm\)</h2><div class="tablewrap">.*?</table></div>', lambda _: replacement, original, count=1, flags=re.S)
-        if count != 1:
-            raise ValueError('Missing original model schedule')
-        path.write_text(content)
-    # Render the same deeper lesson content into static pages for no-JS access.
-    source = (ROOT/'Upload_1/lessons.js').read_text()
-    def data(name):
-        return json.JSONDecoder().raw_decode(source.split('window.'+name+' = ', 1)[1])[0]
-    study, tools, modules, refs = (data(n) for n in ('CAD_STUDY','CAD_TOOLS','CAD_MODULES','CAD_REFERENCES'))
-    sequence = [k for m in modules for k in m[2].split()]
-    if len(sequence) != 40 or len(set(sequence)) != 40 or set(sequence) != set(study):
-        raise ValueError('Invalid recommended lesson sequence')
-    for i, key in enumerate(sequence):
-        path = output/'learn'/key.lower()/'index.html'
-        text = path.read_text()
-        concept, task, result, mistakes = map(html.escape, study[key])
-        row = next(r for r in tools if key in r[1].split())
-        equivalents = ''.join(f'<li><strong>{n}:</strong> {html.escape(t)}</li>' for n,t in zip(('SOLIDWORKS','Fusion','Onshape','FreeCAD'),row[2:]))
-        links = ''.join(f'<li><a href="{html.escape(u, quote=True)}">{html.escape(t)}</a> — {html.escape(d)}</li>' for t,u,d in refs)
-        previous = f'<a class="button" href="/learn/{sequence[i-1].lower()}/">Previous lesson</a>' if i else ''
-        following = f'<a class="button primary" href="/learn/{sequence[i+1].lower()}/">Next lesson</a>' if i<len(sequence)-1 else ''
-        extra = f'<section class="card study-lesson"><h2>In depth</h2><p>{concept}</p><h2>Equivalent CAD tools</h2><ul>{equivalents}</ul><p>Names and availability vary by version.</p><h2>Hands-on build</h2><p>{task}</p><details><summary>Check your result</summary><p>{result}</p></details><details><summary>Troubleshoot</summary><p>{mistakes}</p></details><p>Nominal exercises; native workflows require verification.</p><div class="row">{previous}{following}</div><details><summary>Software documentation</summary><ul>{links}</ul></details></section>'
-        path.write_text(text.replace('<h2>Related models</h2>',extra+'<h2>Related models</h2>'))
+    # Only the integrated applications and minimal version-1 compatibility
+    # metadata enter the production script. No old UI or question bank ships.
+    catalog = json.loads(subprocess.check_output(['node', str(ROOT/'scripts/render_course_data.cjs')], text=True))
+    (output/'course-data.js').write_text("'use strict';\nconst COURSE_APPLICATIONS="+json.dumps(course['projects'],ensure_ascii=True,separators=(',',':'))+";\nconst COURSE_COMPAT="+json.dumps(catalog['compat'],separators=(',',':'))+";\n")
+    # Generate the static reading edition from the exact same curriculum data.
+    # It is not a separate catalog of legacy lessons.
+    def page(route, title, description, body):
+        path=output/route/'index.html'
+        path.parent.mkdir(parents=True,exist_ok=True)
+        url=ORIGIN+'/'+route+'/'
+        path.write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{html.escape(title)} | Workbench CAD</title><meta name="description" content="{html.escape(description,quote=True)}"><link rel="canonical" href="{url}"><link rel="stylesheet" href="/style.css"><link rel="icon" href="/icon.svg"></head><body><main class="nojs-course"><p><a href="/">Workbench CAD</a> · <a href="/learn/">Curriculum</a></p>{body}<p><a href="/#learn">Open interactive course</a></p></main></body></html>''')
+    index=['<h1>CAD curriculum</h1><p>Read the same software-independent course without JavaScript, or open the interactive version for diagrams and assessments.</p>']
+    for u in catalog['units']:
+        index.append('<section class="card"><h2>'+html.escape(u['title'])+'</h2><p>'+html.escape(u['subtitle'])+'</p><ul>')
+        for l in u['lessons']:
+            route='learn/'+l['id'].lower()
+            index.append(f'<li><a href="/{route}/">{html.escape(l["title"])}</a></li>')
+            body='<h1>'+html.escape(l['title'])+'</h1><p>'+html.escape(l['goal'])+'</p><section class="card"><h2>Understand the concept</h2><p>'+html.escape(l['concept'])+'</p><h2>How to use it in CAD</h2><p>'+html.escape(l['workflow'])+'</p><ol>' + ''.join('<li>'+html.escape(step)+'</li>' for step in l['steps'])+'</ol><h2>Worked example</h2><p>'+html.escape(l['example'])+'</p><h2>Common mistake</h2><p>'+html.escape(l['trap'])+'</p></section><a class="button primary" href="/#concept:'+l['id']+'">Explore the diagram and answer questions</a>'
+            page(route,l['title'],l['goal'],body)
+        index.append('</ul></section>')
+    page('learn','CAD curriculum','Free independent CAD concepts, design intent and feature modeling.',''.join(index))
     for path in output.rglob('*'):
         if not path.is_file() or path.suffix not in ('.html', '.txt', '.xml'):
             continue

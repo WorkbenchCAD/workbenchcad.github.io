@@ -67,8 +67,10 @@ def check(root):
         problems.append('Sitemap does not match built public pages')
     if ORIGIN+'/sitemap.xml' not in (root/'robots.txt').read_text():
         problems.append('robots.txt sitemap URL is missing')
-    if len(pages) < 145:
-        problems.append('Public lesson/model pages missing')
+    if len(pages) != 43:
+        problems.append('Expected homepage, feedback, current lesson index and 40 concepts')
+    if (root/'models').exists() or (root/'learn/l01').exists() or (root/'learn/project-course').exists():
+        problems.append('Retired pages must not be published')
     if problems:
         raise SystemExit('\n'.join(problems))
     print(f'{len(pages)} HTML pages and {links} internal links checked; sitemap and basic checks passed')

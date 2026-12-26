@@ -19,11 +19,11 @@ class PublicSourceTests(unittest.TestCase):
         self.output.mkdir()
 
     def test_expected_public_page_is_copied(self):
-        lesson = self.source / 'learn' / 'l01' / 'index.html'
+        lesson = self.source / 'feedback' / 'index.html'
         lesson.parent.mkdir(parents=True)
         lesson.write_text('synthetic public page')
         copy_public_source(self.source, self.output)
-        self.assertEqual((self.output / 'learn/l01/index.html').read_text(), 'synthetic public page')
+        self.assertEqual((self.output / 'feedback/index.html').read_text(), 'synthetic public page')
 
     def test_unexpected_file_is_rejected(self):
         (self.source / 'workbench-progress-test.json').write_text('{}')
@@ -31,16 +31,22 @@ class PublicSourceTests(unittest.TestCase):
             copy_public_source(self.source, self.output)
         self.assertEqual(list(self.output.iterdir()), [])
 
-    def test_lab_assets_allowlist_is_exact(self):
+    def test_retired_assets_are_not_published_and_unexpected_files_fail(self):
         lab = self.source / 'learn' / 'advanced-modeling-lab'
         lab.mkdir(parents=True)
         (lab / 'swept-elbow-a.step').write_text('synthetic public CAD')
         (lab / 'sensor-enclosure-c.step').write_text('synthetic public CAD')
         (lab / 'sensor-enclosure-section.svg').write_text('synthetic public drawing')
         (lab / 'guide-slide-assembly.step').write_text('synthetic public assembly')
+        old_lesson=self.source/'learn/l01/index.html'
+        old_lesson.parent.mkdir(parents=True)
+        old_lesson.write_text('retired page')
+        (self.source/'app.js').write_text('retired code')
         copy_public_source(self.source, self.output)
-        self.assertTrue((self.output / 'learn/advanced-modeling-lab/swept-elbow-a.step').is_file())
-        self.assertTrue((self.output / 'learn/advanced-modeling-lab/sensor-enclosure-c.step').is_file())
+        self.assertFalse((self.output/'learn/l01/index.html').exists())
+        self.assertFalse((self.output/'app.js').exists())
+        self.assertFalse((self.output / 'learn/advanced-modeling-lab/swept-elbow-a.step').exists())
+        self.assertFalse((self.output / 'learn/advanced-modeling-lab/sensor-enclosure-c.step').exists())
         (lab / 'guide-slide-private.step').write_text('synthetic unapproved CAD')
         target = self.root / 'other'
         target.mkdir()

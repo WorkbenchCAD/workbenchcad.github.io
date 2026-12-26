@@ -279,10 +279,10 @@ console.log('Studio submit, local progress and failed-write rollback passed');
 console.log('Backup, local storage, routes, 40 lesson links, 162 drawing schedules and tolerance boundaries, 10 exams and timer regression checks passed');
 vm.runInContext(`{
   assert.equal(ACADEMY.length,6);
-  assert.equal(ACADEMY_LESSONS.length,36);
+  assert.equal(ACADEMY_LESSONS.length,40);
   const allAcademyQuestions=ACADEMY_LESSONS.flatMap(l=>[...l.practice,l.transfer,l.review]);
-  assert.equal(allAcademyQuestions.length,180);
-  assert.equal(new Set(allAcademyQuestions.map(q=>q.prompt)).size,180);
+  assert.equal(allAcademyQuestions.length,200);
+  assert.equal(new Set(allAcademyQuestions.map(q=>q.prompt)).size,200);
   const fixture=(q,i)=>{let k='q'+i;if(q.kind==='multi')return Object.fromEntries([[k+'_confirmed','1'],...q.answer.map(j=>[k+'_'+j,'1'])]);return {[k]:String(q.answer)}};
   for(const l of ACADEMY_LESSONS){
     assert.ok(l.concept.length>100&&l.workflow.length>70&&l.example.length>40&&l.trap.length>35,l.id);
@@ -316,10 +316,10 @@ vm.runInContext(`{
   assert.equal(validState(JSON.parse(JSON.stringify(state))).academy.practice.C01,3);
   assert.throws(()=>academyRestore({practice:{C01:4},transfer:{}}));
   assert.throws(()=>academyRestore({practice:{C01:0},transfer:{C01:'yes'}}));
-  assert.match(academyHome(),/Learn to think/);assert.match(academyProgress(),/1 of 36 concepts checked/);
-  assert.match(academyArchive(),/Modeling project course/);assert.match(academyLearn(),/Design-intent capstone/);
+  assert.match(academyHome(),/Learn to think/);assert.match(academyProgress(),/1 of 40 concepts checked/);
+  assert.ok(!academyHome().includes('Practice library'));assert.match(academyLearn(),/Design-intent capstone/);
   state=before;location.hash='';
-  console.log('Concept academy: 36 lessons, 180 distinct questions, 30 interactive diagrams, all routes, grading, review and legacy backup passed');
+  console.log('Concept academy: 40 lessons, 200 distinct questions, 34 interactive diagrams, all routes, grading, review and legacy backup passed');
 }`, context);
 
 (async () => {

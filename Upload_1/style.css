@@ -281,3 +281,5 @@ input:not([type=checkbox]):not([type=radio]),textarea,select,.numeric-field{bord
 @media(prefers-reduced-motion:reduce){.academy-unitcard{transition:none}.academy-unitcard:hover{transform:none}}
 
 .academy-steps{padding-left:22px;margin:12px 0 18px;color:var(--text);font-size:14px;line-height:1.65}.academy-steps li{padding-left:4px;margin:9px 0}.academy-steps li::marker{font-weight:800;color:var(--accent)}
+
+.application-drawing{margin:16px 0;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}.application-drawing img{display:block;width:100%;min-width:620px;height:auto}.academy-toolnames dt{font-weight:700;margin-top:8px}.academy-toolnames dd{margin:2px 0 8px}.academy-quiz .field{margin:12px 0}.application-row .academy-index{color:var(--accent)}.nojs-course{max-width:850px;margin:0 auto;padding:18px}.nojs-course li{margin:10px 0}.nojs-course .card{margin:16px 0}
