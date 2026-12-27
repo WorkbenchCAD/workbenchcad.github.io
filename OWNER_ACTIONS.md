@@ -25,6 +25,8 @@ Nonurgent decisions are recorded here for one weekly review. Report possible fin
 
 | OA-16 | Review draft policy and terms with a parent/guardian and qualified privacy/legal reviewer, verify actual collection and retention, including children’s privacy, and confirm whether a separate guardian-managed project contact is appropriate. Review feedback privacy wording and mobile/keyboard behavior before release. No personal contact details or private inbox added. | Before support-page release |
 
+| OA-17 | Review Settings including reset confirmation and existing cookie preference placement, FAQ keyboard controls, note/bookmark persistence, mistake retry, calculator, and four lesson orbit views on mobile and desktop. Native browser and formal drawing review remain unavailable. Review policy wording with guardian/qualified reviewer. Owner initiates any production release after checks. | Before learning workspace release |
+
 Merging a PR or passing CI is not approval to deploy. Every production deployment, new external integration and potentially destructive operation requires specific owner approval. No separate external outreach messages, accounts, subscriptions or paid resources are authorized.
 
 ## Google page-visit measurement — owner-approved preparation, release pending

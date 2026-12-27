@@ -18,7 +18,7 @@ OLD = 'https://reyyan7062.github.io/workbench-cad/'
 NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 PUBLIC_ROOT_FILES = {
     'index.html', 'style.css', 'sw.js', 'academy-data.js', 'academy-visuals.js',
-    'academy.js', 'academy-foundations.js', 'academy-projects.js', 'course-app.js',
+    'academy.js', 'academy-foundations.js', 'academy-projects.js', 'workspace-tools.js', 'course-app.js',
     'manifest.webmanifest', 'robots.txt', 'icon.svg', 'feedback/index.html', 'feedback/copy.js',
     'privacy/index.html', 'terms/index.html',
     'images/p02.webp', 'images/p03.webp', 'images/p07.webp', 'images/p10-assembly.webp',

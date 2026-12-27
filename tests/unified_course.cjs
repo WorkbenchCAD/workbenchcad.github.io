@@ -5,7 +5,7 @@ const nodes=new Map(),storage=new Map(),events=new Map();
 const el=s=>{if(!nodes.has(s))nodes.set(s,{innerHTML:'',textContent:'',style:{},classList:{remove(){},contains(){return false},toggle(){return false}},setAttribute(){},focus(){}});return nodes.get(s)};
 const ctx=vm.createContext({window:{addEventListener(){},scrollTo(){}},document:{querySelector:el,documentElement:{dataset:{}},body:{classList:{remove(){},toggle(){}}},addEventListener(k,f){events.set(k,f)}},location:{hash:''},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},setTimeout:()=>0,clearTimeout(){},confirm:()=>true,assert,console});
 const index=fs.readFileSync(path.join(site,'index.html'),'utf8'),scripts=[...index.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]);
-const courseScripts=['course-data.js','academy-data.js','academy-visuals.js','academy.js','academy-foundations.js','academy-projects.js','course-app.js'];
+const courseScripts=['course-data.js','academy-data.js','academy-visuals.js','academy.js','academy-foundations.js','academy-projects.js','workspace-tools.js','course-app.js'];
 assert.deepEqual(scripts,[...courseScripts,'/analytics-client.js']);
 for(const name of courseScripts)vm.runInContext(fs.readFileSync(path.join(site,name),'utf8'),ctx,{filename:name});
 // Analytics has a separate DOM and never runs in the curriculum VM.
@@ -77,13 +77,39 @@ for(const search of ['?page=%2Flearn%2Fc01%2F%3Fprivate%3Dsynthetic','?page=%2Fl
 const topWindow={location:{search:'?page=%2Flearn%2F'}};topWindow.parent=topWindow;
 vm.runInNewContext(analyticsFrame,{window:topWindow,URLSearchParams,document:{createElement:()=>{throw Error('direct frame visit loaded a tag')}},console,Date});
 assert.equal(topWindow.dataLayer,undefined);
-const routes=vm.runInContext("['home','learn','dashboard','placement','crosswalk','search','sources','privacy',...ACADEMY.flatMap(u=>['unit:'+u.id,'unitcheck:'+u.id,...u.lessons.map(l=>'concept:'+l.id)]),...COURSE_APPLICATIONS.map(p=>'project:'+p.id)]",ctx);
+const routes=vm.runInContext("['home','learn','dashboard','placement','crosswalk','search','mission','settings','faq','updates','bookmarks','review','glossary','calculator',...ACADEMY.flatMap(u=>['unit:'+u.id,'unitcheck:'+u.id,...u.lessons.map(l=>'concept:'+l.id)]),...COURSE_APPLICATIONS.map(p=>'project:'+p.id)]",ctx);
 for(const r of routes){
  ctx.location.hash='#'+r;vm.runInContext('route=safeRoute();render();assert.equal(route,location.hash.slice(1))',ctx);
  const page=el('#main').innerHTML;assert.match(page,/<h1>/,r);assert.ok(!page.includes('Practice library')&&!page.includes('Previous course records'),r);
  for(const m of page.matchAll(/(?:href|src)="([^"]+)"/g)){let link=m[1];if(link.startsWith('#')){ctx.location.hash=link;assert.equal(vm.runInContext('safeRoute()',ctx),link.slice(1),r+' '+link);}else if(link.startsWith('projects/'))assert.ok(fs.existsSync(path.join(site,link)),link)}
 }
 vm.runInContext(`
+  // Workspace: v1 migration, validated local data, preferences, reset rollback, and new learning routes.
+  const preWorkspace=defaults();delete preWorkspace.workspace;
+  assert.deepEqual(validState(preWorkspace).workspace,wbEmpty());
+  const fresh=defaults();fresh.theme='system';fresh.workspace.bookmarks=['C01'];fresh.workspace.lessonNotes.C01='<synthetic note>';
+  fresh.workspace.last='C01';fresh.workspace.software='Fusion';fresh.workspace.difficulty='advanced';fresh.workspace.units='SI';fresh.workspace.missed['C01:practice:0']=true;
+  assert.deepEqual(validState(JSON.parse(JSON.stringify(fresh))).workspace,fresh.workspace);
+  assert.equal(validState(fresh).theme,'system');
+  for(const broken of [{...fresh.workspace,bookmarks:['C01','C01']},{...fresh.workspace,last:'private'},{...fresh.workspace,missed:{'C01:practice:99':true}},{...fresh.workspace,lessonNotes:{C01:'x'.repeat(4001)}}])assert.throws(()=>wbRestore(broken));
+  const beforeWorkspace=state;state=fresh;
+  assert.match(wbSettings(),/System/);assert.match(wbSettings(),/wb-cookie-slot/);
+  assert.match(wbMission(),/Learning references/);assert.equal((wbFaq().match(/<details>/g)||[]).length,WB_FAQ.length);
+  assert.match(wbBookmarks(),/C01/);assert.match(wbLessonTools('C01'),/&lt;synthetic note&gt;/);assert.ok(!wbLessonTools('C01').includes('<synthetic note>'));
+  assert.match(wbReview(),/C01:practice:0/);assert.equal(wbNext().id,ACADEMY[3].lessons[0].id);
+  assert.match(wbSearchExtra('press pull'),/C32/);assert.match(wbGlossary(),/Design intent/);
+  assert.match(lessonTools('C11'),/Fusion · preferred/);
+  assert.deepEqual(wbCalculate({shape:'box',a:2,b:3,h:4,rho:5}),{volume:24,mass:120});
+  assert.equal(wbCalculate({shape:'cylinder',a:2,h:3,rho:1}).volume,3*Math.PI);
+  assert.equal(wbCalculate({shape:'box',a:2,b:3,h:0,rho:1}),null);
+  assert.ok(Math.abs(wbConvert({value:25.4,mode:'mm-in'})-1)<1e-12);assert.equal(wbConvert({value:1,mode:'bogus'}),null);assert.match(wbFormat(1e-12),/e-12/);
+  for(const type of WB_ORBIT){const [label,min,max]=AD[type];for(const v of [min,max])for(let a=0;a<360;a+=15){let svg=wbOrbitSVG(type,v,a,a);assert.ok(svg.includes('<polygon'));assert.ok(!/NaN|Infinity|undefined/.test(svg));assert.equal(svg,wbOrbitSVG(type,v,a+360,a+360));}}
+  let picked=academyLesson('C01');wbTrackMisses('practice','C01',[false,true,true]);assert.equal(state.workspace.missed['C01:practice:0'],true);
+  wbTrackMisses('practice','C01',[true,true,true]);assert.equal(state.workspace.missed['C01:practice:0'],undefined);
+  state.workspace.missed['C01:practice:0']=true;
+  const beforeReset=JSON.stringify(state),oldConfirm=confirm,oldWrite=localStorage.setItem;confirm=()=>false;assert.equal(wbReset(),false);assert.equal(JSON.stringify(state),beforeReset);
+  confirm=()=>true;localStorage.setItem=()=>{throw Error('synthetic quota')};assert.equal(wbReset(),false);assert.equal(JSON.stringify(state),beforeReset);
+  localStorage.setItem=oldWrite;assert.equal(wbReset(),true);assert.equal(state.workspace.bookmarks.length,0);assert.equal(state.workspace.units,'SI');assert.equal(state.theme,'system');confirm=oldConfirm;state=beforeWorkspace;
   assert.equal(ACADEMY_LESSONS.length,40);
   assert.equal(COURSE_APPLICATIONS.length,10);
   assert.equal(PLACEMENT.length,12);
@@ -98,6 +124,7 @@ vm.runInContext(`
     if(p.id==='P10'){const z=p.poses.find(x=>x.angle===0),b=p.poses.find(x=>x.angle===160);assert.deepEqual(applicationGrade(p,'A',{mass:p.mass,centroid:z.centroidZ,overlap:b.overlap,dof:1}),[true,true,true,true]);}
     else for(let i=0;i<2;i++){const r=p.states[i];assert.deepEqual(applicationGrade(p,i?'B':'A',{mass:r.mass,centroid:r.centroid,dimension:r.measurement}),[true,true,true]);assert.equal(applicationGrade(p,i?'B':'A',{mass:'',centroid:r.centroid,dimension:r.measurement}),null);}
   }
+  for(const [oldRoute,newRoute] of [['#privacy','settings'],['#sources','mission']]){location.hash=oldRoute;assert.equal(safeRoute(),newRoute)}
   for(const r of ['#practice','#exercises','#lesson:L05','#advanced:WB-A01','#exam:WA1']){location.hash=r;assert.equal(safeRoute(),'learn')}
   const old=defaults();delete old.academy;old.lessons.L01=true;old.records.B01={status:'passed',actual:12,minutes:0,note:'synthetic'};old.projectChecks['P01:A']=true;old.studioChecks.S01=true;
   old.attempts=[{id:'test-1',exam:'WA1',date:'2026-12-26',results:Array.from({length:COURSE_COMPAT.exams[0].options.length},()=>({topic:'synthetic',prompt:'synthetic',correct:true,actual:'2',expected:'2',explanation:'synthetic'})),tol:1,reason:'submitted',minutes:1}];

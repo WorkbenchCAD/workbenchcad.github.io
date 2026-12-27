@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),main=$('#main');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=(x,d=2)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d});
 const localDay=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'), date=()=>localDay(new Date()), uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const defaults=()=>({version:1,theme:'light',lessons:{},records:{},projectChecks:{},studioChecks:{},academy:academyEmpty(),canvas:[],sessions:[],attempts:[],active:null,notes:[],mistakes:[],planner:[],custom:[],flash:{},quiz:{},tol:1});
+const defaults=()=>({version:1,theme:'light',workspace:wbEmpty(),lessons:{},records:{},projectChecks:{},studioChecks:{},academy:academyEmpty(),canvas:[],sessions:[],attempts:[],active:null,notes:[],mistakes:[],planner:[],custom:[],flash:{},quiz:{},tol:1});
 const KEY='workbench-cad-v1';
 function validState(d){
  const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -15,7 +15,8 @@ function validState(d){
  const result=defaults();
  for(const k of ['canvas','sessions','attempts','notes','mistakes','planner','custom'])if(!Array.isArray(d[k])||d[k].length>10000||d[k].some(x=>!obj(x)))fail(k);
  for(const k of ['lessons','records','flash'])if(!obj(d[k])||Object.keys(d[k]).length>10000)fail(k);
- result.theme=d.theme==='dark'?'dark':'light';
+ result.theme=['dark','system'].includes(d.theme)?d.theme:'light';
+ result.workspace=wbRestore(d.workspace);
  result.tol=number(d.tol??1,'tolerance',.01,5);
  for(const key of Object.keys(d.lessons))if(/^L(?:0[1-9]|[1-3][0-9]|40)$/.test(key)){if(typeof d.lessons[key]!=='boolean')fail('lesson');result.lessons[key]=d.lessons[key]}
  for(const key of COURSE_COMPAT.models)if(Object.hasOwn(d.records,key)){
@@ -55,7 +56,7 @@ let state=defaults(),storageBlocked=false,recoveryRaw=null,route='home',searchTe
 function save(){if(storageBlocked){toast('Stored data needs recovery. Export the original backup or import a valid backup before saving.');return false}try{validState(state);localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){toast('Could not save. Export your progress before closing.');return false}}
 function toast(s){$('#toast').textContent=s;$('#toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').style.display='none',3400)}
 
-const NAV=[['Learn','home','⌂','Home'],['Learn','learn','▤','Curriculum'],['Learn','placement','◉','Placement check'],['Learn','dashboard','▥','My progress'],['Learn','search','⌕','Search'],['Resources','crosswalk','⇄','CAD tool reference'],['Resources','sources','ⓘ','Learning sources'],['Resources','privacy','◇','Help & privacy']];
+const NAV=[['Learn','home','⌂','Home'],['Learn','learn','▤','Curriculum'],['Learn','placement','◉','Placement check'],['Learn','dashboard','▥','My progress'],['Learn','search','⌕','Search'],['Learn','bookmarks','☆','Bookmarks'],['Learn','review','↺','Review mistakes'],['Resources','crosswalk','⇄','CAD tool reference'],['Resources','glossary','Aa','CAD glossary'],['Resources','calculator','∑','Calculator'],['Workbench','settings','⚙','Settings'],['Workbench','mission','ⓘ','Workbench’s mission'],['Workbench','faq','?','FAQs']];
 function nav(){let group='';let parent=/^(concept|unit|unitcheck|project):/.test(route)?'learn':route;
  $('#nav').innerHTML=NAV.map(([g,k,icon,label])=>{let pre=g!==group?'<div class="navlabel">'+g+'</div>':'';group=g;return pre+'<button data-go="'+k+'" class="'+(parent===k?'active':'')+'" '+(parent===k?'aria-current="page"':'')+'><span class="navicon" aria-hidden="true">'+icon+'</span>'+label+'</button>'}).join('');
  $('#crumb').textContent=NAV.find(n=>n[1]===parent)?.[3]||'Workbench';
@@ -63,6 +64,7 @@ function nav(){let group='';let parent=/^(concept|unit|unitcheck|project):/.test
 
 function safeRoute(){
  try{const r=decodeURIComponent(location.hash.slice(1))||'home';
+ if(r==='privacy')return 'settings';if(r==='sources')return 'mission';if(r==='updates')return r;
  if(NAV.some(n=>n[1]===r)||ACADEMY_LESSONS.some(l=>r==='concept:'+l.id)||ACADEMY.some(u=>r==='unit:'+u.id||r==='unitcheck:'+u.id)||COURSE_APPLICATIONS.some(p=>r==='project:'+p.id))return r;
  // Old hash routes lead to the unified curriculum, never a duplicate page.
  if(/^(?:practice|projects|curriculum|studio|visual|advanced|exercises|exams|lesson|exercise|exam|diagnostic|onboarding)(?::|$)/.test(r))return 'learn';
@@ -72,13 +74,13 @@ function go(r){location.hash=r;if(route===r)render()}
 function closeMenu(focus=false){$('.sidebar').classList.remove('open');document.body.classList.remove('menu-open');$('.workspace').inert=false;$('#menu').setAttribute('aria-expanded','false');if(focus)$('#menu').focus()}
 window.addEventListener('hashchange',()=>{route=safeRoute();closeMenu();render();window.scrollTo(0,0);main.focus({preventScroll:true})});
 
-function coursePrivacy(){return '<div class="academy"><div class="academy-pagehead"><h1>Privacy, terms &amp; feedback</h1><p>Workbench is free to use and learning progress stays in this browser. Read about your choices or share a question or suggestion with the project.</p></div><section class="academy-unitblock"><h2>Your learning data</h2><p>Use Export and Import to privately back up your data. Import replaces existing learning data after confirmation. Clearing browser storage removes progress; old version-1 records remain in your backup but are not part of the new course scores.</p><div class="academy-actions"><a class="academy-button" href="/privacy/">Privacy policy</a><a class="academy-button" href="/terms/">Terms of service</a></div></section><section class="academy-unitblock"><h2>We encourage your feedback</h2><p>Ask about a lesson, report an inaccurate answer, suggest a new model, or tell us what could be easier to use. Share feedback without including personal data.</p><a class="academy-button primary" href="/feedback/">Contact &amp; feedback</a></section></div>'}
-function render(){nav();let [r,id]=route.split(':');let f={home:academyHome,learn:academyLearn,concept:()=>academyLessonPage(id),unit:()=>academyUnitPage(id),unitcheck:()=>academyUnitCheck(id),project:()=>academyProjectPage(id),placement:academyPlacement,crosswalk:toolCrosswalk,sources:academyResources,privacy:coursePrivacy,dashboard:academyProgress,search:academySearch}[r]||academyHome;main.innerHTML=(storageBlocked?'<div class="hint" role="alert"><strong>Saved progress needs recovery.</strong> Export the original backup and import a valid copy before saving new work.</div>':'')+f()}
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(b?.dataset.go){go(b.dataset.go);closeMenu()}});
+function render(){wbDetachPrivacy();nav();let [r,id]=route.split(':');if(r==='concept')wbRemember(id);let f={home:academyHome,learn:academyLearn,concept:()=>academyLessonPage(id),unit:()=>academyUnitPage(id),unitcheck:()=>academyUnitCheck(id),project:()=>academyProjectPage(id),placement:academyPlacement,crosswalk:toolCrosswalk,mission:wbMission,settings:wbSettings,faq:wbFaq,updates:wbUpdates,bookmarks:wbBookmarks,review:wbReview,calculator:wbCalculator,glossary:wbGlossary,dashboard:academyProgress,search:academySearch}[r]||academyHome;main.innerHTML=(storageBlocked?'<div class="hint" role="alert"><strong>Saved progress needs recovery.</strong> Export the original backup and import a valid copy before saving new work.</div>':'')+f();wbMountPrivacy()}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(b?.dataset.orbit){wbOrbitUpdate(b.dataset.orbit);return}if(b?.dataset.wb){wbAction(b);return}if(b?.dataset.go){go(b.dataset.go);closeMenu()}});
 document.addEventListener('input',e=>{let t=e.target;if(t.matches('[data-academy-demo]')){academyInput(t);return}if(t.id==='global-search'){searchText=t.value;let p=t.selectionStart;render();let q=$('#global-search');q.focus();try{q.setSelectionRange(p,p)}catch{}}});
-document.addEventListener('submit',e=>{let f=e.target;if(!f.dataset.form)return;e.preventDefault();let d=Object.fromEntries(new FormData(f));if(f.dataset.form==='academy-check')academySubmit(f,d);else if(f.dataset.form==='project-check')applicationSubmit(f,d);else if(f.dataset.form==='project-prediction')applicationPrediction(f,d);else if(f.dataset.form==='placement')placementSubmit(f,d)});
-$('#theme').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=state.theme;save()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.sidebar').classList.contains('open'))closeMenu(true)});
+document.addEventListener('submit',e=>{let f=e.target;if(!f.dataset.form)return;e.preventDefault();let d=Object.fromEntries(new FormData(f));if(f.dataset.form==='academy-check')academySubmit(f,d);else if(f.dataset.form==='project-check')applicationSubmit(f,d);else if(f.dataset.form==='project-prediction')applicationPrediction(f,d);else if(f.dataset.form==='placement')placementSubmit(f,d);else if(f.dataset.form==='wb-review')wbReviewSubmit(f,d);else if(f.dataset.form==='wb-calc')wbCalcSubmit(f,d);else if(f.dataset.form==='wb-convert'){let n=wbConvert(d);f.querySelector('.academy-result').textContent=n===null?'Enter a finite value.':'Result: '+wbFormat(n)+' '+d.mode.split('-')[1].replace('3','³')}});
+document.addEventListener('change',e=>{let key=e.target.dataset?.wbPref,v=e.target.value;if(!key)return;if(key==='theme'){const old=state.theme;state.theme=v;if(!save())state.theme=old;wbApplyTheme()}else wbCommit(w=>{w[key]=v});render()});
+if(typeof window.matchMedia==='function')window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',wbApplyTheme);
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target?.matches?.('input,textarea,select,[contenteditable]')){e.preventDefault();go('search');setTimeout(()=>$('#global-search')?.focus(),50)}if(e.key==='Escape'&&$('.sidebar').classList.contains('open'))closeMenu(true)});
 $('#menu').onclick=()=>{let open=$('.sidebar').classList.toggle('open');document.body.classList.toggle('menu-open',open);$('.workspace').inert=open;$('#menu').setAttribute('aria-expanded',String(!!open));if(open)$('#nav button')?.focus()};
 $('#menu-backdrop').onclick=()=>closeMenu(true);
 $('#menu-close').onclick=()=>closeMenu(true);
@@ -86,8 +88,10 @@ window.addEventListener('resize',()=>{if(window.innerWidth>900&&$('.sidebar').cl
 $('#skip').onclick=e=>{e.preventDefault();main.focus()};
 $('#import-button').onclick=()=>$('#import').click();
 $('#export').onclick=()=>{if(storageBlocked&&recoveryRaw===null){toast('Original data is inaccessible. Browser storage may be disabled.');return}let blob=new Blob([storageBlocked?recoveryRaw:JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='workbench-'+(storageBlocked?'recovery':'progress')+'-'+date()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Export prepared. Keep it private.')};
-$('#import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>10*1024*1024)throw Error('Backup exceeds 10 MB');let d=validState(JSON.parse(await f.text()));if(!confirm('Replace current local learning data with this backup? Export first if needed.'))return;localStorage.setItem(KEY,JSON.stringify(d));state=d;storageBlocked=false;recoveryRaw=null;document.documentElement.dataset.theme=state.theme;render();toast('Backup imported.')}catch(err){toast('Import failed: '+err.message)}finally{e.target.value=''}};
+$('#import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>10*1024*1024)throw Error('Backup exceeds 10 MB');let d=validState(JSON.parse(await f.text()));if(!confirm('Replace current local learning data with this backup? Export first if needed.'))return;localStorage.setItem(KEY,JSON.stringify(d));state=d;storageBlocked=false;recoveryRaw=null;wbApplyTheme();render();toast('Backup imported.')}catch(err){toast('Import failed: '+err.message)}finally{e.target.value=''}};
 try{recoveryRaw=localStorage.getItem(KEY);if(recoveryRaw)state=validState(JSON.parse(recoveryRaw));recoveryRaw=null}catch(e){storageBlocked=true;setTimeout(()=>toast('Could not load prior progress. Export original data before importing a valid backup.'),500)}
-document.documentElement.dataset.theme=state.theme;
+wbApplyTheme();
 route=safeRoute();render();
+document.addEventListener('DOMContentLoaded',wbMountPrivacy);
+document.addEventListener('pointerdown',wbOrbitPointerDown);document.addEventListener('pointermove',wbOrbitPointerMove);document.addEventListener('pointerup',wbOrbitPointerEnd);document.addEventListener('pointercancel',wbOrbitPointerEnd);document.addEventListener('lostpointercapture',wbOrbitPointerEnd);
 if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof isSecureContext!=='undefined'&&isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
