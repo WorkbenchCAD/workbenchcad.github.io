@@ -279,6 +279,25 @@ th {color:var(--text); background:var(--accentsoft)}
 .static-brand img {display:block;flex:none;width:34px;height:34px}
 .static-page header {justify-content:space-between}
 .nojs-course h1 {margin:0 0 12px}
+/* Legal and support pages, consistent with the main workspace. */
+.support-footer{display:flex;justify-content:center;gap:12px 20px;flex-wrap:wrap;font-size:13px}
+.support-footer a{color:var(--accent);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.support-page main{max-width:850px;margin:0 auto;padding-top:32px}
+.support-page header{gap:12px}
+.support-page h1{margin-bottom:10px}
+.policy-date{font-size:13px;margin:0 0 24px}
+.support-intro{background:var(--accentsoft);border:1px solid var(--line);border-radius:14px;padding:22px;margin:20px 0 24px}
+.support-intro p{color:var(--text);margin:7px 0 0}
+.policy-section{padding:18px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.policy-section p{color:var(--muted);line-height:1.7}
+.policy-section h2{margin-bottom:9px}
+.feedback-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0 0 26px}
+.feedback-grid h2{margin:0 0 12px}
+.feedback-topics ul{padding-left:18px;margin:0}
+.feedback-topics li{margin:12px 0}
+.feedback-compose textarea{margin:8px 0 0;min-height:140px}
+.feedback-compose button{margin-top:10px}
+@media(max-width:620px){.feedback-grid{grid-template-columns:1fr}.support-page main{padding-top:24px}.support-intro{padding:17px}.support-page header{font-size:13px}}
 /* Non-blocking, equally weighted consent controls; available on every public page. */
 .wb-analytics-panel[hidden],.wb-analytics-settings[hidden]{display:none!important}
 .wb-analytics-panel{position:fixed;right:24px;bottom:24px;z-index:90;width:min(420px,calc(100vw - 48px));max-height:calc(100dvh - 48px);overflow:auto;padding:22px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 44px #10192533;text-align:left;font-size:14px;line-height:1.55}

@@ -23,6 +23,8 @@ Nonurgent decisions are recorded here for one weekly review. Report possible fin
 
 | OA-15 | Review the visual refresh PR, four exact STEP-derived WebP image assets, mobile/desktop navigation, theme and offline shell update. Review the screenshot/layout manually because the local Chromium executable was unavailable. Owner alone may initiate a new release after required checks. | Before visual refresh release |
 
+| OA-16 | Review draft policy and terms with a parent/guardian and qualified privacy/legal reviewer, verify actual collection and retention, including children’s privacy, and confirm whether a separate guardian-managed project contact is appropriate. Review feedback privacy wording and mobile/keyboard behavior before release. No personal contact details or private inbox added. | Before support-page release |
+
 Merging a PR or passing CI is not approval to deploy. Every production deployment, new external integration and potentially destructive operation requires specific owner approval. No separate external outreach messages, accounts, subscriptions or paid resources are authorized.
 
 ## Google page-visit measurement — owner-approved preparation, release pending

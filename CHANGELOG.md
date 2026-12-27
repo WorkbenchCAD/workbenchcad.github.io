@@ -1,3 +1,9 @@
+## Privacy, terms and feedback — review pending
+
+- Add original, plain-language privacy policy and terms of service, a redesigned feedback page with a local-only message draft and public issue link, and shared site-information navigation.
+- Preserve course behavior, progress and backup compatibility. Add explicit static allowlist, offline cache entries and support-page regression checks; no new tracking, service, inbox, or paid dependency.
+- Policy and terms are drafts for owner, guardian and qualified legal/privacy review; external data practices and retention are not independently verified.
+
 ## Visual refresh — review pending
 
 - Introduce a segmented W mark across app, favicon, install manifest and static reading pages.

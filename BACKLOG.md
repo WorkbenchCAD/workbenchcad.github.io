@@ -75,3 +75,7 @@ Status key: Ready = eligible; Blocked = dependency or owner approval; Review = i
 ## Visual refresh — review pending
 
 - Review · Segmented Workbench W, original STEP-derived model renders, reduced homepage duplication, consolidated public CSS and reading-page branding. Local build and regression checks passed. Actual desktop/mobile browser review is still required before release.
+
+## Privacy, terms and feedback — review pending
+
+- Review · Three public support pages, common footer, local-only feedback preparation, exact allowlist, offline shell and automated checks. Before release, review policy accuracy, child privacy requirements, actual external retention, safe contact arrangements and mobile/keyboard behavior.
