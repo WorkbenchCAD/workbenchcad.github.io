@@ -283,3 +283,14 @@ input:not([type=checkbox]):not([type=radio]),textarea,select,.numeric-field{bord
 .academy-steps{padding-left:22px;margin:12px 0 18px;color:var(--text);font-size:14px;line-height:1.65}.academy-steps li{padding-left:4px;margin:9px 0}.academy-steps li::marker{font-weight:800;color:var(--accent)}
 
 .application-drawing{margin:16px 0;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}.application-drawing img{display:block;width:100%;min-width:620px;height:auto}.academy-toolnames dt{font-weight:700;margin-top:8px}.academy-toolnames dd{margin:2px 0 8px}.academy-quiz .field{margin:12px 0}.application-row .academy-index{color:var(--accent)}.nojs-course{max-width:850px;margin:0 auto;padding:18px}.nojs-course li{margin:10px 0}.nojs-course .card{margin:16px 0}
+
+/* Non-blocking, equally weighted consent controls; available on every public page. */
+.wb-analytics-panel[hidden],.wb-analytics-settings[hidden]{display:none!important}
+.wb-analytics-panel{position:fixed;right:24px;bottom:24px;z-index:90;width:min(420px,calc(100vw - 48px));max-height:calc(100dvh - 48px);overflow:auto;padding:22px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 44px #10192533;text-align:left;font-size:14px;line-height:1.55}
+.wb-analytics-panel h2{margin:0 0 8px;font-size:19px;line-height:1.3;color:var(--text)}
+.wb-analytics-panel p{margin:0 0 16px;color:var(--muted)}
+.wb-analytics-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wb-analytics-actions button{font-weight:650;min-height:44px;white-space:normal;border:1px solid var(--accent);color:var(--accent);background:var(--panel);padding:9px 12px}
+.wb-analytics-actions button:hover{background:var(--accentsoft)}
+.wb-analytics-settings{position:fixed;bottom:16px;right:16px;z-index:80;min-height:36px;font-size:12px;box-shadow:var(--shadow);background:var(--panel);color:var(--text)}
+@media(max-width:520px){.wb-analytics-panel{right:12px;bottom:12px;width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:16px}.wb-analytics-settings{bottom:12px;right:12px}}
