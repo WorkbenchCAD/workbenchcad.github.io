@@ -3,7 +3,7 @@
 (() => {
   if (window.parent === window) return;
   const path = new URLSearchParams(window.location.search).get('page') || '';
-  if (!/^\\/(?:learn\\/(?:[a-z0-9-]+\\/)?|feedback\\/)?$/.test(path)) return;
+  if (!/^\/(?:learn\/(?:[a-z0-9-]+\/)?|feedback\/)?$/.test(path)) return;
   const pageLocation = 'https://workbenchcad.github.io' + path;
   window.dataLayer = window.dataLayer || [];
   function gtag(){ window.dataLayer.push(arguments); }

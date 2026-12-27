@@ -9,7 +9,7 @@
     const url = new URL(canonical.href);
     if (url.origin !== 'https://workbenchcad.github.io') return;
     path = url.pathname;
-    if (!/^\\/(?:learn\\/(?:[a-z0-9-]+\\/)?|feedback\\/)?$/.test(path)) return;
+    if (!/^\/(?:learn\/(?:[a-z0-9-]+\/)?|feedback\/)?$/.test(path)) return;
   } catch (_) { return; }
   let enabled = false, frame = null;
   try { enabled = localStorage.getItem(key) === 'yes'; } catch (_) {}
