@@ -1,7 +1,7 @@
 'use strict';
 // Store only a consent preference, never read learner records.
 (() => {
-  const key = 'workbench-analytics-preference-v2';
+  const key = 'workbench-analytics-preference-v3';
   const canonical = document.querySelector('link[rel="canonical"]');
   if (!canonical) return;
   let path;
@@ -23,7 +23,7 @@
   const title = document.createElement('h2');
   title.textContent = 'Cookie & privacy preferences';
   const notice = document.createElement('p');
-  notice.textContent = 'Optional Google Analytics helps us understand which public pages people use. Your CAD answers and saved learning progress remain on your device. Analytics does not use cookies in the current setup; Google receives measurement and network information when enabled. You can decline and still use the entire course.';
+  notice.textContent = 'We use optional Google Analytics to understand which public pages are visited. We do not sell your data or share it for advertising. Google receives limited page-visit and technical information only if you allow analytics; CAD answers and saved learning progress stay on your device. Analytics runs separately from your learning data. You can decline and still use the entire course.';
   const actions = document.createElement('div');
   actions.className = 'wb-analytics-actions';
   const reject = document.createElement('button');
