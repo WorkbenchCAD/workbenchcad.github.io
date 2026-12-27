@@ -42,6 +42,12 @@ def check(root):
             require(any(t == 'meta' and a.get('name') == name and a.get('content') for t,a in tags), f'missing {name}')
         require(any(t == 'meta' and a.get('property') == 'og:url' and a.get('content') == url for t,a in tags), 'missing sharing URL')
         require(any(t == 'meta' and a.get('http-equiv','').lower() == 'content-security-policy' and "default-src 'none'" in a.get('content','') for t,a in tags), 'missing restrictive CSP')
+        for support_path in ('/privacy/', '/terms/', '/feedback/'):
+            require(any(t == 'a' and a.get('href') == support_path for t,a in tags), f'missing support link {support_path}')
+        if route in ('privacy', 'terms', 'feedback'):
+            allowed = ['/feedback/copy.js'] if route == 'feedback' else []
+            require([a.get('src') for t,a in tags if t == 'script'] == allowed, 'unexpected script on support page')
+            require(not any(t == 'form' for t,a in tags), 'support pages must not submit data')
         for tag, attrs in tags:
             require(not any(k.startswith('on') for k in attrs), 'inline event handler')
             if tag == 'img':
@@ -67,8 +73,8 @@ def check(root):
         problems.append('Sitemap does not match built public pages')
     if ORIGIN+'/sitemap.xml' not in (root/'robots.txt').read_text():
         problems.append('robots.txt sitemap URL is missing')
-    if len(pages) != 43:
-        problems.append('Expected homepage, feedback, current lesson index and 40 concepts')
+    if len(pages) != 45:
+        problems.append('Expected homepage, feedback, privacy, terms, current lesson index and 40 concepts')
     if (root/'models').exists() or (root/'learn/l01').exists() or (root/'learn/project-course').exists():
         problems.append('Retired pages must not be published')
     if problems:

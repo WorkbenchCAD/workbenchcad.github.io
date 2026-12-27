@@ -19,7 +19,8 @@ NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 PUBLIC_ROOT_FILES = {
     'index.html', 'style.css', 'sw.js', 'academy-data.js', 'academy-visuals.js',
     'academy.js', 'academy-foundations.js', 'academy-projects.js', 'course-app.js',
-    'manifest.webmanifest', 'robots.txt', 'icon.svg', 'feedback/index.html',
+    'manifest.webmanifest', 'robots.txt', 'icon.svg', 'feedback/index.html', 'feedback/copy.js',
+    'privacy/index.html', 'terms/index.html',
     'images/p02.webp', 'images/p03.webp', 'images/p07.webp', 'images/p10-assembly.webp',
 }
 # Retired sources remain in repository history/validation, never in a deployment.
@@ -94,7 +95,7 @@ def build(output):
         path=output/route/'index.html'
         path.parent.mkdir(parents=True,exist_ok=True)
         url=ORIGIN+'/'+route+'/'
-        path.write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{html.escape(title)} | Workbench CAD</title><meta name="description" content="{html.escape(description,quote=True)}"><link rel="canonical" href="{url}"><link rel="stylesheet" href="/style.css"><link rel="icon" href="/icon.svg"></head><body><main class="nojs-course"><nav class="reading-nav" aria-label="Reading navigation"><a class="static-brand" href="/"><img src="/icon.svg" width="34" height="34" alt="">Workbench CAD</a><a href="/learn/">Curriculum</a></nav>{body}<p><a href="/#learn">Open interactive course</a></p></main></body></html>''')
+        path.write_text(f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{html.escape(title)} | Workbench CAD</title><meta name="description" content="{html.escape(description,quote=True)}"><link rel="canonical" href="{url}"><link rel="stylesheet" href="/style.css"><link rel="icon" href="/icon.svg"></head><body><main class="nojs-course"><nav class="reading-nav" aria-label="Reading navigation"><a class="static-brand" href="/"><img src="/icon.svg" width="34" height="34" alt="">Workbench CAD</a><a href="/learn/">Curriculum</a></nav>{body}<p><a href="/#learn">Open interactive course</a></p><footer><nav class="support-footer" aria-label="Site information"><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a><a href="/feedback/">Contact &amp; feedback</a></nav></footer></main></body></html>''')
     index=['<h1>CAD curriculum</h1><p>Read the same software-independent course without JavaScript, or open the interactive version for diagrams and assessments.</p>']
     for u in catalog['units']:
         index.append('<section class="card"><h2>'+html.escape(u['title'])+'</h2><p>'+html.escape(u['subtitle'])+'</p><ul>')
@@ -119,7 +120,9 @@ def build(output):
                     '<meta property="og:type" content="website">'
                     '<meta property="og:site_name" content="Workbench CAD">'
                     '<meta name="twitter:card" content="summary">')
-            content = add_page_analytics(content.replace('</head>', tags+'</head>'))
+            content = content.replace('</head>', tags+'</head>')
+            if path.relative_to(output).as_posix() not in {'privacy/index.html', 'terms/index.html', 'feedback/index.html'}:
+                content = add_page_analytics(content)
         path.write_text(content)
     # Non-indexed analytics assets are not part of the curriculum or sitemap.
     for filename in ('analytics-client.js', 'analytics-frame.js', 'analytics-frame.html'):

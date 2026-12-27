@@ -49,6 +49,21 @@ class PublicSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unexpected file'):
             copy_public_source(self.source, other)
 
+    def test_support_page_allowlist(self):
+        for name in ('privacy/index.html', 'terms/index.html', 'feedback/index.html', 'feedback/copy.js'):
+            path = self.source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('synthetic support fixture')
+        copy_public_source(self.source, self.output)
+        self.assertTrue((self.output / 'privacy/index.html').is_file())
+        self.assertTrue((self.output / 'terms/index.html').is_file())
+        self.assertTrue((self.output / 'feedback/copy.js').is_file())
+        (self.source / 'feedback/private.json').write_text('{}')
+        target = self.root / 'second-output'
+        target.mkdir()
+        with self.assertRaisesRegex(ValueError, 'Unexpected file'):
+            copy_public_source(self.source, target)
+
     def test_unexpected_file_is_rejected(self):
         (self.source / 'workbench-progress-test.json').write_text('{}')
         with self.assertRaisesRegex(ValueError, 'Unexpected file'):
