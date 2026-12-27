@@ -21,6 +21,8 @@ Nonurgent decisions are recorded here for one weekly review. Report possible fin
 
 | OA-13 | Have a learner construct WB-A05 native components from the sheets, verify the six instances, single X translation, limit settings, contact/interference and matched numerical results; review browser interaction and keyboard controls. | Before native assembly or learning-effectiveness claims |
 
+| OA-15 | Review the visual refresh PR, four exact STEP-derived WebP image assets, mobile/desktop navigation, theme and offline shell update. Review the screenshot/layout manually because the local Chromium executable was unavailable. Owner alone may initiate a new release after required checks. | Before visual refresh release |
+
 Merging a PR or passing CI is not approval to deploy. Every production deployment, new external integration and potentially destructive operation requires specific owner approval. No separate external outreach messages, accounts, subscriptions or paid resources are authorized.
 
 ## Google page-visit measurement — owner-approved preparation, release pending

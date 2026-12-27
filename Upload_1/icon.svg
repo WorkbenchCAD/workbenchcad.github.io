@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#142237"/><path fill="none" stroke="#83d0ef" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" d="m34 48 28 91 34-71 34 71 28-91"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Workbench segmented W">
+  <rect width="192" height="192" rx="36" fill="#142b32"/>
+  <g stroke-linejoin="round" stroke-width="1.5" stroke="#142b32">
+    <path d="M24 41 49 41 74 133 60 151 49 130Z" fill="#9eddd2"/>
+    <path d="M64 151 78 128 91 75 104 98 85 151Z" fill="#449f96"/>
+    <path d="M94 68 108 68 139 128 125 151 114 130Z" fill="#d2eee6"/>
+    <path d="M129 151 143 128 157 41 170 41 157 130 149 151Z" fill="#e2b078"/>
+    <path d="M24 41 49 41 54 58 29 58Z" fill="#c7ede4" stroke="none"/>
+    <path d="M157 41 170 41 167 58 154 58Z" fill="#f4d4ac" stroke="none"/>
+  </g>
+</svg>

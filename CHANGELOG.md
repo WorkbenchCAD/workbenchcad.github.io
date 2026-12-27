@@ -1,3 +1,10 @@
+## Visual refresh — review pending
+
+- Introduce a segmented W mark across app, favicon, install manifest and static reading pages.
+- Replace repetitive homepage actions with one learning entry, placement check, conditional progress, six units and three featured model links. Add four original reference STEP renders to the homepage and matching project pages.
+- Consolidate live styling; remove retired layout rules from the public stylesheet while preserving the existing learning components, privacy controls, routes, historical data and version-1 backups.
+- Review the explicit four-image allowlist and updated offline cache. No external image hosts, runtime dependencies, paid services, analytics changes or production deployment.
+
 ## Optional page-visit analytics — review pending
 
 - Add a responsive opt-in privacy popup with equal consent choices and accurate no-sale/no-advertising-sharing notice. Configure existing GA4 destination directly from the isolated frame, explicit consent and one sanitized page_view; remove the GTM trigger dependency. Update course privacy text and app-shell cache. Synthetic command tests only; Google delivery requires live verification.

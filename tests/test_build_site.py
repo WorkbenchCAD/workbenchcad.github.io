@@ -36,6 +36,19 @@ class PublicSourceTests(unittest.TestCase):
         copy_public_source(self.source, self.output)
         self.assertEqual((self.output / 'feedback/index.html').read_text(), 'synthetic public page')
 
+    def test_exact_model_render_allowlist(self):
+        images = self.source / 'images'
+        images.mkdir()
+        for name in ('p02.webp', 'p03.webp', 'p07.webp', 'p10-assembly.webp'):
+            (images / name).write_bytes(b'synthetic image fixture')
+        copy_public_source(self.source, self.output)
+        self.assertEqual(len(list((self.output / 'images').glob('*.webp'))), 4)
+        (images / 'unreviewed.webp').write_bytes(b'not approved')
+        other = self.root / 'second-output'
+        other.mkdir()
+        with self.assertRaisesRegex(ValueError, 'Unexpected file'):
+            copy_public_source(self.source, other)
+
     def test_unexpected_file_is_rejected(self):
         (self.source / 'workbench-progress-test.json').write_text('{}')
         with self.assertRaisesRegex(ValueError, 'Unexpected file'):
