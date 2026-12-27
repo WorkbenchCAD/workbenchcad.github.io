@@ -111,6 +111,29 @@ vm.runInContext(`
   confirm=()=>true;localStorage.setItem=()=>{throw Error('synthetic quota')};assert.equal(wbReset(),false);assert.equal(JSON.stringify(state),beforeReset);
   localStorage.setItem=oldWrite;assert.equal(wbReset(),true);assert.equal(state.workspace.bookmarks.length,0);assert.equal(state.workspace.units,'SI');assert.equal(state.theme,'system');confirm=oldConfirm;state=beforeWorkspace;
   assert.equal(ACADEMY_LESSONS.length,40);
+  // Exercise the published answer keys after option shuffling.
+  for(const lesson of ACADEMY_LESSONS){
+    for(const q of [...lesson.practice,lesson.transfer,lesson.review]){
+      const data={q0:String(q.answer)};
+      if(q.kind==='multi'){
+        data.q0_confirmed='1';
+        for(const index of q.answer)data['q0_'+index]='1';
+      }
+      assert.equal(academyGrade(q,data,0),true,lesson.id+' '+q.prompt);
+      assert.equal(academyGrade(q,{},0),false);
+      if(q.kind==='number'){
+        assert.equal(academyGrade(q,{q0:' '},0),false);
+        assert.equal(academyGrade(q,{q0:'Infinity'},0),false);
+        assert.equal(academyGrade(q,{q0:String(q.answer+q.tolerance)},0),true);
+        assert.equal(academyGrade(q,{q0:String(q.answer+2*q.tolerance)},0),false);
+      }else if(q.kind==='multi'){
+        delete data.q0_confirmed;
+        assert.equal(academyGrade(q,data,0),false);
+      }else{
+        assert.equal(academyGrade(q,{q0:String((q.answer+1)%q.options.length)},0),false);
+      }
+    }
+  }
   assert.equal(COURSE_APPLICATIONS.length,10);
   assert.equal(PLACEMENT.length,12);
   assert.equal(TOOL_MAP.length,23);
@@ -132,6 +155,58 @@ vm.runInContext(`
   let p=COURSE_APPLICATIONS[0],r=p.states[0],f={dataset:{id:p.id,stage:'A'},querySelector(){return {textContent:''}}};applicationSubmit(f,{mass:r.mass,centroid:r.centroid,dimension:r.measurement});assert.equal(state.projectChecks['P01:A'],true);
   const answers=Object.fromEntries(PLACEMENT.map(([,q],i)=>['q'+i,String(q.answer)]));const out={innerHTML:''};placementSubmit({querySelector:()=>out},answers);assert.ok(out.innerHTML.includes('12 / 12 correct'));
 `,ctx);
+// Two independent tabs share only the synthetic progress store.
+function openTab(){
+  const elements=new Map();
+  const querySelector=selector=>{
+    if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',style:{},setAttribute(){},focus(){}});
+    return elements.get(selector);
+  };
+  const tab=vm.createContext({...ctx,location:{hash:''},document:{...ctx.document,querySelector,documentElement:{dataset:{}}}});
+  for(const name of courseScripts)vm.runInContext(fs.readFileSync(path.join(site,name),'utf8'),tab,{filename:name});
+  return code=>vm.runInContext(code,tab);
+}
+storage.clear();
+const first=openTab(),second=openTab();
+first("wbRemember('C01');assert.equal(wbCommit(w=>{w.lessonNotes.C01='synthetic'}),true)");
+const newer=storage.get('workbench-cad-v1');
+second("wbRemember('C02');assert.equal(state.workspace.last,null);assert.match($('#toast').textContent,/reload/)");
+assert.equal(storage.get('workbench-cad-v1'),newer);
+second("assert.equal(wbReset(),false);assert.equal(wbCommit(w=>{w.units='SI'}),false)");
+assert.equal(storage.get('workbench-cad-v1'),newer);
+storage.set('workbench-cad-v1',JSON.stringify(JSON.parse(newer),null,2));
+const refreshed=openTab();
+refreshed("assert.equal(state.workspace.lessonNotes.C01,'synthetic');assert.equal(wbReset(),true)");
+const reset=storage.get('workbench-cad-v1');
+first("wbRemember('C03');assert.equal(state.workspace.last,'C01')");
+assert.equal(storage.get('workbench-cad-v1'),reset);
+refreshed("assert.equal(wbCommit(w=>{w.units='SI'}),true)");
+storage.delete('workbench-cad-v1');
+refreshed("assert.equal(wbCommit(w=>{w.units='IPS'}),false)");
+assert.equal(storage.size,0);
+// Import must recheck the source after the asynchronous file read.
+const importTab=openTab();
+const input={target:{files:[{size:1,text:async()=>importTab("JSON.stringify(defaults())")}],value:'fixture'}};
+const importBackup=importTab("$('#import').onchange");
+const duringImport=importBackup(input);
+storage.set('workbench-cad-v1',newer);
+duringImport.then(()=>{
+  assert.equal(storage.get('workbench-cad-v1'),newer);
+  assert.equal(input.target.value,'');
+  const current=openTab();
+  assert.equal(current("state.workspace.lessonNotes.C01"),'synthetic');
+  const previous=current("JSON.stringify(state)");
+  const get=ctx.localStorage.getItem;
+  ctx.localStorage.getItem=()=>{throw Error('synthetic read failure')};
+  current("assert.equal(wbCommit(w=>{w.units='SI'}),false)");
+  ctx.localStorage.getItem=get;
+  assert.equal(current("JSON.stringify(state)"),previous);
+  assert.equal(storage.get('workbench-cad-v1'),newer);
+  return current("$('#import').onchange")(input);
+}).then(()=>{
+  assert.equal(JSON.parse(storage.get('workbench-cad-v1')).workspace.last,null);
+  console.log('Progress guard: stale tabs, reset, deleted storage, import race, read failure and current import passed');
+}).catch(error=>{console.error(error);process.exitCode=1});
 for(const retired of ['app.js','lessons.js','data.js','v2.js','visual.js','skills-studio.js','advanced.js','models','drawings','learn/l01','learn/advanced-modeling-lab','learn/project-course'])assert.ok(!fs.existsSync(path.join(site,retired)),retired+' must not ship');
 for(const m of fs.readFileSync(path.join(site,'sw.js'),'utf8').matchAll(/'(\/[a-z0-9.\/-]*)'/g)){if(m[1]!=='/')assert.ok(fs.existsSync(path.join(site,m[1].slice(1))),m[1])}
 console.log(routes.length+' unified production routes rendered, 10 integrated CAD applications, placement check, command reference, old v1 backup, asset boundary and service-worker URLs passed');
