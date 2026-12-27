@@ -67,3 +67,7 @@ Status key: Ready = eligible; Blocked = dependency or owner approval; Review = i
 ## Optional page-visit measurement — review pending
 
 - Owner-approved GTM integration candidate; verify consent, iframe isolation, published page URLs, container configuration and live synthetic analytics delivery before any publication. No deployment or telemetry verified.
+
+## Optional analytics delivery · review pending
+
+- Review · Direct GA4 page-view tag, accurate privacy popup and revocable opt-in; preserve opaque sandbox and advertising denials. Synthetic regression verifies queued commands and rejected private paths. Actual Google receipt remains blocked on owner-approved production release and live verification.

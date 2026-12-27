@@ -9,7 +9,7 @@
 - [Mass properties checklist](https://workbenchcad.github.io/learn/mass-properties-checklist/) (unreleased until reviewed)
 - [Report an issue](https://github.com/WorkbenchCAD/workbenchcad.github.io/issues/new/choose)
 
-Workbench has no mandatory accounts, backend, paid APIs or tracking. Learning data is stored locally in the browser. Export private backups before clearing site data or changing browsers. Workbench is independent and unofficial, with no affiliation with SOLIDWORKS or Dassault Systèmes. Exercises and exams are original educational examples. Numerical validation checks geometry targets; actual CAD rebuilds and some drawing/workflow checks remain ongoing.
+Workbench has no mandatory accounts, backend or paid APIs. Optional Google Analytics measures public page visits only after opt-in; learning data stays on-device and is not sold or shared for advertising. Learning data is stored locally in the browser. Export private backups before clearing site data or changing browsers. Workbench is independent and unofficial, with no affiliation with SOLIDWORKS or Dassault Systèmes. Exercises and exams are original educational examples. Numerical validation checks geometry targets; actual CAD rebuilds and some drawing/workflow checks remain ongoing.
 
 ## Learning approach
 

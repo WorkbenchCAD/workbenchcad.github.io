@@ -1,5 +1,7 @@
 ## Optional page-visit analytics — review pending
 
+- Add a responsive opt-in privacy popup with equal consent choices and accurate no-sale/no-advertising-sharing notice. Configure existing GA4 destination directly from the isolated frame, explicit consent and one sanitized page_view; remove the GTM trigger dependency. Update course privacy text and app-shell cache. Synthetic command tests only; Google delivery requires live verification.
+
 - Prepare owner-approved Google Tag Manager container in an opt-in opaque-origin sandbox with a narrow public route allowlist and no progress payload. No production deployment or GA4 receipt verified. Owner must verify container settings and synthetic event delivery before release.
 
 ## Search Console verification — review pending
