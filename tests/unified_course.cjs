@@ -12,23 +12,44 @@ for(const name of courseScripts)vm.runInContext(fs.readFileSync(path.join(site,n
 const analyticsClient=fs.readFileSync(path.join(site,'analytics-client.js'),'utf8');
 const analyticsFrame=fs.readFileSync(path.join(site,'analytics-frame.js'),'utf8');
 new vm.Script(analyticsFrame,{filename:'analytics-frame.js'});
-const analyticsNodes=[],analyticsStorage=new Map();
 const makeNode=tag=>({tag,children:[],attrs:{},append(...nodes){this.children.push(...nodes)},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this[k]=f},remove(){this.removed=true}});
-const analyticsBody=makeNode('body');
-analyticsBody.append=analyticsBody.appendChild= function(...nodes){this.children.push(...nodes)};
-const analyticsDocument={body:analyticsBody,querySelector:s=>s==='link[rel="canonical"]'?{href:'https://workbenchcad.github.io/learn/?private=synthetic#lesson'}:null,createElement:tag=>{const node=makeNode(tag);analyticsNodes.push(node);return node}};
-vm.runInNewContext(analyticsClient,{document:analyticsDocument,URL,localStorage:{getItem:k=>analyticsStorage.get(k),setItem:(k,v)=>analyticsStorage.set(k,v),removeItem:k=>analyticsStorage.delete(k)}},{filename:'analytics-client.js'});
-const analyticsButton=analyticsNodes.find(n=>n.tag==='button');
-assert.ok(analyticsButton,'analytics opt-in control exists');
-assert.ok(!analyticsNodes.some(n=>n.tag==='iframe'),'no analytics iframe before consent');
-analyticsButton.click();
-const frame=analyticsNodes.find(n=>n.tag==='iframe');
+function consentFixture(saved) {
+ const items=[],storage=new Map(saved?[['workbench-analytics-preference-v2',saved]]:[]);
+ const body=makeNode('body');
+ const document={body,querySelector:s=>s==='link[rel="canonical"]'?{href:'https://workbenchcad.github.io/learn/?private=synthetic#lesson'}:null,createElement:tag=>{const node=makeNode(tag);items.push(node);return node}};
+ vm.runInNewContext(analyticsClient,{document,URL,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}},{filename:'analytics-client.js'});
+ return {items,storage,button:name=>items.find(n=>n.tag==='button'&&n.textContent===name),panel:items.find(n=>n.tag==='section')};
+}
+const consent=consentFixture();
+assert.equal(consent.panel.hidden,false,'prompt is visible on first visit');
+assert.ok(!consent.items.some(n=>n.tag==='iframe'),'no analytics iframe before consent');
+consent.button('Decline analytics').click();
+assert.ok(!consent.items.some(n=>n.tag==='iframe'));
+assert.equal(consent.storage.get('workbench-analytics-preference-v2'),'no');
+assert.equal(consent.panel.hidden,true);
+consent.button('Privacy settings').click();
+consent.button('Allow analytics').click();
+const frame=consent.items.find(n=>n.tag==='iframe');
 assert.equal(frame.attrs.sandbox,'allow-scripts');
 assert.equal(frame.referrerPolicy,'no-referrer');
 assert.equal(frame.src,'/analytics-frame.html?page=%2Flearn%2F');
-analyticsButton.click();
+assert.equal(consent.storage.get('workbench-analytics-preference-v2'),'yes');
+consent.button('Privacy settings').click();
+consent.button('Decline analytics').click();
 assert.equal(frame.removed,true);
-assert.equal(analyticsStorage.size,0);
+assert.equal(consent.storage.get('workbench-analytics-preference-v2'),'no');
+const declined=consentFixture('no');
+assert.equal(declined.panel.hidden,true,'declined choice persists');
+assert.ok(!declined.items.some(n=>n.tag==='iframe'));
+const accepted=consentFixture('yes');
+assert.equal(accepted.panel.hidden,true,'accepted choice persists');
+assert.ok(accepted.items.some(n=>n.tag==='iframe'));
+// Verify the embedded frame queues only the sanitized path and approved GTM container.
+const sandboxWindow={parent:{},location:{search:'?page=%2Flearn%2Fc01%2F'}};
+const scriptsLoaded=[];
+vm.runInNewContext(analyticsFrame,{window:sandboxWindow,URLSearchParams,document:{createElement:()=>({}),head:{append:n=>scriptsLoaded.push(n)}},console,Date},{filename:'analytics-frame.js'});
+assert.equal(scriptsLoaded[0].src,'https://www.googletagmanager.com/gtm.js?id=GTM-5RX4S7VB');
+assert.equal(sandboxWindow.dataLayer.find(e=>e.event==='workbench_page_view').page_location,'https://workbenchcad.github.io/learn/c01/');
 const routes=vm.runInContext("['home','learn','dashboard','placement','crosswalk','search','sources','privacy',...ACADEMY.flatMap(u=>['unit:'+u.id,'unitcheck:'+u.id,...u.lessons.map(l=>'concept:'+l.id)]),...COURSE_APPLICATIONS.map(p=>'project:'+p.id)]",ctx);
 for(const r of routes){
  ctx.location.hash='#'+r;vm.runInContext('route=safeRoute();render();assert.equal(route,location.hash.slice(1))',ctx);
