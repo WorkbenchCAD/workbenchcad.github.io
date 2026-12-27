@@ -1,3 +1,8 @@
+## Progress protection — review pending
+
+- Check the stored version-1 progress before saving or importing. A stale tab prompts learners to copy unsaved notes and reload. Explain the recovery steps in the FAQ and refresh the app shell cache.
+- Exercise all 200 course answer keys and simulate two tabs, reset, deleted storage, read failure and an import interrupted by a newer save.
+
 ## Learning workspace — review pending
 
 - Consolidate preferences, theme, backup actions, privacy and support into Settings. Move the existing cookie preference control when Settings is open; preserve its original popup and measurement logic. Add mission/reference and accessible native FAQ accordion pages.

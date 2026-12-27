@@ -53,7 +53,24 @@ function validState(d){
  return result;
 }
 let state=defaults(),storageBlocked=false,recoveryRaw=null,route='home',searchText='';
-function save(){if(storageBlocked){toast('Stored data needs recovery. Export the original backup or import a valid backup before saving.');return false}try{validState(state);localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){toast('Could not save. Export your progress before closing.');return false}}
+// Compare the exact bytes read at startup, including older v1 backups.
+let storedSnapshot=null;
+const staleMessage='Progress changed in another tab. Copy any unsaved notes, then reload before saving.';
+function writeProgress(next){
+ if(localStorage.getItem(KEY)!==storedSnapshot){
+  toast(staleMessage);
+  return false;
+ }
+ const raw=JSON.stringify(next);
+ localStorage.setItem(KEY,raw);
+ storedSnapshot=raw;
+ return true;
+}
+function save(){
+ if(storageBlocked){toast('Stored data needs recovery. Export the original backup or import a valid backup before saving.');return false}
+ try{validState(state);return writeProgress(state)}
+ catch(e){toast('Could not save. Export your progress before closing.');return false}
+}
 function toast(s){$('#toast').textContent=s;$('#toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').style.display='none',3400)}
 
 const NAV=[['Learn','home','⌂','Home'],['Learn','learn','▤','Curriculum'],['Learn','placement','◉','Placement check'],['Learn','dashboard','▥','My progress'],['Learn','search','⌕','Search'],['Learn','bookmarks','☆','Bookmarks'],['Learn','review','↺','Review mistakes'],['Resources','crosswalk','⇄','CAD tool reference'],['Resources','glossary','Aa','CAD glossary'],['Resources','calculator','∑','Calculator'],['Workbench','settings','⚙','Settings'],['Workbench','mission','ⓘ','Workbench’s mission'],['Workbench','faq','?','FAQs']];
@@ -88,8 +105,8 @@ window.addEventListener('resize',()=>{if(window.innerWidth>900&&$('.sidebar').cl
 $('#skip').onclick=e=>{e.preventDefault();main.focus()};
 $('#import-button').onclick=()=>$('#import').click();
 $('#export').onclick=()=>{if(storageBlocked&&recoveryRaw===null){toast('Original data is inaccessible. Browser storage may be disabled.');return}let blob=new Blob([storageBlocked?recoveryRaw:JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='workbench-'+(storageBlocked?'recovery':'progress')+'-'+date()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Export prepared. Keep it private.')};
-$('#import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>10*1024*1024)throw Error('Backup exceeds 10 MB');let d=validState(JSON.parse(await f.text()));if(!confirm('Replace current local learning data with this backup? Export first if needed.'))return;localStorage.setItem(KEY,JSON.stringify(d));state=d;storageBlocked=false;recoveryRaw=null;wbApplyTheme();render();toast('Backup imported.')}catch(err){toast('Import failed: '+err.message)}finally{e.target.value=''}};
-try{recoveryRaw=localStorage.getItem(KEY);if(recoveryRaw)state=validState(JSON.parse(recoveryRaw));recoveryRaw=null}catch(e){storageBlocked=true;setTimeout(()=>toast('Could not load prior progress. Export original data before importing a valid backup.'),500)}
+$('#import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>10*1024*1024)throw Error('Backup exceeds 10 MB');let d=validState(JSON.parse(await f.text()));if(!confirm('Replace current local learning data with this backup? Export first if needed.'))return;if(!writeProgress(d))return;state=d;storageBlocked=false;recoveryRaw=null;wbApplyTheme();render();toast('Backup imported.')}catch(err){toast('Import failed: '+err.message)}finally{e.target.value=''}};
+try{storedSnapshot=recoveryRaw=localStorage.getItem(KEY);if(recoveryRaw)state=validState(JSON.parse(recoveryRaw));recoveryRaw=null}catch(e){storageBlocked=true;setTimeout(()=>toast('Could not load prior progress. Export original data before importing a valid backup.'),500)}
 wbApplyTheme();
 route=safeRoute();render();
 document.addEventListener('DOMContentLoaded',wbMountPrivacy);
