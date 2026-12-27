@@ -22,3 +22,7 @@ Nonurgent decisions are recorded here for one weekly review. Report possible fin
 | OA-13 | Have a learner construct WB-A05 native components from the sheets, verify the six instances, single X translation, limit settings, contact/interference and matched numerical results; review browser interaction and keyboard controls. | Before native assembly or learning-effectiveness claims |
 
 Merging a PR or passing CI is not approval to deploy. Every production deployment, new external integration and potentially destructive operation requires specific owner approval. No separate external outreach messages, accounts, subscriptions or paid resources are authorized.
+
+## Google page-visit measurement — owner approved preparation, release pending
+
+Owner authorized container GTM-5RX4S7VB for aggregate page-visit analytics on Workbench CAD. Review candidate isolates the tag in an opt-in sandbox and denies analytics/advertising storage. Before release, verify the container contains only the approved GA4 measurement tag, disable automatic page-view and enhanced measurement, configure the `workbench_page_view` custom event and its `page_location` data-layer variable, and test with synthetic page visits in Tag Assistant/GA4 Realtime. Never send learner/progress data, identity, raw query/hash or referrer. Confirm compatibility with opaque-origin sandbox and denied storage; do not weaken sandbox to make it work. Verify privacy disclosures and $0 plan; separate owner release approval is required.

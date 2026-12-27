@@ -63,3 +63,7 @@ Status key: Ready = eligible; Blocked = dependency or owner approval; Review = i
 - All 162 signed-prism and independent Boolean cross-section checks passed; 102 model static feature schedules match runtime data.
 - Build, 147-page link/index/accessibility/security checks, JS syntax and regression suite; deployment gate and scheduled availability check.
 - Import write-before-state-change, clarify self-reported progress, label progress bars, feedback guide and public issue form, metadata and original reference article.
+
+## Optional page-visit measurement — review pending
+
+- Owner-approved GTM integration candidate; verify consent, iframe isolation, published page URLs, container configuration and live synthetic analytics delivery before any publication. No deployment or telemetry verified.
