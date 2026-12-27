@@ -14,5 +14,7 @@
   const tag = document.createElement('script');
   tag.async = true;
   tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-5RX4S7VB';
+  tag.onload = () => console.info('Workbench: Google Tag Manager script loaded (event delivery not verified).');
+  tag.onerror = () => console.warn('Workbench: Google Tag Manager script failed to load.');
   document.head.append(tag);
 })();
