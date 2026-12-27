@@ -1,5 +1,9 @@
 # Engineering validation and production audit
 
+## Optional analytics delivery candidate — December 26, 2026
+
+The isolated frame queues one explicit GA4 page view using the public canonical path and existing measurement ID. The consent popup requires a fresh choice and provides equal allow/decline controls, revocation and truthful Google measurement disclosure. Synthetic fixtures check denied defaults, explicit analytics consent, ad denials, one event, no query/hash/referrer, no direct-frame or invalid-path tracking, and unchanged sandbox. These fixtures do not verify Google's live network request or reporting; confirm after owner-approved release. No production deployment or new service.
+
 ## Assembly capstone and guided exploration — December 26, 2026
 
 WB-A05 guide slide has four valid independently calculated CAD component B-reps (base, support, rail, carriage) and six placed instances. Separate STEP part reimports retain volume and centroid; neutral assembly reimport retains six solids, volumes and placed centroids. Pairwise CAD Boolean intersections at X=−40,−35,−32,−16,0,16,32,35,40 agree with the independent analytic overlap. Zero positive overlap at ±35 contact and within; at ±40 overlap 5114.098525 mm³ between only the carriage and corresponding support. Mixed-density mass 468.695965 g, X centroid +5.361490 mm at X32, gap 3 mm. 64 mm specified travel and one intended DOF are engineering requirements, not a tested native solver. Rendered and inspected four nominal orthographic sheets and HLR assembly preview.
