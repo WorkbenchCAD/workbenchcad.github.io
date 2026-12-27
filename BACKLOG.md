@@ -71,3 +71,7 @@ Status key: Ready = eligible; Blocked = dependency or owner approval; Review = i
 ## Optional analytics delivery · review pending
 
 - Review · Direct GA4 page-view tag, accurate privacy popup and revocable opt-in; preserve opaque sandbox and advertising denials. Synthetic regression verifies queued commands and rejected private paths. Actual Google receipt remains blocked on owner-approved production release and live verification.
+
+## Visual refresh — review pending
+
+- Review · Segmented Workbench W, original STEP-derived model renders, reduced homepage duplication, consolidated public CSS and reading-page branding. Local build and regression checks passed. Actual desktop/mobile browser review is still required before release.

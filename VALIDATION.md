@@ -1,3 +1,9 @@
+## Visual refresh candidate — December 26, 2026
+
+The refreshed identity uses four discrete segments in the existing scalable icon format. The four locally rendered WebP renders depict original Workbench STEP geometry from the hash-verified packed project data (P02 clevis, P03 keyed collar, P07 finned heat sink, P10 assembly). CadQuery tessellated the original solids; Blender rendered orthographic views with neutral studio illumination. These are illustrative images, not new dimensioned drawings or native rebuild evidence. Total committed render payload is approximately 73 KB; public CSS decreases from 49,176 to 21,794 characters. The live curriculum, lesson and project IDs, local data schema, existing browser privacy behavior and backup compatibility are unchanged. The build allowlist accepts exactly the four named images and rejects others.
+
+Local source and output tests: geometry 162 numerical targets; 162 Boolean cross-sections; 102 static feature schedules; 7 public boundary tests; legacy and concept regression (40 concepts, 200 questions, 34 diagrams); advanced/assembly tests; syntax for every Upload_1 JS file; clean public build, 43 pages and 433 internal links; unified VM rendered 70 routes and all service-worker asset paths. Original retired model pages were retrieved solely for the existing validation checks. The image files decoded successfully. An optional new synthetic responsive browser test covers four widths, visuals, progress, navigation, dark theme and static pages, but could not execute on this workstation because Chromium and Playwright's browser binary are absent. Actual layout, keyboard, assistive-technology and offline review remain required. No native CAD verification, external tracking verification, outreach or production release was performed.
+
 # Engineering validation and production audit
 
 ## Optional analytics delivery candidate — December 26, 2026
