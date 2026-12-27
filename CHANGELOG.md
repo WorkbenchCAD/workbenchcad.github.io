@@ -1,3 +1,7 @@
+## Optional page-visit analytics — review pending
+
+- Prepare owner-approved Google Tag Manager container in an opt-in opaque-origin sandbox with a narrow public route allowlist and no progress payload. No production deployment or GA4 receipt verified. Owner must verify container settings and synthetic event delivery before release.
+
 ## Search Console verification — review pending
 
 - Add the owner-authorized Google Search Console URL-prefix ownership marker to the homepage and advance the app-shell cache version. No analytics scripts, tracking cookies, storage changes, or external browser requests added. Verification and sitemap submission require an owner-initiated deployment.

@@ -48,6 +48,15 @@ def copy_public_source(source, output):
         shutil.copyfile(path, target)
 
 
+# Owner-approved aggregate page-visit candidate. Keep GTM outside the study origin's storage.
+def add_page_analytics(content):
+    # Preserve every existing policy directive; allow only our local sandbox frame.
+    content = re.sub(r'(http-equiv="Content-Security-Policy" content=")([^"]+)(")',
+                     lambda m: m.group(1) + m.group(2) + "; frame-src 'self'" +
+                     ("" if "script-src " in m.group(2) else "; script-src 'self'") + m.group(3), content, count=1)
+    return content.replace('</head>', '<script defer src="/analytics-client.js"></script></head>', 1)
+
+
 def build(output):
     output.mkdir(parents=True, exist_ok=False)
     for name in ('Upload_1', 'Upload_2', 'Upload_3'):
@@ -109,8 +118,11 @@ def build(output):
                     '<meta property="og:type" content="website">'
                     '<meta property="og:site_name" content="Workbench CAD">'
                     '<meta name="twitter:card" content="summary">')
-            content = content.replace('</head>', tags+'</head>')
+            content = add_page_analytics(content.replace('</head>', tags+'</head>'))
         path.write_text(content)
+    # Non-indexed analytics assets are not part of the curriculum or sitemap.
+    for filename in ('analytics-client.js', 'analytics-frame.js', 'analytics-frame.html'):
+        shutil.copyfile(ROOT/'scripts'/filename, output/filename)
     # Derive the sitemap from actual files, including any new public resources.
     ET.register_namespace('', NS)
     sitemap = ET.Element(f'{{{NS}}}urlset')
