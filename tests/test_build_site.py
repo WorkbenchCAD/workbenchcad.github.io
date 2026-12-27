@@ -49,6 +49,16 @@ class PublicSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unexpected file'):
             copy_public_source(self.source, other)
 
+    def test_workspace_script_boundary(self):
+        (self.source / 'workspace-tools.js').write_text('synthetic workspace fixture')
+        copy_public_source(self.source, self.output)
+        self.assertTrue((self.output / 'workspace-tools.js').is_file())
+        (self.source / 'workspace-notes.json').write_text('{}')
+        target = self.root / 'second-output'
+        target.mkdir()
+        with self.assertRaisesRegex(ValueError, 'Unexpected file'):
+            copy_public_source(self.source, target)
+
     def test_support_page_allowlist(self):
         for name in ('privacy/index.html', 'terms/index.html', 'feedback/index.html', 'feedback/copy.js'):
             path = self.source / name

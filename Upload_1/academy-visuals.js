@@ -22,7 +22,7 @@ function academyDemo(type,v){
  case 'fit':{const c=.05-v/1000;s=rect(55,75,230,64,'void')+rect(55,80,230,54+v*.1,'solid')+axis(35,107,305,107)+txt(170,186,'Clearance '+c.toFixed(3)+' mm');message='If hole minimum is 10.050 mm and shaft maximum is '+(10+v/1000).toFixed(3)+' mm, worst-case diametral clearance is '+c.toFixed(3)+' mm. '+(c<0?'Interference is possible.':'Nonnegative size clearance; geometric tolerances still matter.');break;}
 
  case 'space':s=box(82,82,v*2,75,38)+dim(82,180,82+v*2,180,v+' mm')+line(50,154,98,154)+line(50,154,50,110)+line(50,154,26,173)+txt(105,159,'X')+txt(50,103,'Z')+txt(17,183,'Y');message='Changing X width leaves the illustrated height and depth unchanged.';break;
- case 'drawing':s=rect(35,35,125,72)+circ(98,71,v/2,'void')+axis(25,71,170,71)+axis(98,25,98,117)+txt(98,21,'TOP')+rect(35,137,125,35)+line(98-v/2,137,98-v/2,172,'axis')+line(98+v/2,137,98+v/2,172,'axis')+txt(98,192,'FRONT')+rect(214,137,75,35)+line(251-v/2,137,251-v/2,172,'axis')+line(251+v/2,137,251+v/2,172,'axis')+txt(251,192,'RIGHT')+dim(98-v/2,71,98+v/2,71,'Ø'+v);message='Top shows the circle; other views show hidden hole boundaries. This is a schematic aligned view set.';break;
+ case 'drawing':s=rect(35,35,125,72)+circ(98,71,v/2,'void')+axis(25,71,170,71)+axis(98,25,98,117)+txt(98,21,'TOP')+rect(35,137,125,35)+line(98-v/2,137,98-v/2,172,'hidden')+line(98+v/2,137,98+v/2,172,'hidden')+axis(98,126,98,181)+txt(98,192,'FRONT')+rect(214,137,72,35)+line(250-v/2,137,250-v/2,172,'hidden')+line(250+v/2,137,250+v/2,172,'hidden')+axis(250,126,250,181)+txt(251,192,'RIGHT')+dim(98-v/2,71,98+v/2,71,'Ø'+v);message='Top shows the circle; other views show hidden hole boundaries. Third-angle arrangement: top above front, right side to its right. Short dashes denote hidden edges; longer alternating dashes denote centerlines. This is an educational schematic, not a complete production drawing.';break;
  case 'sketch':s=path('M 74 '+(55+v*3)+' V 145 H 236 V 55 H 74','outline')+points(74,55,162,90)+circ(74,55+v*3,4,'removed')+axis(155,30,155,170)+txt(155,180,v===0?'A closed region':'Endpoint gap: '+v+' mm');message=v===0?'The endpoints are now connected.':'The contour is open; a conventional solid profile is not enclosed.';break;
  case 'constraint':s=axis(25,111,315,111)+axis(170,24,170,188)+circ(170,111,v*1.3)+circ(170,111,4,'dot')+dim(170-v*1.3,111,170+v*1.3,111,'Ø'+v)+txt(170,202,'Center fixed at origin');message='A coincident center and a diameter driver define the ordinary planar circle freedoms.';break;
  case 'intent':{let w=v*2.65,x=170-w/2;s=rect(x,67,w,83)+axis(170,43,170,169)+circ(x+21,108,9,'void')+circ(x+w-21,108,9,'void')+dim(x,174,x+w,174,v+' mm')+txt(170,53,'Symmetric edge offsets');message='Both centers remain 8 mm from their respective edges; spacing = '+(v-16)+' mm.';break;}
@@ -52,5 +52,41 @@ function academyDemo(type,v){
  }
  return {svg:'<svg class="ad-svg" viewBox="0 0 340 215" role="img" aria-label="'+esc(label+' concept illustration')+'">'+s+'</svg>',message};
 }
-function academyDemoPanel(type){let [label,min,max,value]=AD[type],d=academyDemo(type,value);return '<section class="academy-demo"><h2>Explore the relationship</h2><div id="academy-demo">'+d.svg+'</div><label for="academy-slider">'+esc(label)+': <output id="academy-value">'+value+'</output></label><input id="academy-slider" type="range" data-academy-demo="'+type+'" min="'+min+'" max="'+max+'" value="'+value+'" step="1"><p id="academy-explanation" aria-live="polite">'+esc(d.message)+'</p><small>Concept illustration; not a CAD model or dimensioned production drawing.</small></section>'}
-function academyInput(input){let d=academyDemo(input.dataset.academyDemo,input.value);$('#academy-demo').innerHTML=d.svg;$('#academy-value').textContent=input.value;$('#academy-explanation').textContent=d.message}
+function academyDemoPanel(type){let [label,min,max,value]=AD[type],d=academyDemo(type,value);Object.assign(wbOrbitAngles,{yaw:35,pitch:25});return '<section class="academy-demo"><h2>Explore the relationship</h2><div id="academy-demo">'+d.svg+'</div><label for="academy-slider">'+esc(label)+': <output id="academy-value">'+value+'</output></label><input id="academy-slider" type="range" data-academy-demo="'+type+'" min="'+min+'" max="'+max+'" value="'+value+'" step="1"><p id="academy-explanation" aria-live="polite">'+esc(d.message)+'</p><small>Concept illustration; not a CAD model or dimensioned production drawing.</small>'+wbOrbitPanel(type,value)+'</section>'}
+function academyInput(input){let d=academyDemo(input.dataset.academyDemo,input.value);$('#academy-demo').innerHTML=d.svg;$('#academy-value').textContent=input.value;$('#academy-explanation').textContent=d.message;if(WB_ORBIT.includes(input.dataset.academyDemo))wbOrbitUpdate()}
+
+// Orthographic view of simple analytic solids; rotation is camera-only.
+// No fabricated meshes or changed project dimensions.
+const WB_ORBIT=['space','extrude','revolve','mass'];
+const wbOrbitAngles={yaw:35,pitch:25};
+function wbOrbitGeometry(type,v){
+ if(type==='revolve'){
+  const n=48,r=v,h=30,vertices=[];
+  for(const z of [-h/2,h/2])for(let i=0;i<n;i++){let a=2*Math.PI*i/n;vertices.push([r*Math.cos(a),r*Math.sin(a),z])}
+  return {vertices,faces:[Array.from({length:n},(_,i)=>n-1-i),Array.from({length:n},(_,i)=>n+i),...Array.from({length:n},(_,i)=>[i,(i+1)%n,(i+1)%n+n,i+n])],label:'Cylinder · Ø'+2*v+' mm · 30 mm long'};
+ }
+ const dims=type==='extrude'?[30,20,v]:type==='mass'?[20,20,25]:[v,30,40], [x,y,z]=dims.map(d=>d/2);
+ return {vertices:[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]],faces:[[3,2,1,0],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],label:dims.join(' × ')+' mm'};
+}
+function wbOrbitSVG(type,v,yaw,pitch){
+ const g=wbOrbitGeometry(type,v),a=((yaw%360+360)%360)*Math.PI/180,b=((pitch%360+360)%360)*Math.PI/180;
+ const rot=([x,y,z])=>{let X=x*Math.cos(a)-y*Math.sin(a),Y=x*Math.sin(a)+y*Math.cos(a);return [X,Y*Math.sin(b)+z*Math.cos(b),Y*Math.cos(b)-z*Math.sin(b)]};
+ const points=g.vertices.map(rot),scale=150/(2*Math.max(...g.vertices.map(p=>Math.hypot(...p))));
+ const faces=g.faces.map(face=>{const [p,q,r]=face.map(i=>g.vertices[i]),u=q.map((v,i)=>v-p[i]),w=r.map((v,i)=>v-p[i]),cross=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],n=rot(cross.map(v=>v/Math.hypot(...cross)));return {face,n,z:face.reduce((sum,i)=>sum+points[i][2],0)/face.length}}).filter(f=>f.n[2]>1e-7).sort((a,b)=>a.z-b.z);
+ const polygons=faces.map(({face,n})=>{const light=Math.max(0,Math.min(1,.45*n[0]+.55*n[1]+.70*n[2])),fill=[110+100*light,159+70*light,174+65*light].map(Math.round).join(',');return '<polygon points="'+face.map(j=>[170+points[j][0]*scale,94-points[j][1]*scale].map(v=>v.toFixed(2)).join(',')).join(' ')+'" fill="rgb('+fill+')" class="wb-orbit-face"/>'}).join('');
+ const axes=[[1,0,0],[0,1,0],[0,0,1]].map((p,i)=>{let [x,y]=rot(p);return '<line x1="40" y1="173" x2="'+(40+x*22).toFixed(2)+'" y2="'+(173-y*22).toFixed(2)+'" class="ad-edge"/><text x="'+(40+x*30).toFixed(2)+'" y="'+(173-y*30).toFixed(2)+'" text-anchor="middle">'+['X','Y','Z'][i]+'</text>'}).join('');
+ return '<svg viewBox="0 0 340 220" class="ad-svg wb-orbit-svg" role="img" aria-label="'+esc(g.label+' orthographic solid view')+'">'+polygons+axes+'<text x="170" y="210" text-anchor="middle">'+esc(g.label)+'</text></svg>';
+}
+function wbOrbitPanel(type,v){return WB_ORBIT.includes(type)?'<details class="wb-orbit"><summary>Rotate the solid</summary><div id="wb-orbit-view">'+wbOrbitSVG(type,v,35,25)+'</div><div class="wb-orbit-controls" aria-label="Rotate model view"><button type="button" data-orbit="left" aria-label="Rotate left">←</button><button type="button" data-orbit="right" aria-label="Rotate right">→</button><button type="button" data-orbit="up" aria-label="Rotate up">↑</button><button type="button" data-orbit="down" aria-label="Rotate down">↓</button><button type="button" data-orbit="reset">Reset view</button></div><p class="small">Orthographic view; drag the solid or repeat the arrows to rotate through 360° in either axis. Cylinder surface is a faceted visual approximation.</p></details>':''}
+function wbOrbitUpdate(action){const slider=$('#academy-slider'),view=$('#wb-orbit-view');if(!slider||!view||!WB_ORBIT.includes(slider.dataset.academyDemo))return;
+ if(typeof action==='object'&&Number.isFinite(action?.yaw)&&Number.isFinite(action?.pitch)){wbOrbitAngles.yaw=((wbOrbitAngles.yaw+action.yaw)%360+360)%360;wbOrbitAngles.pitch=((wbOrbitAngles.pitch+action.pitch)%360+360)%360}
+ else if(action==='reset')Object.assign(wbOrbitAngles,{yaw:35,pitch:25});
+ else if(action==='left'||action==='right')wbOrbitAngles.yaw=(wbOrbitAngles.yaw+(action==='left'?-15:15)+360)%360;
+ else if(action==='up'||action==='down')wbOrbitAngles.pitch=(wbOrbitAngles.pitch+(action==='up'?15:-15)+360)%360;
+ view.innerHTML=wbOrbitSVG(slider.dataset.academyDemo,+slider.value,wbOrbitAngles.yaw,wbOrbitAngles.pitch);
+}
+
+let wbDrag=null;
+function wbOrbitPointerDown(e){const view=e.target.closest?.('#wb-orbit-view');if(!view||e.button!==0)return;wbDrag={id:e.pointerId,x:e.clientX,y:e.clientY,view};view.setPointerCapture?.(e.pointerId);e.preventDefault()}
+function wbOrbitPointerMove(e){if(!wbDrag||e.pointerId!==wbDrag.id)return;const dx=e.clientX-wbDrag.x,dy=e.clientY-wbDrag.y;wbDrag.x=e.clientX;wbDrag.y=e.clientY;wbOrbitUpdate({yaw:dx*.7,pitch:dy*.7})}
+function wbOrbitPointerEnd(e){if(wbDrag&&e.pointerId===wbDrag.id){wbDrag=null}}

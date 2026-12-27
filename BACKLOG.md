@@ -79,3 +79,7 @@ Status key: Ready = eligible; Blocked = dependency or owner approval; Review = i
 ## Privacy, terms and feedback — review pending
 
 - Review · Three public support pages, common footer, local-only feedback preparation, exact allowlist, offline shell and automated checks. Before release, review policy accuracy, child privacy requirements, actual external retention, safe contact arrangements and mobile/keyboard behavior.
+
+## Learning workspace — review pending
+
+- Review · Settings, mission and references, FAQ accordion, last opened lesson, notes, bookmarks, wrong-answer review, expanded search, progress summaries, preference-aware references, calculator, study guide, updates and four analytic orbit illustrations. Automated fixtures pass; actual browser/mobile interaction and independent CAD interpretation review pending.

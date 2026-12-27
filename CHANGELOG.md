@@ -1,3 +1,10 @@
+## Learning workspace — review pending
+
+- Consolidate preferences, theme, backup actions, privacy and support into Settings. Move the existing cookie preference control when Settings is open; preserve its original popup and measurement logic. Add mission/reference and accessible native FAQ accordion pages.
+- Extend the existing search and dashboard with command/glossary lookup, last opened lesson, bookmarks, private notes, missed-question retries, recommendation preferences, milestone summaries, engineering calculator and downloadable lesson guides. Preserve version-1 backup and lesson IDs.
+- Add orthographic orbit controls for four simple analytic lesson solids (drag and repeated arrow controls) and distinct hidden edges/centerlines in the projection schematic. Preserve the verified drawings and STEP models without claiming manufacturing-standard approval.
+- No new service, account, dependency, analytics capability or production release.
+
 ## Privacy, terms and feedback — review pending
 
 - Add original, plain-language privacy policy and terms of service, a redesigned feedback page with a local-only message draft and public issue link, and shared site-information navigation.
