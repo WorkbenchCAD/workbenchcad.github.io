@@ -1,7 +1,7 @@
 'use strict';
-// Only a one-bit opt-in preference lives in localStorage. Never inspect learning data.
+// Store only a consent preference, never read learner records.
 (() => {
-  const key = 'workbench-analytics-opt-in-v1';
+  const key = 'workbench-analytics-preference-v2';
   const canonical = document.querySelector('link[rel="canonical"]');
   if (!canonical) return;
   let path;
@@ -11,21 +11,39 @@
     path = url.pathname;
     if (!/^\/(?:learn\/(?:[a-z0-9-]+\/)?|feedback\/)?$/.test(path)) return;
   } catch (_) { return; }
-  let enabled = false, frame = null;
-  try { enabled = localStorage.getItem(key) === 'yes'; } catch (_) {}
-  const container = document.createElement('div');
-  container.setAttribute('role', 'region');
-  container.setAttribute('aria-label', 'Optional analytics');
+  let choice = null, frame = null;
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved === 'yes' || saved === 'no') choice = saved;
+  } catch (_) {}
+  const panel = document.createElement('section');
+  panel.className = 'wb-analytics-panel';
+  panel.id = 'wb-analytics-preferences';
+  panel.setAttribute('aria-label', 'Cookie and privacy preferences');
+  const title = document.createElement('h2');
+  title.textContent = 'Cookie & privacy preferences';
   const notice = document.createElement('p');
-  notice.textContent = 'Optional Google page-visit measurement. No saved CAD progress, answers, or personal details are shared. The site works without analytics.';
-  const button = document.createElement('button');
-  button.type = 'button';
-  container.append(notice, button);
-  (document.querySelector('footer') || document.querySelector('main') || document.body).append(container);
-  function render() {
-    button.textContent = enabled ? 'Disable optional analytics' : 'Enable optional analytics';
-    button.setAttribute('aria-pressed', String(enabled));
-    if (enabled && !frame) {
+  notice.textContent = 'Optional Google Analytics helps us understand which public pages people use. Your CAD answers and saved learning progress remain on your device. Analytics does not use cookies in the current setup; Google receives measurement and network information when enabled. You can decline and still use the entire course.';
+  const actions = document.createElement('div');
+  actions.className = 'wb-analytics-actions';
+  const reject = document.createElement('button');
+  reject.type = 'button'; reject.textContent = 'Decline analytics';
+  const accept = document.createElement('button');
+  accept.type = 'button'; accept.textContent = 'Allow analytics';
+  actions.append(reject, accept);
+  panel.append(title, notice, actions);
+  const preferences = document.createElement('button');
+  preferences.type = 'button'; preferences.className = 'wb-analytics-settings';
+  preferences.textContent = 'Privacy settings';
+  preferences.setAttribute('aria-controls', panel.id);
+  document.body.append(panel, preferences);
+  function show(open) {
+    panel.hidden = !open;
+    preferences.hidden = open;
+    preferences.setAttribute('aria-expanded', String(open));
+  }
+  function renderFrame() {
+    if (choice === 'yes' && !frame) {
       frame = document.createElement('iframe');
       frame.title = 'Optional page-visit analytics';
       frame.setAttribute('sandbox', 'allow-scripts');
@@ -33,12 +51,26 @@
       frame.hidden = true;
       frame.src = '/analytics-frame.html?page=' + encodeURIComponent(path);
       document.body.append(frame);
-    } else if (!enabled && frame) { frame.remove(); frame = null; }
+    } else if (choice !== 'yes' && frame) {
+      frame.remove(); frame = null;
+    }
   }
-  button.addEventListener('click', () => {
-    enabled = !enabled;
-    try { if (enabled) localStorage.setItem(key, 'yes'); else localStorage.removeItem(key); } catch (_) {}
-    render();
+  function choose(value) {
+    choice = value;
+    try { localStorage.setItem(key, value); } catch (_) {}
+    renderFrame();
+    show(false);
+    if (typeof preferences.focus === 'function') preferences.focus();
+  }
+  accept.addEventListener('click', () => choose('yes'));
+  reject.addEventListener('click', () => choose('no'));
+  preferences.addEventListener('click', () => {
+    show(true);
+    if (typeof reject.focus === 'function') reject.focus();
   });
-  render();
+  panel.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); choose(choice === 'yes' ? 'yes' : 'no'); }
+  });
+  renderFrame();
+  show(choice === null);
 })();
