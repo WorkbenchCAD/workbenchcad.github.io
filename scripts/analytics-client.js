@@ -9,11 +9,11 @@
     const url = new URL(canonical.href);
     if (url.origin !== 'https://workbenchcad.github.io') return;
     path = url.pathname;
-    if (!/^\/(?:learn\/(?:[a-z0-9-]+\/)?|feedback\/)?$/.test(path)) return;
+    if (!/^\/(?:learn\/(?:[a-z0-9-]+\/)?)?$/.test(path)) return;
   } catch (_) { return; }
   // Explicit diagnostic switch only; never forward arbitrary URL parameters.
   const debug = new URLSearchParams(document.location?.search || '').get('wb_analytics_debug') === '1';
-  let choice = null, frame = null;
+  let choice = null, frame = null, started = false;
   try {
     const saved = localStorage.getItem(key);
     if (saved === 'yes' || saved === 'no') choice = saved;
@@ -39,22 +39,51 @@
   preferences.textContent = 'Privacy settings';
   preferences.setAttribute('aria-controls', panel.id);
   document.body.append(panel, preferences);
+  const status = debug ? document.createElement('output') : null;
+  if (status) {
+    status.textContent = 'Analytics diagnostic: awaiting consent.';
+    status.setAttribute('aria-live', 'polite');
+    document.body.append(status);
+    const messages = {
+      'tag-loaded':'Tag loaded; collection not verified.',
+      'collection-observed':'Collection request observed; GA4 receipt not verified.',
+      'collection-2xx':'Collection request returned success; check GA4 DebugView.',
+      'blocked':'Analytics request blocked by content security policy.',
+      'tag-error':'Google tag failed to load.'
+    };
+    let observedCollection = false;
+    window.addEventListener('message', event => {
+      if (!frame || event.source !== frame.contentWindow || event.origin !== 'null') return;
+      if (event.data?.type !== 'workbench:analytics:status' || !Object.hasOwn(messages,event.data.status)) return;
+      if (observedCollection && event.data.status === 'tag-loaded') return;
+      if (event.data.status.startsWith('collection-')) observedCollection = true;
+      status.textContent = 'Analytics diagnostic: ' + messages[event.data.status];
+    });
+  }
   function show(open) {
     panel.hidden = !open;
     preferences.hidden = open;
     preferences.setAttribute('aria-expanded', String(open));
   }
   function renderFrame() {
-    if (choice === 'yes' && !frame) {
+    if (choice === 'yes' && !frame && !started) {
+      started = true;
       frame = document.createElement('iframe');
       frame.title = 'Optional page-visit analytics';
       frame.setAttribute('sandbox', 'allow-scripts');
       frame.referrerPolicy = 'no-referrer';
       frame.hidden = true;
-      frame.src = '/analytics-frame.html?page=' + encodeURIComponent(path) + (debug ? '&debug=1' : '');
-      document.body.append(frame);
+      const current = frame;
+      current.addEventListener('load', () => {
+        if (frame === current && choice === 'yes')
+          current.contentWindow.postMessage({type:'workbench:analytics:init',path,debug}, '*');
+      });
+      current.src = '/analytics-frame.html?v=6';
+      if (status) status.textContent = 'Analytics diagnostic: initializing.';
+      document.body.append(current);
     } else if (choice !== 'yes' && frame) {
       frame.remove(); frame = null;
+      if (status) status.textContent = 'Analytics diagnostic: consent withdrawn.';
     }
   }
   function choose(value) {
