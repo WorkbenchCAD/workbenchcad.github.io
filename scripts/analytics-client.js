@@ -1,7 +1,8 @@
 'use strict';
 // Store only a consent preference, never read learner records.
 (() => {
-  const key = 'workbench-analytics-preference-v3';
+  const key = 'workbench-analytics-preference-v4';
+  const legacyKey = 'workbench-analytics-preference-v3';
   const canonical = document.querySelector('link[rel="canonical"]');
   if (!canonical) return;
   let path;
@@ -17,6 +18,7 @@
   try {
     const saved = localStorage.getItem(key);
     if (saved === 'yes' || saved === 'no') choice = saved;
+    else if (localStorage.getItem(legacyKey) === 'no') choice = 'no';
   } catch (_) {}
   const panel = document.createElement('section');
   panel.className = 'wb-analytics-panel';
@@ -25,7 +27,7 @@
   const title = document.createElement('h2');
   title.textContent = 'Cookie & privacy preferences';
   const notice = document.createElement('p');
-  notice.textContent = 'We use optional Google Analytics to understand which public pages are visited. We do not sell your data or share it for advertising. Google receives limited page-visit and technical information only if you allow analytics; CAD answers and saved learning progress stay on your device. Analytics runs separately from your learning data. You can decline and still use the entire course.';
+  notice.textContent = 'We use optional Google Analytics to understand which public pages are visited. We do not sell your data or share it for advertising. If you allow analytics, you consent to Google measuring this visit using a temporary page identifier and limited technical information. Analytics cookies cannot persist in the isolated frame; CAD answers and saved learning progress stay on your device. Analytics runs separately from your learning data. You can decline and still use the entire course.';
   const actions = document.createElement('div');
   actions.className = 'wb-analytics-actions';
   const reject = document.createElement('button');
@@ -83,7 +85,7 @@
         if (frame === current && choice === 'yes')
           current.contentWindow.postMessage({type:'workbench:analytics:init',path,debug}, '*');
       });
-      current.src = '/analytics-frame.html?v=9';
+      current.src = '/analytics-frame.html?v=10';
       if (status) status.textContent = 'Analytics diagnostic: initializing.';
       document.body.append(current);
     } else if (choice !== 'yes') {
@@ -99,10 +101,11 @@
     choice = value;
     try {
       localStorage.setItem(key, value);
+      if (value === 'no') localStorage.setItem(legacyKey, 'no');
     } catch {
       // A full store can reject replacement of a saved opt-in.
       if (value === 'no') {
-        try { localStorage.removeItem(key); } catch { /* In-memory decline still applies. */ }
+        try { localStorage.removeItem(key); localStorage.removeItem(legacyKey); } catch { /* In-memory decline still applies. */ }
       }
     }
     renderFrame();
@@ -120,7 +123,11 @@
   });
   // A withdrawal in another open learning page also stops this frame.
   window.addEventListener('storage', event => {
-    if (event.key !== key && event.key !== null) return;
+    if (event.key !== key && event.key !== legacyKey && event.key !== null) return;
+    if (event.key === legacyKey && event.newValue !== 'no') return;
+    if (event.key === legacyKey) {
+      try { localStorage.setItem(key, 'no'); } catch { /* In-memory decline still applies. */ }
+    }
     if (event.newValue === 'yes') return;
     choice = event.newValue === 'no' ? 'no' : null;
     renderFrame();
