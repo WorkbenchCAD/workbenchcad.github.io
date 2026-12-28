@@ -11,6 +11,8 @@
     path = url.pathname;
     if (!/^\/(?:learn\/(?:[a-z0-9-]+\/)?|feedback\/)?$/.test(path)) return;
   } catch (_) { return; }
+  // Explicit diagnostic switch only; never forward arbitrary URL parameters.
+  const debug = new URLSearchParams(document.location?.search || '').get('wb_analytics_debug') === '1';
   let choice = null, frame = null;
   try {
     const saved = localStorage.getItem(key);
@@ -49,7 +51,7 @@
       frame.setAttribute('sandbox', 'allow-scripts');
       frame.referrerPolicy = 'no-referrer';
       frame.hidden = true;
-      frame.src = '/analytics-frame.html?page=' + encodeURIComponent(path);
+      frame.src = '/analytics-frame.html?page=' + encodeURIComponent(path) + (debug ? '&debug=1' : '');
       document.body.append(frame);
     } else if (choice !== 'yes' && frame) {
       frame.remove(); frame = null;
