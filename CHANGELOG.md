@@ -1,3 +1,7 @@
+## Analytics delivery repair — review pending
+
+- Preserve the existing opt-in opaque-origin frame. Use a random per-frame client ID and initialize consent from the explicit opt-in, configure the canonical page location at the destination, and add tag-processing diagnostics without duplicate event retries. No storage, advertising, or external destination expansion; page views remain the intended reporting metric. Bump app-shell cache and update synthetic tests. Live receipt remains unverified.
+
 ## Progress protection — review pending
 
 - Check the stored version-1 progress before saving or importing. A stale tab prompts learners to copy unsaved notes and reload. Explain the recovery steps in the FAQ and refresh the app shell cache.
