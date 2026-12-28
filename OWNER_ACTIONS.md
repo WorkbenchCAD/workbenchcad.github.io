@@ -37,3 +37,7 @@ The current candidate directly loads the existing GA4 destination G-4WFLY7LMW2 a
 ### Analytics delivery repair — review pending
 
 Review the new candidate and quality checks before authorizing and initiating one exact production revision. After release, test one synthetic opt-in visit in an isolated browser, verify the Google collection request and Realtime page_view, and decline again. No persistent IDs, new integration or expanded advertising permissions. Count page views rather than unique users; per-frame IDs are intentionally ephemeral. If delivery remains absent, inspect network evidence rather than weakening learner-data isolation.
+
+### Analytics diagnostic review
+
+Review and initiate protected deployment of the diagnostic candidate only after quality checks pass. Open `https://workbenchcad.github.io/?wb_analytics_debug=1`, explicitly allow analytics, and inspect DevTools Network for `g/collect` and GA4 DebugView/Realtime. Resource Timing may hide cross-origin response status; tag callbacks alone are not receipt evidence. Do not publish GTM again or expand CSP without evidence of necessity.
