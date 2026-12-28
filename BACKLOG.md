@@ -1,3 +1,7 @@
+## P1 — Analytics delivery diagnostics
+
+- Review · Production tag and GTM version 2 are live, but GA4 still reports zero. Collect actual network and DebugView evidence on an explicitly consented diagnostic visit; do not weaken the sandbox or claim receipt based on a tag callback. Root cause remains open.
+
 ## P1 — Optional analytics delivery
 
 - Review · Existing tag loads after consent but GA4 Realtime shows zero events. Candidate uses per-frame in-memory ID, explicit consent/configuration and processing diagnostics without relaxing isolation. Local focused fixtures pass; full quality and owner-approved live receipt test pending. Do not claim analytics working until actual receipt is confirmed.
