@@ -1,6 +1,7 @@
-## P1 — Clean analytics reset
+## P1 — GA4 page-view delivery
 
-- Review · PRs #9, #10, #15 and #16 consolidated into a single consent-gated GA4 configuration. Fix analytics client cache-first behavior; verify the actual deployed revision and one GA4 event via DebugView/Realtime. Existing sandbox and disabled advertising retained; no new integration or data-history reset. Root cause of zero ingestion remains unconfirmed.
+- Review · The observed production homepage lacked the consent client and frame permission present in the canonical build. The lesson index loaded the tag after opt-in, with no confirmed collection. Version the shell and consent client together, route one explicit page view and distinguish processing from network evidence.
+- Blocked · Verify the served revision and a matching HTTP 2xx plus GA4 DebugView or Realtime event. See the consolidated owner review.
 
 # Prioritized backlog
 

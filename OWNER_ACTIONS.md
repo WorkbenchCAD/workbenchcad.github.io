@@ -29,6 +29,10 @@ Nonurgent decisions are recorded here for one weekly review. Report possible fin
 
 Merging a PR or passing CI is not approval to deploy. Every production deployment, new external integration and potentially destructive operation requires specific owner approval. No separate external outreach messages, accounts, subscriptions or paid resources are authorized.
 
-## Google page-visit measurement — clean reset, owner review
+## Google page-visit measurement — owner review
 
-Review the one replacement analytics path (measurement ID G-4WFLY7LMW2); GTM container is not loaded and does not require another publication. Keep Enhanced Measurement, advertising, Google signals and user data disabled. Review the exact PR and initiate the protected deployment only after quality checks. Close all Workbench tabs first and reopen to allow the new offline worker to activate without disrupting open learning sessions. Visit `https://workbenchcad.github.io/?wb_analytics_debug=1`, allow analytics, check visible diagnostic status and DevTools Network `g/collect`, and confirm GA4 DebugView/Realtime. No event ingestion claim until verified; do not delete the existing property, stream or history, broaden data collection or weaken learner isolation. Page views are the intended metric, not reliable unique-user counts. Guardian/qualified privacy review remains required.
+Review the draft and privacy implications for young learners with a qualified reviewer. Keep Enhanced Measurement, advertising, Google signals and user data disabled. Use the existing standard GA4 stream G-4WFLY7LMW2 and confirm the free-only boundary. The direct tag has no GTM container dependency.
+
+Check the currently served homepage and lesson index in a fresh synthetic profile with DevTools Network open. Compare document response, service-worker source and script URLs with the intended build. For a separately approved release, only the owner may initiate the protected workflow from the reviewed main revision. Close Workbench tabs before reopening to allow the waiting worker to activate.
+
+On an eligible page with `?wb_analytics_debug=1`, verify no Google requests before consent. Allow once. Check for a matching `g/collect` HTTP 2xx with `tid=G-4WFLY7LMW2`, `en=page_view` and the public canonical URL only. Match the event and timestamp in GA4 DebugView or Realtime, checking stream selection and active filters. Withdraw and confirm no further requests on navigation. Record only redacted outcomes. Keep delivery open until both network and reporting evidence exist.

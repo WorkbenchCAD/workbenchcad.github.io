@@ -44,6 +44,13 @@ def check(root):
         require(any(t == 'meta' and a.get('http-equiv','').lower() == 'content-security-policy' and "default-src 'none'" in a.get('content','') for t,a in tags), 'missing restrictive CSP')
         for support_path in ('/privacy/', '/terms/', '/feedback/'):
             require(any(t == 'a' and a.get('href') == support_path for t,a in tags), f'missing support link {support_path}')
+        if not route or route.startswith('learn'):
+            clients = [a.get('src') for t,a in tags if t == 'script' and 'analytics-client' in a.get('src','')]
+            require(clients == ['/analytics-client.js?v=7'], 'missing or duplicate versioned consent client')
+            policies = [a.get('content','') for t,a in tags if t == 'meta' and
+                        a.get('http-equiv','').lower() == 'content-security-policy']
+            require(len(policies) == 1 and "frame-src 'self'" in policies[0], 'missing local analytics frame policy')
+            require(all('google' not in policy for policy in policies), 'Google access outside the sandbox')
         if route in ('privacy', 'terms', 'feedback'):
             allowed = ['/feedback/copy.js'] if route == 'feedback' else []
             require([a.get('src') for t,a in tags if t == 'script'] == allowed, 'unexpected script on support page')

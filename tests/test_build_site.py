@@ -22,7 +22,7 @@ class PublicSourceTests(unittest.TestCase):
         page = '<html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; connect-src \'self\'"></head><body></body></html>'
         result = add_page_analytics(page)
         self.assertIn("default-src 'none'; script-src 'self'; connect-src 'self'; frame-src 'self'", result)
-        self.assertIn('<script defer src="/analytics-client.js"></script>', result)
+        self.assertIn('<script defer src="/analytics-client.js?v=7"></script>', result)
         self.assertNotIn('googletagmanager.com', result)
 
     def test_analytics_adds_local_script_to_reading_page(self):

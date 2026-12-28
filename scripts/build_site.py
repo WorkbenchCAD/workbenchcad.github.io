@@ -56,7 +56,7 @@ def add_page_analytics(content):
     content = re.sub(r'(http-equiv="Content-Security-Policy" content=")([^"]+)(")',
                      lambda m: m.group(1) + m.group(2) + "; frame-src 'self'" +
                      ("" if "script-src " in m.group(2) else "; script-src 'self'") + m.group(3), content, count=1)
-    return content.replace('</head>', '<script defer src="/analytics-client.js"></script></head>', 1)
+    return content.replace('</head>', '<script defer src="/analytics-client.js?v=7"></script></head>', 1)
 
 
 def build(output):

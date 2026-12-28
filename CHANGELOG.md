@@ -1,3 +1,9 @@
+## GA4 delivery investigation — review pending
+
+- Keep the consent client aligned with its cached shell and revalidate the shell during installation. Check the local client and frame permission on every eligible page.
+- Route one explicit page view to the existing GA4 stream. Distinguish command processing, frame errors, policy blocks and matching resource timing in opt-in diagnostics. Honor withdrawal across open tabs.
+- Retain opaque frame isolation, disabled advertising and the existing preference. Delivery and reporting remain unverified.
+
 ## Analytics clean reset — review pending
 
 - Audit PRs #1–16, consolidate #9/#10/#15/#16 analytics into one canonical-parent-authenticated isolated frame and one standard destination configuration/automatic page view. Remove repeated set/config/event fields, callback watchdog, unused feedback route and conflicting active backlog/owner instructions. Retain only explicit opt-in, disabled ads, ephemeral ID and opt-in redacted diagnostic status. Refresh the cached analytics client from network while online, with offline fallback and a versioned frame. Preserve all other coursework, release guard and progress protection.

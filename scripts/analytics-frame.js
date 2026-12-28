@@ -17,6 +17,8 @@
       if (debug) window.parent.postMessage({type:'workbench:analytics:status',status}, origin);
     };
     if (debug) {
+      window.addEventListener('error', () => report('runtime-error'));
+      window.addEventListener('unhandledrejection', () => report('runtime-error'));
       document.addEventListener('securitypolicyviolation', event => {
         if (['connect-src','img-src','script-src','script-src-elem'].includes(event.effectiveDirective)) report('blocked');
       });
@@ -25,9 +27,14 @@
           for (const entry of list.getEntries()) {
             let url;
             try { url = new URL(entry.name); } catch (_) { continue; }
-            if (!(url.hostname === 'analytics.google.com' || url.hostname.endsWith('.google-analytics.com'))) continue;
+            if (url.protocol !== 'https:' || !url.hostname.endsWith('.google-analytics.com')) continue;
             if (url.pathname !== '/g/collect') continue;
-            report(entry.responseStatus >= 200 && entry.responseStatus < 300 ? 'collection-2xx' : 'collection-observed');
+            if (url.searchParams.get('tid') !== measurementId ||
+                url.searchParams.get('en') !== 'page_view') continue;
+            const status = entry.responseStatus;
+            if (status >= 200 && status < 300) report('collection-2xx');
+            else if (status >= 400) report('collection-error');
+            else report('collection-observed');
           }
         }).observe({type:'resource',buffered:true});
       } catch (_) { /* Resource Timing is optional; use DevTools if unavailable. */ }
@@ -39,13 +46,16 @@
     const gtag = window.gtag;
     gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
     gtag('js',new Date());
-    // Standard single Google tag configuration with one automatic page view.
-    // No duplicate global set, manual page_view, GTM container or timing watchdog.
+    // Explicitly route one page view. A callback signals processing only.
+    const page = {page_location:origin+input.path,page_referrer:'',page_title:'Workbench CAD'};
     gtag('config',measurementId,{
-      send_page_view:true,client_id:random[0]+'.'+random[1],
-      page_location:origin+input.path,page_referrer:'',page_title:'Workbench CAD',
+      send_page_view:false,client_id:random[0]+'.'+random[1],
       allow_google_signals:false,allow_ad_personalization_signals:false,
-      ...(debug ? {debug_mode:true} : {})
+      ...page
+    });
+    gtag('event','page_view',{
+      send_to:measurementId,...page,
+      ...(debug ? {debug_mode:true,event_callback:() => report('processed')} : {})
     });
     const tag = document.createElement('script');
     tag.async = true;

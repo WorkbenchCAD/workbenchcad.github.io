@@ -45,18 +45,24 @@
     status.setAttribute('aria-live', 'polite');
     document.body.append(status);
     const messages = {
-      'tag-loaded':'Tag loaded; collection not verified.',
-      'collection-observed':'Collection request observed; GA4 receipt not verified.',
+      'tag-loaded':'Tag loaded. Waiting for page view processing.',
+      'processed':'Page view processed by the tag. Check Network for delivery.',
+      'runtime-error':'Analytics frame reported a runtime error.',
+      'collection-observed':'Matching collection resource observed. Check Network for HTTP status.',
+      'collection-error':'Matching collection resource returned an HTTP error.',
       'collection-2xx':'Collection request returned success; check GA4 DebugView.',
       'blocked':'Analytics request blocked by content security policy.',
       'tag-error':'Google tag failed to load.'
     };
-    let observedCollection = false;
+    // A late script load or callback must never overwrite a stronger signal.
+    const priority = {'tag-loaded':1, processed:2, 'collection-observed':3, 'collection-2xx':4};
+    let highest = 0;
     window.addEventListener('message', event => {
       if (!frame || event.source !== frame.contentWindow || event.origin !== 'null') return;
       if (event.data?.type !== 'workbench:analytics:status' || !Object.hasOwn(messages,event.data.status)) return;
-      if (observedCollection && event.data.status === 'tag-loaded') return;
-      if (event.data.status.startsWith('collection-')) observedCollection = true;
+      const rank = priority[event.data.status] || 5;
+      if (rank <= highest) return;
+      highest = rank;
       status.textContent = 'Analytics diagnostic: ' + messages[event.data.status];
     });
   }
@@ -78,7 +84,7 @@
         if (frame === current && choice === 'yes')
           current.contentWindow.postMessage({type:'workbench:analytics:init',path,debug}, '*');
       });
-      current.src = '/analytics-frame.html?v=6';
+      current.src = '/analytics-frame.html?v=7';
       if (status) status.textContent = 'Analytics diagnostic: initializing.';
       document.body.append(current);
     } else if (choice !== 'yes' && frame) {
@@ -101,6 +107,14 @@
   });
   panel.addEventListener('keydown', event => {
     if (event.key === 'Escape') { event.preventDefault(); choose(choice === 'yes' ? 'yes' : 'no'); }
+  });
+  // A withdrawal in another open learning page also stops this frame.
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    if (event.newValue === 'yes') return;
+    choice = event.newValue === 'no' ? 'no' : null;
+    renderFrame();
+    show(choice === null);
   });
   renderFrame();
   show(choice === null);
