@@ -32,3 +32,8 @@ Merging a PR or passing CI is not approval to deploy. Every production deploymen
 ## Google page-visit measurement — owner-approved preparation, release pending
 
 The current candidate directly loads the existing GA4 destination G-4WFLY7LMW2 after a fresh opt-in, rather than relying on the GTM-5RX4S7VB container or its custom trigger. The Google tag is isolated in an opaque-origin sandbox with analytics consent granted only following opt-in; the sandbox still prevents access to the study origin's cookies, localStorage and learning records. Advertising storage, user-data and personalization consent remain denied. Keep Enhanced Measurement, Google signals and advertising features disabled. Ensure only the approved public page view is configured; verify the data stream, Google tag destinations and actual network delivery/Realtime with a single synthetic visit after the owner initiates deployment. Do not weaken the sandbox, add persistent IDs, send learning records or raw query/hash/referrer, or claim receipt before verification. Browser restrictions may still prevent reporting. No new service, cost or production deployment authorized by this change.
+
+
+### Analytics delivery repair — review pending
+
+Review the new candidate and quality checks before authorizing and initiating one exact production revision. After release, test one synthetic opt-in visit in an isolated browser, verify the Google collection request and Realtime page_view, and decline again. No persistent IDs, new integration or expanded advertising permissions. Count page views rather than unique users; per-frame IDs are intentionally ephemeral. If delivery remains absent, inspect network evidence rather than weakening learner-data isolation.

@@ -1,3 +1,7 @@
+## P1 — Optional analytics delivery
+
+- Review · Existing tag loads after consent but GA4 Realtime shows zero events. Candidate uses per-frame in-memory ID, explicit consent/configuration and processing diagnostics without relaxing isolation. Local focused fixtures pass; full quality and owner-approved live receipt test pending. Do not claim analytics working until actual receipt is confirmed.
+
 # Prioritized backlog
 
 ## P0 — Assembly capstone and learning-platform benchmark
