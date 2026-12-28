@@ -13,6 +13,7 @@ assert.ok(site && flag === '--live-tag', 'Pass a built site and --live-tag to ru
 const origin = 'https://workbenchcad.github.io';
 const page = origin + '/learn/c01/';
 const tag = 'https://www.googletagmanager.com/gtag/js?id=G-4WFLY7LMW2';
+const container = 'https://www.googletagmanager.com/gtm.js?id=GTM-5RX4S7VB';
 const files = new Map([
   ['/learn/c01/', ['learn/c01/index.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']],
@@ -43,6 +44,7 @@ function send(method, params, sessionId) {
 let optedIn = false;
 let tagRequests = 0;
 let views = 0;
+let containerRequests = 0;
 let failure;
 async function intercept(sessionId, {requestId, request}) {
   const url = new URL(request.url);
@@ -57,6 +59,12 @@ async function intercept(sessionId, {requestId, request}) {
   }
   if (url.origin === origin) return respond('fulfillRequest', {responseCode: 404});
   assert.ok(optedIn, 'Unexpected external request without consent');
+  // Verify the GTM request without executing unpublished/unreviewed container tags.
+  if (request.url === container) {
+    containerRequests++;
+    return respond('fulfillRequest', {responseCode: 200,
+      responseHeaders: [{name: 'Content-Type', value: 'text/javascript'}], body: ''});
+  }
   if (request.url === tag) {
     tagRequests++;
     return respond('continueRequest');
@@ -134,12 +142,14 @@ async function check() {
   await click('Decline analytics');
   await delay(300);
   assert.equal(tagRequests, 0);
+  assert.equal(containerRequests, 0);
   await click('Privacy settings');
   optedIn = true;
   await click('Allow analytics');
   await delay(10000);
   assert.equal(await evaluate("document.querySelector('iframe').getAttribute('sandbox')"), 'allow-scripts');
   assert.equal(tagRequests, 1);
+  assert.equal(containerRequests, 1);
   assert.equal(views, 1, 'Expected exactly one matching browser request');
   await click('Privacy settings');
   await click('Decline analytics');
@@ -148,6 +158,7 @@ async function check() {
   assert.equal(await evaluate("document.querySelectorAll('iframe').length"), 0);
   assert.equal(await evaluate("document.querySelector('.wb-analytics-panel').hidden"), true);
   assert.equal(tagRequests, 1);
+  assert.equal(containerRequests, 1);
   assert.equal(views, 1);
   console.log('Consent, one canonical intercepted page view and withdrawal passed. GA4 receipt requires separate verification.');
 }
