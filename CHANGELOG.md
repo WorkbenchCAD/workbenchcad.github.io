@@ -1,3 +1,7 @@
+## Analytics diagnostics — review pending
+
+- Add an explicit, consent-gated diagnostic URL switch, Google DebugView event flag, redacted resource timing and CSP diagnostics. Publish the standard global gtag function in the existing isolated frame. Preserve all analytics consent and sandbox boundaries; bump app shell cache. No new destination or automatic events.
+
 ## Analytics delivery repair — review pending
 
 - Preserve the existing opt-in opaque-origin frame. Use a random per-frame client ID and initialize consent from the explicit opt-in, configure the canonical page location at the destination, and add tag-processing diagnostics without duplicate event retries. No storage, advertising, or external destination expansion; page views remain the intended reporting metric. Bump app-shell cache and update synthetic tests. Live receipt remains unverified.
