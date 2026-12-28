@@ -29,8 +29,8 @@ Nonurgent decisions are recorded here for one weekly review. Report possible fin
 
 Merging a PR or passing CI is not approval to deploy. Every production deployment, new external integration and potentially destructive operation requires specific owner approval. No separate external outreach messages, accounts, subscriptions or paid resources are authorized.
 
-## Google page-visit measurement — ground-up replacement
+## Google page-visit measurement — direct tag candidate
 
-- Review the sole direct Google tag and the verified privacy settings (no GTM container or advertising; disable Enhanced Measurement, Google signals and user-provided data; preserve the existing property/history unless the owner separately authorizes a new destination or deletion).
-- Review the exact PR with a qualified privacy reviewer. Owner alone initiates the protected release after CI. Close all Workbench tabs, reopen, verify the new measurement-client.js and choose Allow analytics. Check that one canonical page_view appears in GA4 Realtime, not merely an HTTP success. Check decline/withdrawal with no Google traffic; never clear learner site data to force a cache update.
-- Previous delivery work is historical only; no simultaneous GA4 or GTM implementation remains in the proposed build. Unique users are not a reliable metric because the identifier is per page.
+- Owner explicitly requested removal of the sandbox. The tag now runs directly on the public learning pages only after a fresh opt-in; it has same-origin browser access, including local learner storage, although Workbench sends no learning-record fields in its declared page_view. Review this changed privacy boundary and policy with a qualified privacy reviewer before deployment. Retain existing property and keep Enhanced Measurement, advertising, Google signals and user-provided data off. No new destination or account.
+- Candidate browser preview produced a collection request; GA4 Realtime recorded exactly one view with the title “Workbench direct candidate synthetic validation.” This was a diagnostic test, not traffic from a production learner. Standard tag uses session cookies.
+- Owner alone initiates protected Pages release after review and CI. Close Workbench tabs, reopen, verify measurement-client.js?v=2, renew consent, and check Realtime for the canonical production page. Test decline and withdrawal; never clear learner data to force a cache update.

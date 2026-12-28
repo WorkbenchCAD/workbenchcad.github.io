@@ -274,3 +274,13 @@ References checked against current official documentation: [GitHub Actions costs
 ## Optional aggregate analytics — review candidate
 
 No production analytics requests made. Synthetic tests inspect the generated local script and restrictive CSP. Full CI, browser opt-in/opt-out and opaque-origin sandbox validation, and synthetic GA4 Realtime receipt remain pending until verified. The container configuration and analytics collection were not accessed or changed.
+
+
+## Direct GA4 tag candidate — December 28, 2026
+
+The owner asked to remove the sandbox after repeat opaque-frame failures. An isolated direct standard tag produced recorded GA4 views. The replacement integrates the standard gtag into the page after renewed consent. It uses one explicit canonical page_view, denies advertising consent, disables automatic configured page views, sets host-only session cookies, and disables the tag on withdrawal. The privacy policy discloses loss of the former same-origin storage isolation. No private learning records or production data were read or transmitted; the browser preview used an isolated local origin with only synthetic test data.
+
+- Nine Python build boundary tests, production bundle build, static checks (45 pages, 589 links), 76 unified course routes, 10 CAD applications, version-1 progress regressions, support-page checks, JS syntax, and focused measurement tests passed from current main's required build inputs.
+- A browser preview of the built c01 lesson with only the test origin and page title substituted showed consent awaiting, a matching collection resource after Allow, and a declined state after withdrawal/reload.
+- GA4 Realtime displayed one view labeled **Workbench direct candidate synthetic validation**. This confirms end-to-end receipt for that synthetic candidate; it does not establish receipt from the deployed production revision.
+- Full hosted quality workflow, native browser matrix, final production network/Realtime check and qualified privacy review remain release gates. No production deployment performed.

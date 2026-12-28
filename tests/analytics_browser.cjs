@@ -12,15 +12,13 @@ const [site, flag] = process.argv.slice(2);
 assert.ok(site && flag === '--live-tag', 'Pass a built site and --live-tag to run this manual check');
 const origin = 'https://workbenchcad.github.io';
 const page = origin + '/learn/c01/';
-const measurementId = readFileSync(path.join(site,'measurement-frame.js'),'utf8').match(/const measurementId = '([^']+)'/)[1];
+const measurementId = readFileSync(path.join(site,'measurement-client.js'),'utf8').match(/const measurementId = '([^']+)'/)[1];
 const tag = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
 const files = new Map([
   ['/learn/c01/', ['learn/c01/index.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']],
   ['/icon.svg', ['icon.svg', 'image/svg+xml']],
-  ['/measurement-client.js', ['measurement-client.js', 'text/javascript']],
-  ['/measurement-frame.html', ['measurement-frame.html', 'text/html']],
-  ['/measurement-frame.js', ['measurement-frame.js', 'text/javascript']]
+  ['/measurement-client.js', ['measurement-client.js', 'text/javascript']]
 ]);
 const profile = mkdtempSync(path.resolve(__dirname, '../.wb-analytics-test-'));
 const browser = spawn(process.env.CHROMIUM || 'google-chrome', [
@@ -140,7 +138,8 @@ async function check() {
   optedIn = true;
   await click('Allow analytics');
   await delay(10000);
-  assert.equal(await evaluate("document.querySelector('iframe').getAttribute('sandbox')"), 'allow-scripts');
+  assert.equal(await evaluate("document.querySelectorAll('iframe').length"), 0);
+  assert.equal(await evaluate("document.querySelectorAll('script[src*=googletagmanager]').length"), 1);
   assert.equal(tagRequests, 1);
   assert.equal(views, 1, 'Expected exactly one matching browser request');
   await click('Privacy settings');

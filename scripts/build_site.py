@@ -50,13 +50,22 @@ def copy_public_source(source, output):
         shutil.copyfile(path, target)
 
 
-# Optional measurement: one local consent client; no Google script in study pages.
+# Only learning pages permit the existing Google tag; it is loaded after opt-in.
+GOOGLE_TAG = 'https://www.googletagmanager.com'
+GOOGLE_COLLECTION = 'https://*.google-analytics.com https://*.analytics.google.com'
 def add_page_measurement(content):
-    # Preserve every existing policy directive; allow only our local sandbox frame.
-    content = re.sub(r'(http-equiv="Content-Security-Policy" content=")([^"]+)(")',
-                     lambda m: m.group(1) + m.group(2) + "; frame-src 'self'" +
-                     ("" if "script-src " in m.group(2) else "; script-src 'self'") + m.group(3), content, count=1)
-    return content.replace('</head>', '<script defer src="/measurement-client.js?v=1"></script></head>', 1)
+    def policy(match):
+        directives = {part.strip().split()[0]: part.strip().split()[1:]
+                      for part in match.group(2).split(';') if part.strip()}
+        for name, sources in (
+            ('script-src', ["'self'", GOOGLE_TAG]),
+            ('connect-src', [GOOGLE_TAG, *GOOGLE_COLLECTION.split()]),
+            ('img-src', [GOOGLE_TAG, *GOOGLE_COLLECTION.split()]),
+        ):
+            directives[name] = list(dict.fromkeys(directives.get(name, []) + sources))
+        return match.group(1) + '; '.join(' '.join([name, *values]) for name, values in directives.items()) + match.group(3)
+    content = re.sub(r'(http-equiv="Content-Security-Policy" content=")([^"]+)(")', policy, content, count=1)
+    return content.replace('</head>', '<script defer src="/measurement-client.js?v=2"></script></head>', 1)
 
 
 def build(output):
@@ -124,9 +133,8 @@ def build(output):
             if path.relative_to(output).as_posix() == 'index.html' or path.relative_to(output).as_posix().startswith('learn/'):
                 content = add_page_measurement(content)
         path.write_text(content)
-    # Non-indexed page measurement assets are not part of the curriculum or sitemap.
-    for filename in ('measurement-client.js', 'measurement-frame.js', 'measurement-frame.html'):
-        shutil.copyfile(ROOT/'scripts'/filename, output/filename)
+    # The single local consent client is not part of the sitemap.
+    shutil.copyfile(ROOT/'scripts'/'measurement-client.js', output/'measurement-client.js')
     # Derive the sitemap from actual files, including any new public resources.
     ET.register_namespace('', NS)
     sitemap = ET.Element(f'{{{NS}}}urlset')
