@@ -50,7 +50,7 @@
       return;
     }
 
-    window.dataLayer = [];
+    window.dataLayer = window.dataLayer || [];
     window.gtag = function() { window.dataLayer.push(arguments); };
     const gtag = window.gtag;
     // The parent already requires opt-in. Storage stays off even after opt-in.
@@ -81,5 +81,15 @@
     tag.onload = () => report('tag-loaded');
     tag.onerror = () => report('tag-error');
     document.head.append(tag);
+
+    // Keep the existing GA4 destination and load the requested GTM container
+    // only inside this already-authorized opaque frame. One shared dataLayer
+    // and one initialization timestamp; do not reset or resend the GA4 event.
+    window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js', ...page});
+    const container = document.createElement('script');
+    container.async = true;
+    container.referrerPolicy = 'no-referrer';
+    container.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-5RX4S7VB';
+    document.head.append(container);
   });
 })();
