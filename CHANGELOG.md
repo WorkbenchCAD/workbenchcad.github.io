@@ -1,3 +1,7 @@
+## Page measurement — ground-up replacement, pending owner review
+
+- Remove the previous three analytics runtime files and GTM loader. Rebuild one direct Google tag behind fresh explicit opt-in in an opaque frame; retain previous declines and no advertising or persistent analytics cookies. Replace the runtime tests and version the new assets. Earlier releases below are historical; no prior analytics path is active in the candidate.
+
 ## Analytics consent signal correction — proposed
 
 - Resolve the observed mismatch between visitor opt-in and Google receiving only denied analytics consent. Renew explicit permission, retain previous declines, grant analytics only inside the existing opaque frame and retain the native storage barrier and denied advertising settings. Use a temporary page-view identifier and refresh the cache to v10; real GA4 reporting remains an acceptance gate.

@@ -29,16 +29,8 @@ Nonurgent decisions are recorded here for one weekly review. Report possible fin
 
 Merging a PR or passing CI is not approval to deploy. Every production deployment, new external integration and potentially destructive operation requires specific owner approval. No separate external outreach messages, accounts, subscriptions or paid resources are authorized.
 
-## Google page-visit measurement — owner review
+## Google page-visit measurement — ground-up replacement
 
-1. Check Realtime for the ordinary synthetic page view on `/learn/c40/` at 06:10:49 UTC on 28 December 2026. The debug visit to `/learn/c01/` was at 06:06:38 UTC. Both used the title Workbench CAD. Check the existing G-4WFLY7LMW2 stream, internal and developer filters and property time zone. [Google documents DebugView limitations](https://support.google.com/analytics/answer/7201382) when storage is denied. If the window has passed, coordinate one fresh visit. Share only a redacted yes/no outcome and time.
-2. Review PR #18 with a qualified privacy reviewer. Preserve the existing property and history. Keep advertising, user data, Google signals and Enhanced Measurement off. No GTM publication is required. If a release is appropriate, review the exact main revision and initiate the protected Pages workflow as owner.
-3. After activation, check a clean browser and a returning browser. Close Workbench tabs before reopening for worker activation. Verify v8 script and frame URLs, zero Google traffic before consent or on decline, one matching `g/collect` 2xx after allowing, and a matching Realtime or DebugView event. Withdraw and recheck navigation. Keep acceptance open until all checks pass.
-
-## Additional GTM container — proposed owner-requested change
-
-The requested GTM-5RX4S7VB container is loaded alongside direct G-4WFLY7LMW2 only after opt-in, in the existing opaque frame. Before merging/deploying, review the published GTM container with a qualified privacy reviewer: permit no advertising, user data, custom HTML or additional destinations; do not configure a second page-view tag for G-4WFLY7LMW2. Confirm v9 emits no traffic before consent and exactly one canonical GA4 page view after opt-in, and verify withdrawal. The container configuration and live behavior have not been verified. Do not weaken the frame CSP or sandbox to make GTM work.
-
-## Analytics reporting consent correction — proposed
-
-On December 28 the signed-in GA4 stream G-4WFLY7LMW2 displayed 0% consent and 100% denied consent signals, with user and event reporting impacted. The live v9 diagnostic observed a matching collection resource; the internal traffic filter was only in Testing. Review the proposed v10 change: fresh explicit analytics consent, old declines retained, default deny then analytics-only grant after the opt-in, advertising denied, temporary page identifier, native cookie access still blocked. Confirm the GTM container has no duplicate page view or advertising and obtain qualified privacy review. After owner deployment and normal offline worker activation, renew analytics consent and check one real collection request and the matching ordinary GA4 Realtime page view. Do not claim success until the report confirms it.
+- Review the sole direct Google tag and the verified privacy settings (no GTM container or advertising; disable Enhanced Measurement, Google signals and user-provided data; preserve the existing property/history unless the owner separately authorizes a new destination or deletion).
+- Review the exact PR with a qualified privacy reviewer. Owner alone initiates the protected release after CI. Close all Workbench tabs, reopen, verify the new measurement-client.js and choose Allow analytics. Check that one canonical page_view appears in GA4 Realtime, not merely an HTTP success. Check decline/withdrawal with no Google traffic; never clear learner site data to force a cache update.
+- Previous delivery work is historical only; no simultaneous GA4 or GTM implementation remains in the proposed build. Unique users are not a reliable metric because the identifier is per page.

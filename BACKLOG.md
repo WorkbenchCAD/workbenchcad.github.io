@@ -1,7 +1,7 @@
-## P1 — GA4 page-view delivery
+## P1 — Ground-up page measurement rebuild
 
-- Review · PR #18 reproduces the old HTTP cache entering a new worker and the Google tag failing in an opaque frame. Version 8 refreshes the cached shell and emits one storage-free page view after consent. Two isolated candidate visits received genuine HTTP 204 responses from Google.
-- Blocked · Match the synthetic event in the intended GA4 property, review applicable filters, then verify the exact deployed revision and repeat the network and reporting checks after an owner-initiated release. See OWNER_ACTIONS.md.
+- Review · Delete retired analytics client/frame assets, remove GTM container and all redundant runtime paths, build one direct opt-in Google tag in a script-only frame and replace the tests and cache version.
+- Blocked · Verify the sole destination and actual GA4 Realtime receipt after a protected owner deployment. Preserve learner data and privacy controls. See OWNER_ACTIONS.md.
 
 # Prioritized backlog
 
