@@ -1,3 +1,7 @@
+## Analytics consent signal correction — proposed
+
+- Resolve the observed mismatch between visitor opt-in and Google receiving only denied analytics consent. Renew explicit permission, retain previous declines, grant analytics only inside the existing opaque frame and retain the native storage barrier and denied advertising settings. Use a temporary page-view identifier and refresh the cache to v10; real GA4 reporting remains an acceptance gate.
+
 ## Additional GTM container — proposed, not deployed
 
 - Retain direct GA4 and request GTM-5RX4S7VB only from the opt-in, script-only analytics frame; share the existing data layer, preserve denied storage and advertising settings, and refresh the client/frame/cache to v9. Duplicate collection depends on external container configuration and requires owner review.

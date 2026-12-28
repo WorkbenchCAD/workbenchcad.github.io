@@ -81,6 +81,7 @@ async function intercept(sessionId, {requestId, request}) {
             'Unexpected referrer or account identifier');
   assert.ok(!request.url.includes('synthetic-marker') && !request.postData?.includes('synthetic-marker'),
             'Page query or fragment escaped the frame boundary');
+  assert.ok(params.get('gcs') === 'G101', 'Expected granted analytics consent with ad storage denied');
   views++;
   return respond('fulfillRequest', {responseCode: 204, body: ''});
 }

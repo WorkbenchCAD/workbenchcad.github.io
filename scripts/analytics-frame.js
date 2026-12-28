@@ -53,8 +53,9 @@
     window.dataLayer = window.dataLayer || [];
     window.gtag = function() { window.dataLayer.push(arguments); };
     const gtag = window.gtag;
-    // The parent already requires opt-in. Storage stays off even after opt-in.
-    // Queue the timestamp first, then consent before config or measurement.
+    // The parent initializes only after renewed, explicit analytics permission.
+    // Signal that choice accurately; the opaque frame still blocks native storage.
+    // Queue the timestamp first, then default deny and opt-in before measurement.
     gtag('js', new Date());
     gtag('consent', 'default', {
       analytics_storage: 'denied',
@@ -62,15 +63,26 @@
       ad_user_data: 'denied',
       ad_personalization: 'denied'
     });
+    gtag('consent', 'update', {
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied'
+    });
+    // A fresh, non-persistent identifier for this single page-view attempt.
+    const sessionId = Math.floor(Date.now() / 1000);
+    const clientId = String(Math.floor(Math.random() * 2147483647)) + '.' + sessionId;
     const page = {page_location: pageLocation, page_referrer: '', page_title: 'Workbench CAD'};
     gtag('config', measurementId, {
       send_page_view: false,
+      client_id: clientId,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       ...page
     });
     gtag('event', 'page_view', {
       send_to: measurementId,
+      session_id: sessionId,
       ...page,
       ...(debug ? {debug_mode: true, event_callback: () => report('processed')} : {})
     });
