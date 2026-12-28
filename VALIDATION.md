@@ -1,3 +1,11 @@
+## Ground-up page measurement replacement — December 28, 2026
+
+Reviewed current main c3a0b64 and merged #20. The actual returning Workbench page was still v9 after the successful v10 deployment; navigating away and back released the old worker and exposed v10's fresh consent prompt. The signed-in previous stream still showed no data in the last 48 hours. No new account settings or history were changed.
+
+Removed the three retired analytics runtime files from the proposed release, replaced them with one direct-tag client and frame with new names, eliminated the GTM loader, and replaced in-course runtime tests. The new opt-in gates the frame and signals analytics consent; an isolated in-memory cookie surface and per-page identifier prevent persistent analytics cookies or access to learner records. Previous declines survive the reset. No additional destination or advertising. Offline cache revision and consent asset names are changed, but existing tabs must still release the old worker normally.
+
+Local Node v24.24.0 focused synthetic checks passed (fresh/declined/legacy preferences, sandbox-parent authentication, canonical route, one request loader, separate consent signal, memory-only cookies, service-worker paths), all changed JS syntax checks passed, changed Python files compile, and the nine build-boundary unit tests passed. Full repository build, geometry tests and hosted CI remain unverified in this checkout. Live Google tag behavior, actual GA4 reporting and privacy review are acceptance gates; no claim of delivered measurement or production release is made.
+
 ## GA4 investigation — December 28, 2026
 
 The [deployed base 3e0206a](https://github.com/WorkbenchCAD/workbenchcad.github.io/actions/runs/52227559604) matched the direct production responses byte for byte on the homepage, debug homepage, lesson index, worker, local client and both frame assets. The earlier browser loaded an older homepage without workspace-tools.js, the consent client or frame permission.
