@@ -12,15 +12,15 @@ const [site, flag] = process.argv.slice(2);
 assert.ok(site && flag === '--live-tag', 'Pass a built site and --live-tag to run this manual check');
 const origin = 'https://workbenchcad.github.io';
 const page = origin + '/learn/c01/';
-const tag = 'https://www.googletagmanager.com/gtag/js?id=G-4WFLY7LMW2';
-const container = 'https://www.googletagmanager.com/gtm.js?id=GTM-5RX4S7VB';
+const measurementId = readFileSync(path.join(site,'measurement-frame.js'),'utf8').match(/const measurementId = '([^']+)'/)[1];
+const tag = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
 const files = new Map([
   ['/learn/c01/', ['learn/c01/index.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']],
   ['/icon.svg', ['icon.svg', 'image/svg+xml']],
-  ['/analytics-client.js', ['analytics-client.js', 'text/javascript']],
-  ['/analytics-frame.html', ['analytics-frame.html', 'text/html']],
-  ['/analytics-frame.js', ['analytics-frame.js', 'text/javascript']]
+  ['/measurement-client.js', ['measurement-client.js', 'text/javascript']],
+  ['/measurement-frame.html', ['measurement-frame.html', 'text/html']],
+  ['/measurement-frame.js', ['measurement-frame.js', 'text/javascript']]
 ]);
 const profile = mkdtempSync(path.resolve(__dirname, '../.wb-analytics-test-'));
 const browser = spawn(process.env.CHROMIUM || 'google-chrome', [
@@ -44,7 +44,6 @@ function send(method, params, sessionId) {
 let optedIn = false;
 let tagRequests = 0;
 let views = 0;
-let containerRequests = 0;
 let failure;
 async function intercept(sessionId, {requestId, request}) {
   const url = new URL(request.url);
@@ -59,12 +58,6 @@ async function intercept(sessionId, {requestId, request}) {
   }
   if (url.origin === origin) return respond('fulfillRequest', {responseCode: 404});
   assert.ok(optedIn, 'Unexpected external request without consent');
-  // Verify the GTM request without executing unpublished/unreviewed container tags.
-  if (request.url === container) {
-    containerRequests++;
-    return respond('fulfillRequest', {responseCode: 200,
-      responseHeaders: [{name: 'Content-Type', value: 'text/javascript'}], body: ''});
-  }
   if (request.url === tag) {
     tagRequests++;
     return respond('continueRequest');
@@ -73,7 +66,7 @@ async function intercept(sessionId, {requestId, request}) {
             url.pathname === '/g/collect', 'Unexpected external destination');
   const params = url.searchParams;
   for (const [name, value] of new URLSearchParams(request.postData)) params.append(name, value);
-  assert.ok(params.get('tid') === 'G-4WFLY7LMW2' && params.get('en') === 'page_view',
+  assert.ok(params.get('tid') === measurementId && params.get('en') === 'page_view',
             'Wrong analytics destination or event');
   assert.ok(params.get('dl') === page && params.get('dt') === 'Workbench CAD',
             'Expected the canonical lesson URL and fixed title');
@@ -143,14 +136,12 @@ async function check() {
   await click('Decline analytics');
   await delay(300);
   assert.equal(tagRequests, 0);
-  assert.equal(containerRequests, 0);
   await click('Privacy settings');
   optedIn = true;
   await click('Allow analytics');
   await delay(10000);
   assert.equal(await evaluate("document.querySelector('iframe').getAttribute('sandbox')"), 'allow-scripts');
   assert.equal(tagRequests, 1);
-  assert.equal(containerRequests, 1);
   assert.equal(views, 1, 'Expected exactly one matching browser request');
   await click('Privacy settings');
   await click('Decline analytics');
@@ -159,7 +150,6 @@ async function check() {
   assert.equal(await evaluate("document.querySelectorAll('iframe').length"), 0);
   assert.equal(await evaluate("document.querySelector('.wb-analytics-panel').hidden"), true);
   assert.equal(tagRequests, 1);
-  assert.equal(containerRequests, 1);
   assert.equal(views, 1);
   console.log('Consent, one canonical intercepted page view and withdrawal passed. GA4 receipt requires separate verification.');
 }
