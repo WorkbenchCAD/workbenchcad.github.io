@@ -6,7 +6,7 @@ const el=s=>{if(!nodes.has(s))nodes.set(s,{innerHTML:'',textContent:'',style:{},
 const ctx=vm.createContext({window:{addEventListener(){},scrollTo(){}},document:{querySelector:el,documentElement:{dataset:{}},body:{classList:{remove(){},toggle(){}}},addEventListener(k,f){events.set(k,f)}},location:{hash:''},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},setTimeout:()=>0,clearTimeout(){},confirm:()=>true,assert,console});
 const index=fs.readFileSync(path.join(site,'index.html'),'utf8'),scripts=[...index.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]);
 const courseScripts=['course-data.js','academy-data.js','academy-visuals.js','academy.js','academy-foundations.js','academy-projects.js','workspace-tools.js','course-app.js'];
-assert.deepEqual(scripts,[...courseScripts,'/analytics-client.js?v=8']);
+assert.deepEqual(scripts,[...courseScripts,'/analytics-client.js?v=9']);
 for(const name of courseScripts)vm.runInContext(fs.readFileSync(path.join(site,name),'utf8'),ctx,{filename:name});
 // Analytics has a separate DOM and never runs in the curriculum VM.
 const analyticsClient=fs.readFileSync(path.join(site,'analytics-client.js'),'utf8');
@@ -30,7 +30,7 @@ consent.button('Allow analytics').click();
 const frame=consent.items.find(n=>n.tag==='iframe');
 assert.equal(frame.attrs.sandbox,'allow-scripts');
 assert.equal(frame.referrerPolicy,'no-referrer');
-assert.equal(frame.src,'/analytics-frame.html?v=8');
+assert.equal(frame.src,'/analytics-frame.html?v=9');
 assert.equal(consent.storage.get('workbench-analytics-preference-v3'),'yes');
 assert.equal(consent.messages.length,0,'wait for the frame load');
 frame.load();
@@ -107,13 +107,20 @@ for(const route of ['/learn/c00/','/learn/c41/','/learn/arbitrary-slug/','/dashb
 assert.equal(runtime.scripts.length,0);
 runtime.init();
 runtime.init();
-assert.equal(runtime.scripts.length,1);
+assert.equal(runtime.scripts.length,2);
 assert.equal(runtime.scripts[0].src,'https://www.googletagmanager.com/gtag/js?id=G-4WFLY7LMW2');
 assert.equal(runtime.scripts[0].referrerPolicy,'no-referrer');
+assert.equal(runtime.scripts[1].src,'https://www.googletagmanager.com/gtm.js?id=GTM-5RX4S7VB');
+assert.equal(runtime.scripts[1].async,true);
+assert.equal(runtime.scripts[1].referrerPolicy,'no-referrer');
+assert.equal(runtime.window.dataLayer.length,5);
+assert.equal(runtime.window.dataLayer[4].event,'gtm.js');
+assert.equal(Number.isFinite(runtime.window.dataLayer[4]['gtm.start']),true);
+assert.equal(runtime.window.dataLayer[4].page_location,'https://workbenchcad.github.io/learn/c01/');
 assert.equal(runtime.document.cookie,'');
 runtime.document.cookie='synthetic=discard';
 assert.equal(runtime.document.cookie,'');
-const commands=runtime.window.dataLayer.map(e=>Array.from(e));
+const commands=runtime.window.dataLayer.slice(0,4).map(e=>Array.from(e));
 assert.equal(JSON.stringify(commands.map(e=>e[0])),JSON.stringify(['js','consent','config','event']));
 const consentSettings=commands[1][2];
 assert.equal(consentSettings.analytics_storage,'denied');
@@ -171,13 +178,13 @@ async function checkAnalyticsCache() {
  await installation;
  assert.ok(installed.every(r=>r.cache==='reload'));
  for(const route of ['/','/index.html'])assert.ok(installed.some(r=>new URL(r.url).pathname===route));
- assert.ok(installed.some(r=>r.url.endsWith('/analytics-client.js?v=8')));
+ assert.ok(installed.some(r=>r.url.endsWith('/analytics-client.js?v=9')));
  function request(url){let promise;handlers.fetch({request:{url,method:'GET'},respondWith:p=>{promise=p}});return promise}
  assert.equal(await request('https://workbenchcad.github.io/?wb_analytics_debug=1'),cached);
- assert.equal(await request('https://workbenchcad.github.io/analytics-client.js?v=8'),cached);
+ assert.equal(await request('https://workbenchcad.github.io/analytics-client.js?v=9'),cached);
  assert.equal(await request('https://workbenchcad.github.io/analytics-client.js?v=6'),undefined);
  assert.equal(await request('https://workbenchcad.github.io/course-app.js'),cached);
- assert.deepEqual(matched,['/','/analytics-client.js?v=8','/course-app.js']);
+ assert.deepEqual(matched,['/','/analytics-client.js?v=9','/course-app.js']);
  assert.equal(request('https://www.googletagmanager.com/gtag/js'),undefined);
 }
 checkAnalyticsCache().then(()=>console.log('Versioned consent client and offline shell checks passed')).catch(error=>{console.error(error);process.exitCode=1});
