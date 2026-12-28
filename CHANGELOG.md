@@ -1,4 +1,11 @@
-## Analytics clean reset — review pending
+## Opt-in GA4 collection and offline updates — review pending
+
+- Refresh the whole shell when installing the worker. Pin the consent client and frame assets to v8. Check the client and local frame policy on all 42 eligible pages.
+- Keep the Google tag in an opaque, script-only frame after opt-in. Disable storage, return an empty cookie string within that frame and ignore writes. Remove the redundant client ID and send one canonical page view with advertising disabled.
+- Honor withdrawal across tabs and handle failed preference writes. Match diagnostics to the stream, page and event. Add a manual real-tag regression with intercepted collection.
+- Google returned HTTP 204 to isolated debug and ordinary visits. Property reporting and a protected production release remain pending.
+
+## Analytics clean reset — superseded by PR #18 for review
 
 - Audit PRs #1–16, consolidate #9/#10/#15/#16 analytics into one canonical-parent-authenticated isolated frame and one standard destination configuration/automatic page view. Remove repeated set/config/event fields, callback watchdog, unused feedback route and conflicting active backlog/owner instructions. Retain only explicit opt-in, disabled ads, ephemeral ID and opt-in redacted diagnostic status. Refresh the cached analytics client from network while online, with offline fallback and a versioned frame. Preserve all other coursework, release guard and progress protection.
 
