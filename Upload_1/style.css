@@ -298,16 +298,6 @@ th {color:var(--text); background:var(--accentsoft)}
 .feedback-compose textarea{margin:8px 0 0;min-height:140px}
 .feedback-compose button{margin-top:10px}
 @media(max-width:620px){.feedback-grid{grid-template-columns:1fr}.support-page main{padding-top:24px}.support-intro{padding:17px}.support-page header{font-size:13px}}
-/* Non-blocking, equally weighted consent controls; available on every public page. */
-.wb-analytics-panel[hidden],.wb-analytics-settings[hidden]{display:none!important}
-.wb-analytics-panel{position:fixed;right:24px;bottom:24px;z-index:90;width:min(420px,calc(100vw - 48px));max-height:calc(100dvh - 48px);overflow:auto;padding:22px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 44px #10192533;text-align:left;font-size:14px;line-height:1.55}
-.wb-analytics-panel h2{margin:0 0 8px;font-size:19px;line-height:1.3;color:var(--text)}
-.wb-analytics-panel p{margin:0 0 16px;color:var(--muted)}
-.wb-analytics-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.wb-analytics-actions button{font-weight:650;min-height:44px;white-space:normal;border:1px solid var(--accent);color:var(--accent);background:var(--panel);padding:9px 12px}
-.wb-analytics-actions button:hover{background:var(--accentsoft)}
-.wb-analytics-settings{position:fixed;bottom:16px;right:16px;z-index:80;min-height:36px;font-size:12px;box-shadow:var(--shadow);background:var(--panel);color:var(--text)}
-@media(max-width:520px){.wb-analytics-panel{right:12px;bottom:12px;width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:16px}.wb-analytics-settings{bottom:12px;right:12px}}
 /* Learning workspace: use existing typography, focus treatment and theme tokens. */
 .wb-settings h2{margin-bottom:10px}.wb-setting-row,.wb-action{display:flex;align-items:center;justify-content:space-between;gap:15px;width:100%;padding:13px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--text);background:transparent;text-align:left;text-decoration:none;font:inherit}
 .wb-setting-row select{width:min(100%,260px);min-width:120px}.wb-setting-row:last-child,.wb-action:last-child{border-bottom:0}.wb-action:hover{color:var(--accent);background:var(--accentsoft)}.wb-danger{color:var(--bad)}
@@ -318,6 +308,5 @@ th {color:var(--text); background:var(--accentsoft)}
 
 #export[hidden],#import-button[hidden]{display:none!important}
 
-#wb-cookie-slot .wb-analytics-settings{position:static;min-height:44px;box-shadow:none;white-space:nowrap}
 
 #wb-orbit-view{touch-action:none;cursor:grab}#wb-orbit-view:active{cursor:grabbing}

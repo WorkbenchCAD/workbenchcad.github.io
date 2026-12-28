@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from build_site import copy_public_source, add_page_measurement
+from build_site import copy_public_source
 
 
 class PublicSourceTests(unittest.TestCase):
@@ -17,20 +17,6 @@ class PublicSourceTests(unittest.TestCase):
         self.source.mkdir()
         self.output = self.root / 'preview'
         self.output.mkdir()
-
-    def test_analytics_preserves_restrictive_csp(self):
-        page = '<html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; connect-src \'self\'"></head><body></body></html>'
-        result = add_page_measurement(page)
-        self.assertIn("default-src 'none'; script-src 'self' https://www.googletagmanager.com; connect-src 'self'", result)
-        self.assertIn('<script defer src="/measurement-client.js?v=2"></script>', result)
-        self.assertNotIn('<script async src="https://', result)
-        self.assertNotIn('frame-src', result)
-
-    def test_analytics_adds_local_script_to_reading_page(self):
-        page = '<html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'self\'"></head></html>'
-        result = add_page_measurement(page)
-        self.assertIn("style-src 'self'; script-src 'self' https://www.googletagmanager.com", result)
-        self.assertIn('connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com', result)
 
     def test_expected_public_page_is_copied(self):
         lesson = self.source / 'feedback' / 'index.html'

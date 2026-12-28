@@ -4,7 +4,7 @@ const root=path.resolve(process.argv[2]||'_site');
 for(const name of ['privacy','terms','feedback']){
   const page=fs.readFileSync(path.join(root,name,'index.html'),'utf8');
   assert.ok(page.includes('Contact &amp; feedback'));
-  assert.ok(!page.includes('analytics-client.js'));
+  assert.ok(!/<script[^>]+src="https?:/i.test(page));
   assert.ok(!page.includes('<form'));
 }
 const code=fs.readFileSync(path.join(root,'feedback/copy.js'),'utf8');
