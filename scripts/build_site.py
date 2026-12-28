@@ -50,7 +50,7 @@ def copy_public_source(source, output):
         shutil.copyfile(path, target)
 
 
-# Owner-approved aggregate page-visit candidate. Keep GTM outside the study origin's storage.
+# Optional measurement: one local consent client; no Google script in study pages.
 def add_page_analytics(content):
     # Preserve every existing policy directive; allow only our local sandbox frame.
     content = re.sub(r'(http-equiv="Content-Security-Policy" content=")([^"]+)(")',
@@ -121,7 +121,7 @@ def build(output):
                     '<meta property="og:site_name" content="Workbench CAD">'
                     '<meta name="twitter:card" content="summary">')
             content = content.replace('</head>', tags+'</head>')
-            if path.relative_to(output).as_posix() not in {'privacy/index.html', 'terms/index.html', 'feedback/index.html'}:
+            if path.relative_to(output).as_posix() == 'index.html' or path.relative_to(output).as_posix().startswith('learn/'):
                 content = add_page_analytics(content)
         path.write_text(content)
     # Non-indexed analytics assets are not part of the curriculum or sitemap.
