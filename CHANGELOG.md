@@ -1,3 +1,7 @@
+## Analytics clean reset — review pending
+
+- Audit PRs #1–16, consolidate #9/#10/#15/#16 analytics into one canonical-parent-authenticated isolated frame and one standard destination configuration/automatic page view. Remove repeated set/config/event fields, callback watchdog, unused feedback route and conflicting active backlog/owner instructions. Retain only explicit opt-in, disabled ads, ephemeral ID and opt-in redacted diagnostic status. Refresh the cached analytics client from network while online, with offline fallback and a versioned frame. Preserve all other coursework, release guard and progress protection.
+
 ## Analytics diagnostics — review pending
 
 - Add an explicit, consent-gated diagnostic URL switch, Google DebugView event flag, redacted resource timing and CSP diagnostics. Publish the standard global gtag function in the existing isolated frame. Preserve all analytics consent and sandbox boundaries; bump app shell cache. No new destination or automatic events.
