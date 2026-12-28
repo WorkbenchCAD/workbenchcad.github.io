@@ -29,15 +29,6 @@ Nonurgent decisions are recorded here for one weekly review. Report possible fin
 
 Merging a PR or passing CI is not approval to deploy. Every production deployment, new external integration and potentially destructive operation requires specific owner approval. No separate external outreach messages, accounts, subscriptions or paid resources are authorized.
 
-## Google page-visit measurement — owner-approved preparation, release pending
+## Google page-visit measurement — clean reset, owner review
 
-The current candidate directly loads the existing GA4 destination G-4WFLY7LMW2 after a fresh opt-in, rather than relying on the GTM-5RX4S7VB container or its custom trigger. The Google tag is isolated in an opaque-origin sandbox with analytics consent granted only following opt-in; the sandbox still prevents access to the study origin's cookies, localStorage and learning records. Advertising storage, user-data and personalization consent remain denied. Keep Enhanced Measurement, Google signals and advertising features disabled. Ensure only the approved public page view is configured; verify the data stream, Google tag destinations and actual network delivery/Realtime with a single synthetic visit after the owner initiates deployment. Do not weaken the sandbox, add persistent IDs, send learning records or raw query/hash/referrer, or claim receipt before verification. Browser restrictions may still prevent reporting. No new service, cost or production deployment authorized by this change.
-
-
-### Analytics delivery repair — review pending
-
-Review the new candidate and quality checks before authorizing and initiating one exact production revision. After release, test one synthetic opt-in visit in an isolated browser, verify the Google collection request and Realtime page_view, and decline again. No persistent IDs, new integration or expanded advertising permissions. Count page views rather than unique users; per-frame IDs are intentionally ephemeral. If delivery remains absent, inspect network evidence rather than weakening learner-data isolation.
-
-### Analytics diagnostic review
-
-Review and initiate protected deployment of the diagnostic candidate only after quality checks pass. Open `https://workbenchcad.github.io/?wb_analytics_debug=1`, explicitly allow analytics, and inspect DevTools Network for `g/collect` and GA4 DebugView/Realtime. Resource Timing may hide cross-origin response status; tag callbacks alone are not receipt evidence. Do not publish GTM again or expand CSP without evidence of necessity.
+Review the one replacement analytics path (measurement ID G-4WFLY7LMW2); GTM container is not loaded and does not require another publication. Keep Enhanced Measurement, advertising, Google signals and user data disabled. Review the exact PR and initiate the protected deployment only after quality checks. Close all Workbench tabs first and reopen to allow the new offline worker to activate without disrupting open learning sessions. Visit `https://workbenchcad.github.io/?wb_analytics_debug=1`, allow analytics, check visible diagnostic status and DevTools Network `g/collect`, and confirm GA4 DebugView/Realtime. No event ingestion claim until verified; do not delete the existing property, stream or history, broaden data collection or weaken learner isolation. Page views are the intended metric, not reliable unique-user counts. Guardian/qualified privacy review remains required.
