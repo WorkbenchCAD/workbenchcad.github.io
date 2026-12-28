@@ -3,7 +3,9 @@
 // This frame is created only after the visitor explicitly allows analytics.
 (() => {
   if (window.parent === window) return;
-  const path = new URLSearchParams(window.location.search).get('page') || '';
+  const params = new URLSearchParams(window.location.search);
+  const path = params.get('page') || '';
+  const debug = params.get('debug') === '1';
   if (!/^\/(?:learn\/(?:[a-z0-9-]+\/)?|feedback\/)?$/.test(path)) return;
   const pageLocation = 'https://workbenchcad.github.io' + path;
   const measurementId = 'G-4WFLY7LMW2';
@@ -13,7 +15,33 @@
   window.crypto.getRandomValues(random);
   const clientId = random[0] + '.' + random[1];
   window.dataLayer = window.dataLayer || [];
-  function gtag(){ window.dataLayer.push(arguments); }
+  window.gtag = function(){ window.dataLayer.push(arguments); };
+  const gtag = window.gtag;
+  // Diagnostic mode is opt-in independently of ordinary page-view consent.
+  // Do not print the request URL, analytics ID parameters or visitor data.
+  if (debug) {
+    document.addEventListener('securitypolicyviolation', event => {
+      if (['connect-src','img-src','script-src','script-src-elem'].includes(event.effectiveDirective))
+        console.warn('Workbench analytics debug: CSP blocked ' + event.effectiveDirective + '.');
+    });
+    if (typeof window.PerformanceObserver === 'function') {
+      try {
+        const observer = new window.PerformanceObserver(list => {
+          for (const entry of list.getEntries()) {
+            let url;
+            try { url = new URL(entry.name); } catch (_) { continue; }
+            const host = url.hostname;
+            if (!(host === 'google-analytics.com' || host.endsWith('.google-analytics.com') || host === 'analytics.google.com')) continue;
+            if (!['/g/collect','/collect','/j/collect'].includes(url.pathname)) continue;
+            const status = entry.responseStatus;
+            console.info('Workbench analytics debug: collection request observed; response status ' +
+              (Number.isInteger(status) && status > 0 ? status : 'unavailable') + '.');
+          }
+        });
+        observer.observe({type:'resource',buffered:true});
+      } catch (_) { console.warn('Workbench analytics debug: Resource Timing unavailable.'); }
+    }
+  }
   // Explicit consent in this isolated frame; advertising remains disabled.
   // This frame is only created after opt-in, so initialize with the actual
   // analytics choice rather than queueing a conflicting denied/granted pair.
@@ -29,6 +57,7 @@
   }, 10000);
   gtag('event', 'page_view', {send_to:measurementId,page_location:pageLocation,
     page_referrer:'',page_title:'Workbench CAD',client_id:clientId,
+    ...(debug ? {debug_mode:true} : {}),
     event_callback: () => {
       if (completed) return;
       completed = true;
