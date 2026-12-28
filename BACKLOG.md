@@ -1,10 +1,6 @@
-## P1 — Analytics delivery diagnostics
+## P1 — Clean analytics reset
 
-- Review · Production tag and GTM version 2 are live, but GA4 still reports zero. Collect actual network and DebugView evidence on an explicitly consented diagnostic visit; do not weaken the sandbox or claim receipt based on a tag callback. Root cause remains open.
-
-## P1 — Optional analytics delivery
-
-- Review · Existing tag loads after consent but GA4 Realtime shows zero events. Candidate uses per-frame in-memory ID, explicit consent/configuration and processing diagnostics without relaxing isolation. Local focused fixtures pass; full quality and owner-approved live receipt test pending. Do not claim analytics working until actual receipt is confirmed.
+- Review · PRs #9, #10, #15 and #16 consolidated into a single consent-gated GA4 configuration. Fix analytics client cache-first behavior; verify the actual deployed revision and one GA4 event via DebugView/Realtime. Existing sandbox and disabled advertising retained; no new integration or data-history reset. Root cause of zero ingestion remains unconfirmed.
 
 # Prioritized backlog
 
@@ -76,9 +72,7 @@ Status key: Ready = eligible; Blocked = dependency or owner approval; Review = i
 
 - Owner-approved GTM integration candidate; verify consent, iframe isolation, published page URLs, container configuration and live synthetic analytics delivery before any publication. No deployment or telemetry verified.
 
-## Optional analytics delivery · review pending
-
-- Review · Direct GA4 page-view tag, accurate privacy popup and revocable opt-in; preserve opaque sandbox and advertising denials. Synthetic regression verifies queued commands and rejected private paths. Actual Google receipt remains blocked on owner-approved production release and live verification.
+## Optional analytics delivery · superseded by clean analytics reset
 
 ## Visual refresh — review pending
 
