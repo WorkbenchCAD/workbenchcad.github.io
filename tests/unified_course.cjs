@@ -6,17 +6,17 @@ const el=s=>{if(!nodes.has(s))nodes.set(s,{innerHTML:'',textContent:'',style:{},
 const ctx=vm.createContext({window:{addEventListener(){},scrollTo(){}},document:{querySelector:el,documentElement:{dataset:{}},body:{classList:{remove(){},toggle(){}}},addEventListener(k,f){events.set(k,f)}},location:{hash:''},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},setTimeout:()=>0,clearTimeout(){},confirm:()=>true,assert,console});
 const index=fs.readFileSync(path.join(site,'index.html'),'utf8'),scripts=[...index.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]);
 const courseScripts=['course-data.js','academy-data.js','academy-visuals.js','academy.js','academy-foundations.js','academy-projects.js','workspace-tools.js','course-app.js'];
-assert.deepEqual(scripts,[...courseScripts,'/analytics-client.js?v=7']);
+assert.deepEqual(scripts,[...courseScripts,'/analytics-client.js?v=8']);
 for(const name of courseScripts)vm.runInContext(fs.readFileSync(path.join(site,name),'utf8'),ctx,{filename:name});
 // Analytics has a separate DOM and never runs in the curriculum VM.
 const analyticsClient=fs.readFileSync(path.join(site,'analytics-client.js'),'utf8');
 const analyticsFrame=fs.readFileSync(path.join(site,'analytics-frame.js'),'utf8');
 const makeNode=tag=>({tag,children:[],attrs:{},append(...nodes){this.children.push(...nodes)},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this[k]=f},remove(){this.removed=true}});
-function consentFixture(saved,search='',canonical='https://workbenchcad.github.io/learn/?private=synthetic#lesson') {
+function consentFixture(saved,search='',canonical='https://workbenchcad.github.io/learn/?private=synthetic#lesson',quotaFull=false) {
  const items=[],messages=[],handlers={},storage=new Map(saved?[['workbench-analytics-preference-v3',saved]]:[]);
  const body=makeNode('body');
  const document={body,location:{search},querySelector:s=>s==='link[rel="canonical"]'?{href:canonical}:null,createElement:tag=>{const node=makeNode(tag);if(tag==='iframe')node.contentWindow={postMessage:(data,origin)=>messages.push({data,origin})};items.push(node);return node}};
- vm.runInNewContext(analyticsClient,{window:{addEventListener:(k,f)=>{handlers[k]=f}},document,URL,URLSearchParams,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}},{filename:'analytics-client.js'});
+ vm.runInNewContext(analyticsClient,{window:{addEventListener:(k,f)=>{handlers[k]=f}},document,URL,URLSearchParams,localStorage:{getItem:k=>storage.get(k),setItem(k,v){if(quotaFull)throw Error("Quota");storage.set(k,v)},removeItem:k=>storage.delete(k)}},{filename:'analytics-client.js'});
  return {items,messages,handlers,storage,button:name=>items.find(n=>n.tag==='button'&&n.textContent===name),panel:items.find(n=>n.tag==='section')};
 }
 const consent=consentFixture();
@@ -30,7 +30,7 @@ consent.button('Allow analytics').click();
 const frame=consent.items.find(n=>n.tag==='iframe');
 assert.equal(frame.attrs.sandbox,'allow-scripts');
 assert.equal(frame.referrerPolicy,'no-referrer');
-assert.equal(frame.src,'/analytics-frame.html?v=7');
+assert.equal(frame.src,'/analytics-frame.html?v=8');
 assert.equal(consent.storage.get('workbench-analytics-preference-v3'),'yes');
 assert.equal(consent.messages.length,0,'wait for the frame load');
 frame.load();
@@ -48,6 +48,10 @@ assert.equal(consent.items.filter(n=>n.tag==='iframe').length,1,'one measurement
 assert.ok(!consentFixture('no','?wb_analytics_debug=1').items.some(n=>n.tag==='iframe'));
 assert.ok(!consentFixture('yes','','https://workbenchcad.github.io/feedback/').items.some(n=>n.tag==='iframe'));
 assert.ok(!consentFixture('yes','','https://example.com/').items.some(n=>n.tag==='iframe'));
+const fullStore=consentFixture('yes','?wb_analytics_debug=1',undefined,true);
+fullStore.button('Decline analytics').click();
+assert.ok(fullStore.items.find(n=>n.tag==='iframe').removed);
+assert.equal(fullStore.storage.has('workbench-analytics-preference-v3'),false);
 const debugConsent=consentFixture('yes','?wb_analytics_debug=1&private=synthetic');
 const debugFrame=debugConsent.items.find(n=>n.tag==='iframe');
 debugFrame.load();
@@ -65,42 +69,59 @@ assert.equal(output.textContent,initial);
 debugConsent.handlers.message({source:debugFrame.contentWindow,origin:'null',data:{type:'workbench:analytics:status',status:'private data'}});
 assert.equal(output.textContent,initial);
 debugConsent.handlers.message({source:debugFrame.contentWindow,origin:'null',data:{type:'workbench:analytics:status',status:'collection-2xx'}});
-assert.match(output.textContent,/check GA4 DebugView/);
+assert.match(output.textContent,/GA4 Realtime/);
 for (const status of ['tag-loaded','processed','collection-observed']) {
  debugConsent.handlers.message({source:debugFrame.contentWindow,origin:'null',data:{type:'workbench:analytics:status',status}});
- assert.match(output.textContent,/check GA4 DebugView/);
+ assert.match(output.textContent,/GA4 Realtime/);
 }
 // Verify canonical-parent authentication, one standard configuration and redacted debug notices.
-function frameFixture(top=false) {
+function frameFixture(top=false,frameOrigin='null',lockCookie=false) {
  const messages=[],handlers={},scripts=[],docHandlers={};
  let resourceCallback;
  const parent={postMessage:(data,origin)=>messages.push({data,origin})};
- const window={parent,crypto:{getRandomValues:a=>{a[0]=123;a[1]=456;return a}},addEventListener:(k,f)=>{handlers[k]=f},PerformanceObserver:class{constructor(fn){resourceCallback=fn}observe(opts){assert.equal(opts.type,'resource')}}};
+ const window={parent,origin:frameOrigin,addEventListener:(k,f)=>{handlers[k]=f},PerformanceObserver:class{constructor(fn){resourceCallback=fn}observe(opts){assert.equal(opts.type,'resource')}}};
  if(top)window.parent=window;
- vm.runInNewContext(analyticsFrame,{window,URL,Date,document:{createElement:()=>({}),head:{append:n=>scripts.push(n)},addEventListener:(k,f)=>{docHandlers[k]=f}}},{filename:'analytics-frame.js'});
+ const document={createElement:()=>({}),head:{append:n=>scripts.push(n)},addEventListener:(k,f)=>{docHandlers[k]=f}};
+ // Reproduce the throwing native cookie accessor on a sandboxed document.
+ Object.defineProperty(document, 'cookie', {
+   configurable:!lockCookie,
+   get(){throw Error('Sandboxed document')},
+   set(){throw Error('Sandboxed document')}
+ });
+ vm.runInNewContext(analyticsFrame,{window,URL,Date,document},{filename:'analytics-frame.js'});
  function init(path='/learn/c01/',debug=false,origin='https://workbenchcad.github.io',source=parent){handlers.message?.({source,origin,data:{type:'workbench:analytics:init',path,debug}})}
- return {window,parent,messages,handlers,scripts,docHandlers,init,resource:list=>resourceCallback({getEntries:()=>list})};
+ return {window,document,parent,messages,handlers,scripts,docHandlers,init,resource:list=>resourceCallback({getEntries:()=>list})};
 }
+const unisolated=frameFixture(false,'https://workbenchcad.github.io');
+unisolated.init();
+assert.equal(unisolated.scripts.length,0,'require an opaque origin');
+const locked=frameFixture(false,'null',true);
+locked.init('/',true);
+assert.equal(locked.scripts.length,0,'fail closed if the cookie barrier cannot be installed');
+assert.equal(locked.messages[0].data.status,'runtime-error');
 const runtime=frameFixture();
 assert.equal(runtime.scripts.length,0,'no tag until authenticated parent message');
 runtime.init('/learn/',false,'https://example.com');
 runtime.init('/learn/',false,'https://workbenchcad.github.io',{});
-for(const route of ['/dashboard/','/feedback/','/learn/c01/?private=synthetic','/learn/c01/#note','https://example.com/'])runtime.init(route);
+for(const route of ['/learn/c00/','/learn/c41/','/learn/arbitrary-slug/','/dashboard/','/feedback/','/learn/c01/?private=synthetic','/learn/c01/#note','https://example.com/'])runtime.init(route);
 assert.equal(runtime.scripts.length,0);
 runtime.init();
 runtime.init();
 assert.equal(runtime.scripts.length,1);
 assert.equal(runtime.scripts[0].src,'https://www.googletagmanager.com/gtag/js?id=G-4WFLY7LMW2');
 assert.equal(runtime.scripts[0].referrerPolicy,'no-referrer');
+assert.equal(runtime.document.cookie,'');
+runtime.document.cookie='synthetic=discard';
+assert.equal(runtime.document.cookie,'');
 const commands=runtime.window.dataLayer.map(e=>Array.from(e));
-assert.equal(JSON.stringify(commands.map(e=>e[0])),JSON.stringify(['consent','js','config','event']));
-const consentSettings=commands[0][2];
-assert.equal(consentSettings.analytics_storage,'granted');
+assert.equal(JSON.stringify(commands.map(e=>e[0])),JSON.stringify(['js','consent','config','event']));
+const consentSettings=commands[1][2];
+assert.equal(consentSettings.analytics_storage,'denied');
 for(const key of ['ad_storage','ad_user_data','ad_personalization'])assert.equal(consentSettings[key],'denied');
 const config=commands[2];
 assert.equal(config[1],'G-4WFLY7LMW2');
 assert.equal(config[2].send_page_view,false);
-assert.equal(config[2].client_id,'123.456');
+assert.equal(config[2].client_id,undefined);
 assert.equal(config[2].page_location,'https://workbenchcad.github.io/learn/c01/');
 assert.equal(config[2].page_referrer,'');
 assert.equal(config[2].page_title,'Workbench CAD');
@@ -120,11 +141,12 @@ assert.equal(debugRuntime.window.dataLayer[3][2].debug_mode,true);
 debugRuntime.scripts[0].onload();
 debugRuntime.window.dataLayer[3][2].event_callback();
 debugRuntime.handlers.error({message:'private data'});
-const collect='https://region1.google-analytics.com/g/collect?tid=G-4WFLY7LMW2&en=page_view';
+const collect='https://region1.google-analytics.com/g/collect?tid=G-4WFLY7LMW2&en=page_view&dl=https%3A%2F%2Fworkbenchcad.github.io%2F';
 debugRuntime.resource([
  {name:collect+'&cid=synthetic-secret',responseStatus:204},
  {name:collect,responseStatus:0},
  {name:collect,responseStatus:403},
+ {name:collect+'analytics-frame.html',responseStatus:204},
  {name:collect.replace('page_view','session_start'),responseStatus:200},
  {name:collect.replace('G-4WFLY7LMW2','G-OTHER'),responseStatus:200},
  {name:collect.replace('region1.google-analytics.com','example.com'),responseStatus:200}
@@ -148,13 +170,14 @@ async function checkAnalyticsCache() {
  handlers.install({waitUntil:p=>{installation=p}});
  await installation;
  assert.ok(installed.every(r=>r.cache==='reload'));
- assert.ok(installed.some(r=>r.url.endsWith('/analytics-client.js?v=7')));
+ for(const route of ['/','/index.html'])assert.ok(installed.some(r=>new URL(r.url).pathname===route));
+ assert.ok(installed.some(r=>r.url.endsWith('/analytics-client.js?v=8')));
  function request(url){let promise;handlers.fetch({request:{url,method:'GET'},respondWith:p=>{promise=p}});return promise}
  assert.equal(await request('https://workbenchcad.github.io/?wb_analytics_debug=1'),cached);
- assert.equal(await request('https://workbenchcad.github.io/analytics-client.js?v=7'),cached);
+ assert.equal(await request('https://workbenchcad.github.io/analytics-client.js?v=8'),cached);
  assert.equal(await request('https://workbenchcad.github.io/analytics-client.js?v=6'),undefined);
  assert.equal(await request('https://workbenchcad.github.io/course-app.js'),cached);
- assert.deepEqual(matched,['/','/analytics-client.js?v=7','/course-app.js']);
+ assert.deepEqual(matched,['/','/analytics-client.js?v=8','/course-app.js']);
  assert.equal(request('https://www.googletagmanager.com/gtag/js'),undefined);
 }
 checkAnalyticsCache().then(()=>console.log('Versioned consent client and offline shell checks passed')).catch(error=>{console.error(error);process.exitCode=1});

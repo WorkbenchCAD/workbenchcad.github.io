@@ -1,7 +1,7 @@
 ## P1 — GA4 page-view delivery
 
-- Review · The observed production homepage lacked the consent client and frame permission present in the canonical build. The lesson index loaded the tag after opt-in, with no confirmed collection. Version the shell and consent client together, route one explicit page view and distinguish processing from network evidence.
-- Blocked · Verify the served revision and a matching HTTP 2xx plus GA4 DebugView or Realtime event. See the consolidated owner review.
+- Review · PR #18 reproduces the old HTTP cache entering a new worker and the Google tag failing in an opaque frame. Version 8 refreshes the cached shell and emits one storage-free page view after consent. Two isolated candidate visits received genuine HTTP 204 responses from Google.
+- Blocked · Match the synthetic event in the intended GA4 property, review applicable filters, then verify the exact deployed revision and repeat the network and reporting checks after an owner-initiated release. See OWNER_ACTIONS.md.
 
 # Prioritized backlog
 
@@ -68,12 +68,6 @@ Status key: Ready = eligible; Blocked = dependency or owner approval; Review = i
 - All 162 signed-prism and independent Boolean cross-section checks passed; 102 model static feature schedules match runtime data.
 - Build, 147-page link/index/accessibility/security checks, JS syntax and regression suite; deployment gate and scheduled availability check.
 - Import write-before-state-change, clarify self-reported progress, label progress bars, feedback guide and public issue form, metadata and original reference article.
-
-## Optional page-visit measurement — review pending
-
-- Owner-approved GTM integration candidate; verify consent, iframe isolation, published page URLs, container configuration and live synthetic analytics delivery before any publication. No deployment or telemetry verified.
-
-## Optional analytics delivery · superseded by clean analytics reset
 
 ## Visual refresh — review pending
 

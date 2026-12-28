@@ -46,7 +46,7 @@ def check(root):
             require(any(t == 'a' and a.get('href') == support_path for t,a in tags), f'missing support link {support_path}')
         if not route or route.startswith('learn'):
             clients = [a.get('src') for t,a in tags if t == 'script' and 'analytics-client' in a.get('src','')]
-            require(clients == ['/analytics-client.js?v=7'], 'missing or duplicate versioned consent client')
+            require(clients == ['/analytics-client.js?v=8'], 'missing or duplicate versioned consent client')
             policies = [a.get('content','') for t,a in tags if t == 'meta' and
                         a.get('http-equiv','').lower() == 'content-security-policy']
             require(len(policies) == 1 and "frame-src 'self'" in policies[0], 'missing local analytics frame policy')

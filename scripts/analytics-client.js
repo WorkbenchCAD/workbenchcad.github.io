@@ -9,7 +9,7 @@
     const url = new URL(canonical.href);
     if (url.origin !== 'https://workbenchcad.github.io') return;
     path = url.pathname;
-    if (!/^\/(?:learn\/(?:[a-z0-9-]+\/)?)?$/.test(path)) return;
+    if (!/^\/(?:learn\/(?:c(?:0[1-9]|[1-3][0-9]|40)\/)?)?$/.test(path)) return;
   } catch (_) { return; }
   // Explicit diagnostic switch only; never forward arbitrary URL parameters.
   const debug = new URLSearchParams(document.location?.search || '').get('wb_analytics_debug') === '1';
@@ -41,7 +41,6 @@
   document.body.append(panel, preferences);
   const status = debug ? document.createElement('output') : null;
   if (status) {
-    status.textContent = 'Analytics diagnostic: awaiting consent.';
     status.setAttribute('aria-live', 'polite');
     document.body.append(status);
     const messages = {
@@ -50,7 +49,7 @@
       'runtime-error':'Analytics frame reported a runtime error.',
       'collection-observed':'Matching collection resource observed. Check Network for HTTP status.',
       'collection-error':'Matching collection resource returned an HTTP error.',
-      'collection-2xx':'Collection request returned success; check GA4 DebugView.',
+      'collection-2xx':'Collection returned HTTP success. Confirm the event in GA4 Realtime.',
       'blocked':'Analytics request blocked by content security policy.',
       'tag-error':'Google tag failed to load.'
     };
@@ -84,17 +83,28 @@
         if (frame === current && choice === 'yes')
           current.contentWindow.postMessage({type:'workbench:analytics:init',path,debug}, '*');
       });
-      current.src = '/analytics-frame.html?v=7';
+      current.src = '/analytics-frame.html?v=8';
       if (status) status.textContent = 'Analytics diagnostic: initializing.';
       document.body.append(current);
-    } else if (choice !== 'yes' && frame) {
-      frame.remove(); frame = null;
-      if (status) status.textContent = 'Analytics diagnostic: consent withdrawn.';
+    } else if (choice !== 'yes') {
+      frame?.remove();
+      frame = null;
+      if (status && started) status.textContent = 'Analytics diagnostic: consent withdrawn.';
+      else if (status) status.textContent = choice === 'no' ? 'Analytics diagnostic: declined.' : 'Analytics diagnostic: awaiting consent.';
+    } else if (!frame && status) {
+      status.textContent = 'Analytics diagnostic: allowed for the next page.';
     }
   }
   function choose(value) {
     choice = value;
-    try { localStorage.setItem(key, value); } catch (_) {}
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // A full store can reject replacement of a saved opt-in.
+      if (value === 'no') {
+        try { localStorage.removeItem(key); } catch { /* In-memory decline still applies. */ }
+      }
+    }
     renderFrame();
     show(false);
     if (typeof preferences.focus === 'function') preferences.focus();
