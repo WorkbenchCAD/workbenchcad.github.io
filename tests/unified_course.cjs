@@ -6,9 +6,8 @@ const el=s=>{if(!nodes.has(s))nodes.set(s,{innerHTML:'',textContent:'',style:{},
 const ctx=vm.createContext({window:{addEventListener(){},scrollTo(){}},document:{querySelector:el,documentElement:{dataset:{}},body:{classList:{remove(){},toggle(){}}},addEventListener(k,f){events.set(k,f)}},location:{hash:''},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},setTimeout:()=>0,clearTimeout(){},confirm:()=>true,assert,console});
 const index=fs.readFileSync(path.join(site,'index.html'),'utf8'),scripts=[...index.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]);
 const courseScripts=['course-data.js','academy-data.js','academy-visuals.js','academy.js','academy-foundations.js','academy-projects.js','workspace-tools.js','course-app.js'];
-assert.deepEqual(scripts,[...courseScripts,'/measurement-client.js?v=2']);
+assert.deepEqual(scripts,courseScripts);
 for(const name of courseScripts)vm.runInContext(fs.readFileSync(path.join(site,name),'utf8'),ctx,{filename:name});
-require('./measurement.cjs')(site).catch(error=>{console.error(error);process.exitCode=1});
 const routes=vm.runInContext("['home','learn','dashboard','placement','crosswalk','search','mission','settings','faq','updates','bookmarks','review','glossary','calculator',...ACADEMY.flatMap(u=>['unit:'+u.id,'unitcheck:'+u.id,...u.lessons.map(l=>'concept:'+l.id)]),...COURSE_APPLICATIONS.map(p=>'project:'+p.id)]",ctx);
 for(const r of routes){
  ctx.location.hash='#'+r;vm.runInContext('route=safeRoute();render();assert.equal(route,location.hash.slice(1))',ctx);
@@ -25,7 +24,7 @@ vm.runInContext(`
   assert.equal(validState(fresh).theme,'system');
   for(const broken of [{...fresh.workspace,bookmarks:['C01','C01']},{...fresh.workspace,last:'private'},{...fresh.workspace,missed:{'C01:practice:99':true}},{...fresh.workspace,lessonNotes:{C01:'x'.repeat(4001)}}])assert.throws(()=>wbRestore(broken));
   const beforeWorkspace=state;state=fresh;
-  assert.match(wbSettings(),/System/);assert.match(wbSettings(),/wb-cookie-slot/);
+  assert.match(wbSettings(),/System/);assert.match(wbSettings(),/Privacy policy/);
   assert.match(wbMission(),/Learning references/);assert.equal((wbFaq().match(/<details>/g)||[]).length,WB_FAQ.length);
   assert.match(wbBookmarks(),/C01/);assert.match(wbLessonTools('C01'),/&lt;synthetic note&gt;/);assert.ok(!wbLessonTools('C01').includes('<synthetic note>'));
   assert.match(wbReview(),/C01:practice:0/);assert.equal(wbNext().id,ACADEMY[3].lessons[0].id);

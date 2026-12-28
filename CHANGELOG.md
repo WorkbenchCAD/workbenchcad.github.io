@@ -1,3 +1,7 @@
+## Visitor tracking removal — owner-requested
+
+- Remove all visitor tracking runtime code, settings controls, third-party resource permissions, related tests and cache entries. Update privacy and README; retain local learning records, Search Console verification, and GitHub Pages hosting. Previous measurement entries below are historical, not release instructions.
+
 ## Page measurement — direct standard tag (owner-requested candidate)
 
 - Remove the measurement iframe and its two runtime assets. Load a single Google tag directly after renewed analytics opt-in, deny advertising consent, use session cookies, send one explicitly configured canonical page view, retain past opt-outs, disable and reload on withdrawal, and advance the service-worker cache.

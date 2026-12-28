@@ -1,7 +1,6 @@
-## P1 — Direct GA4 page-visit delivery
+## P1 — Visitor tracking removal
 
-- Review · Candidate removes the sandbox at the owner's request; rebuilt page generated a collection resource, and GA4 Realtime displayed one view with the unique synthetic candidate title. Consent and withdrawal regressions passed.
-- Pending · Owner privacy review, quality workflow, protected deployment and actual canonical production page-view verification. No production changes or new integration.
+- Review · Remove the tracking client and all runtime, CSS, UI, tests and CSP permissions. Owner requests removal of the external property. Confirm after protected owner deployment; retain no new tracking.
 
 # Prioritized backlog
 

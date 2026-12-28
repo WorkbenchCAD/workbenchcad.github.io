@@ -44,22 +44,18 @@ def check(root):
         require(any(t == 'meta' and a.get('http-equiv','').lower() == 'content-security-policy' and "default-src 'none'" in a.get('content','') for t,a in tags), 'missing restrictive CSP')
         for support_path in ('/privacy/', '/terms/', '/feedback/'):
             require(any(t == 'a' and a.get('href') == support_path for t,a in tags), f'missing support link {support_path}')
-        if not route or route.startswith('learn'):
-            clients = [a.get('src') for t,a in tags if t == 'script' and 'measurement-client' in a.get('src','')]
-            require(clients == ['/measurement-client.js?v=2'], 'missing or duplicate versioned consent client')
-            policies = [a.get('content','') for t,a in tags if t == 'meta' and
-                        a.get('http-equiv','').lower() == 'content-security-policy']
-            require(len(policies) == 1, 'missing unique learning-page CSP')
-            if len(policies) == 1:
-                directives = {p.strip().split()[0]: p.strip().split()[1:] for p in policies[0].split(';') if p.strip()}
-                require(set(directives.get('script-src', [])) == {"'self'", 'https://www.googletagmanager.com'}, 'unexpected script allowlist')
-                for directive in ('connect-src', 'img-src'):
-                    require(set(s for s in directives.get(directive, []) if 'https:' in s) ==
-                            {'https://www.googletagmanager.com', 'https://*.google-analytics.com', 'https://*.analytics.google.com'}, 'unexpected analytics destination')
-                require('frame-src' not in directives, 'retired measurement frame policy')
+        policies = [a.get('content','') for t,a in tags if t == 'meta' and
+                    a.get('http-equiv','').lower() == 'content-security-policy']
+        require(len(policies) == 1, 'missing unique CSP')
+        if len(policies) == 1:
+            directives = {p.strip().split()[0]: p.strip().split()[1:] for p in policies[0].split(';') if p.strip()}
+            require(directives.get('default-src') == ["'none'"], 'unexpected default resource policy')
+            require(set(directives.get('script-src', [])) <= {"'self'"}, 'third-party script access')
+            require(set(directives.get('connect-src', [])) <= {"'self'"}, 'third-party network access')
+            require(set(directives.get('img-src', [])) <= {"'self'", 'data:'}, 'third-party image access')
+            require(set(directives.get('frame-src', [])) <= {"'none'"}, 'third-party frame access')
         if route in ('privacy', 'terms', 'feedback'):
             allowed = ['/feedback/copy.js'] if route == 'feedback' else []
-            require(not any('google' in a.get('content','') for t,a in tags if t=='meta' and a.get('http-equiv','').lower()=='content-security-policy'), 'Google access on support page')
             require([a.get('src') for t,a in tags if t == 'script'] == allowed, 'unexpected script on support page')
             require(not any(t == 'form' for t,a in tags), 'support pages must not submit data')
         for tag, attrs in tags:
@@ -81,12 +77,6 @@ def check(root):
                 if target.is_dir():
                     target /= 'index.html'
                 require(target.is_file(), f'broken internal URL {link}')
-    for name in ('analytics-client.js', 'analytics-frame.js', 'analytics-frame.html', 'measurement-frame.js', 'measurement-frame.html'):
-        if (root/name).exists():
-            problems.append('Retired measurement asset remains: '+name)
-    for name in ('measurement-client.js',):
-        if not (root/name).is_file():
-            problems.append('Missing measurement asset: '+name)
     sitemap = ET.parse(root/'sitemap.xml')
     actual = {e.text for e in sitemap.findall('.//{*}loc')}
     if actual != expected:

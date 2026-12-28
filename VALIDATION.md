@@ -284,3 +284,7 @@ The owner asked to remove the sandbox after repeat opaque-frame failures. An iso
 - A browser preview of the built c01 lesson with only the test origin and page title substituted showed consent awaiting, a matching collection resource after Allow, and a declined state after withdrawal/reload.
 - GA4 Realtime displayed one view labeled **Workbench direct candidate synthetic validation**. This confirms end-to-end receipt for that synthetic candidate; it does not establish receipt from the deployed production revision.
 - Full hosted quality workflow, native browser matrix, final production network/Realtime check and qualified privacy review remain release gates. No production deployment performed.
+
+## Visitor tracking removal — December 28, 2026
+
+Owner requested all tracking code removed. Earlier measurement validation entries are historical and superseded. Tracking assets, setup tests, UI, CSS, CSP allowances and service-worker references have been removed. Public page checks require local scripts, images and connections only; privacy policy and README reflect local-only learning storage and hosting. Production still requires owner deployment.

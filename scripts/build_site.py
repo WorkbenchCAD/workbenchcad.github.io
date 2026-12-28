@@ -50,24 +50,6 @@ def copy_public_source(source, output):
         shutil.copyfile(path, target)
 
 
-# Only learning pages permit the existing Google tag; it is loaded after opt-in.
-GOOGLE_TAG = 'https://www.googletagmanager.com'
-GOOGLE_COLLECTION = 'https://*.google-analytics.com https://*.analytics.google.com'
-def add_page_measurement(content):
-    def policy(match):
-        directives = {part.strip().split()[0]: part.strip().split()[1:]
-                      for part in match.group(2).split(';') if part.strip()}
-        for name, sources in (
-            ('script-src', ["'self'", GOOGLE_TAG]),
-            ('connect-src', [GOOGLE_TAG, *GOOGLE_COLLECTION.split()]),
-            ('img-src', [GOOGLE_TAG, *GOOGLE_COLLECTION.split()]),
-        ):
-            directives[name] = list(dict.fromkeys(directives.get(name, []) + sources))
-        return match.group(1) + '; '.join(' '.join([name, *values]) for name, values in directives.items()) + match.group(3)
-    content = re.sub(r'(http-equiv="Content-Security-Policy" content=")([^"]+)(")', policy, content, count=1)
-    return content.replace('</head>', '<script defer src="/measurement-client.js?v=2"></script></head>', 1)
-
-
 def build(output):
     output.mkdir(parents=True, exist_ok=False)
     for name in ('Upload_1', 'Upload_2', 'Upload_3'):
@@ -130,11 +112,7 @@ def build(output):
                     '<meta property="og:site_name" content="Workbench CAD">'
                     '<meta name="twitter:card" content="summary">')
             content = content.replace('</head>', tags+'</head>')
-            if path.relative_to(output).as_posix() == 'index.html' or path.relative_to(output).as_posix().startswith('learn/'):
-                content = add_page_measurement(content)
         path.write_text(content)
-    # The single local consent client is not part of the sitemap.
-    shutil.copyfile(ROOT/'scripts'/'measurement-client.js', output/'measurement-client.js')
     # Derive the sitemap from actual files, including any new public resources.
     ET.register_namespace('', NS)
     sitemap = ET.Element(f'{{{NS}}}urlset')
