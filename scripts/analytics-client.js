@@ -83,7 +83,7 @@
         if (frame === current && choice === 'yes')
           current.contentWindow.postMessage({type:'workbench:analytics:init',path,debug}, '*');
       });
-      current.src = '/analytics-frame.html?v=8';
+      current.src = '/analytics-frame.html?v=9';
       if (status) status.textContent = 'Analytics diagnostic: initializing.';
       document.body.append(current);
     } else if (choice !== 'yes') {

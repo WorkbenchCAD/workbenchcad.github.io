@@ -1,3 +1,7 @@
+## Additional GTM container — proposed, not deployed
+
+- Retain direct GA4 and request GTM-5RX4S7VB only from the opt-in, script-only analytics frame; share the existing data layer, preserve denied storage and advertising settings, and refresh the client/frame/cache to v9. Duplicate collection depends on external container configuration and requires owner review.
+
 ## Opt-in GA4 collection and offline updates — review pending
 
 - Refresh the whole shell when installing the worker. Pin the consent client and frame assets to v8. Check the client and local frame policy on all 42 eligible pages.
