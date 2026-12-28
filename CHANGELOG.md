@@ -1,3 +1,8 @@
+## Page measurement — direct standard tag (owner-requested candidate)
+
+- Remove the measurement iframe and its two runtime assets. Load a single Google tag directly after renewed analytics opt-in, deny advertising consent, use session cookies, send one explicitly configured canonical page view, retain past opt-outs, disable and reload on withdrawal, and advance the service-worker cache.
+- Direct-tag browser preview generated a collection request and its uniquely titled synthetic visit was recorded in GA4 Realtime. Production verification is still required. Privacy notice now discloses that the third-party script shares the page origin with learner storage.
+
 ## Page measurement — ground-up replacement, pending owner review
 
 - Remove the previous three analytics runtime files and GTM loader. Rebuild one direct Google tag behind fresh explicit opt-in in an opaque frame; retain previous declines and no advertising or persistent analytics cookies. Replace the runtime tests and version the new assets. Earlier releases below are historical; no prior analytics path is active in the candidate.

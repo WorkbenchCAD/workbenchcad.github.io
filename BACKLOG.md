@@ -1,7 +1,7 @@
-## P1 — Ground-up page measurement rebuild
+## P1 — Direct GA4 page-visit delivery
 
-- Review · Delete retired analytics client/frame assets, remove GTM container and all redundant runtime paths, build one direct opt-in Google tag in a script-only frame and replace the tests and cache version.
-- Blocked · Verify the sole destination and actual GA4 Realtime receipt after a protected owner deployment. Preserve learner data and privacy controls. See OWNER_ACTIONS.md.
+- Review · Candidate removes the sandbox at the owner's request; rebuilt page generated a collection resource, and GA4 Realtime displayed one view with the unique synthetic candidate title. Consent and withdrawal regressions passed.
+- Pending · Owner privacy review, quality workflow, protected deployment and actual canonical production page-view verification. No production changes or new integration.
 
 # Prioritized backlog
 

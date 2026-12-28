@@ -21,13 +21,16 @@ class PublicSourceTests(unittest.TestCase):
     def test_analytics_preserves_restrictive_csp(self):
         page = '<html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; connect-src \'self\'"></head><body></body></html>'
         result = add_page_measurement(page)
-        self.assertIn("default-src 'none'; script-src 'self'; connect-src 'self'; frame-src 'self'", result)
-        self.assertIn('<script defer src="/measurement-client.js?v=1"></script>', result)
-        self.assertNotIn('googletagmanager.com', result)
+        self.assertIn("default-src 'none'; script-src 'self' https://www.googletagmanager.com; connect-src 'self'", result)
+        self.assertIn('<script defer src="/measurement-client.js?v=2"></script>', result)
+        self.assertNotIn('<script async src="https://', result)
+        self.assertNotIn('frame-src', result)
 
     def test_analytics_adds_local_script_to_reading_page(self):
         page = '<html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'self\'"></head></html>'
-        self.assertIn("frame-src 'self'; script-src 'self'", add_page_measurement(page))
+        result = add_page_measurement(page)
+        self.assertIn("style-src 'self'; script-src 'self' https://www.googletagmanager.com", result)
+        self.assertIn('connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com', result)
 
     def test_expected_public_page_is_copied(self):
         lesson = self.source / 'feedback' / 'index.html'
