@@ -45,8 +45,8 @@ def check(root):
         for support_path in ('/privacy/', '/terms/', '/feedback/'):
             require(any(t == 'a' and a.get('href') == support_path for t,a in tags), f'missing support link {support_path}')
         if not route or route.startswith('learn'):
-            clients = [a.get('src') for t,a in tags if t == 'script' and 'analytics-client' in a.get('src','')]
-            require(clients == ['/analytics-client.js?v=10'], 'missing or duplicate versioned consent client')
+            clients = [a.get('src') for t,a in tags if t == 'script' and 'measurement-client' in a.get('src','')]
+            require(clients == ['/measurement-client.js?v=1'], 'missing or duplicate versioned consent client')
             policies = [a.get('content','') for t,a in tags if t == 'meta' and
                         a.get('http-equiv','').lower() == 'content-security-policy']
             require(len(policies) == 1 and "frame-src 'self'" in policies[0], 'missing local analytics frame policy')
@@ -74,6 +74,12 @@ def check(root):
                 if target.is_dir():
                     target /= 'index.html'
                 require(target.is_file(), f'broken internal URL {link}')
+    for name in ('analytics-client.js', 'analytics-frame.js', 'analytics-frame.html'):
+        if (root/name).exists():
+            problems.append('Retired measurement asset remains: '+name)
+    for name in ('measurement-client.js', 'measurement-frame.js', 'measurement-frame.html'):
+        if not (root/name).is_file():
+            problems.append('Missing measurement asset: '+name)
     sitemap = ET.parse(root/'sitemap.xml')
     actual = {e.text for e in sitemap.findall('.//{*}loc')}
     if actual != expected:
