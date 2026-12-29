@@ -27,6 +27,8 @@ Nonurgent decisions are recorded here for one weekly review. Report possible fin
 
 | OA-17 | Review two tabs with synthetic notes, a quiz, reset and a delayed import. Confirm the stale tab prompts for reload and preserves the newer record. Review Settings including reset confirmation , FAQ keyboard controls, note/bookmark persistence, mistake retry, calculator, and four lesson orbit views on mobile and desktop. Native browser and formal drawing review remain unavailable. Review policy wording with guardian/qualified reviewer. Owner initiates any production release after checks. | Before learning workspace release |
 
+| OA-18 | Review the guided learning PR after CI, run the focused browser test and inspect the beginner flow at all four widths; confirm optional projects and exact lesson links work before promoting. | Before guided learning release |
+
 Merging a PR or passing CI is not approval to deploy. Every production deployment, new external integration and potentially destructive operation requires specific owner approval. No separate external outreach messages, accounts, subscriptions or paid resources are authorized.
 
 ## Visitor tracking removal

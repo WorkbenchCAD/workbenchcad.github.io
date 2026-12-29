@@ -1,3 +1,11 @@
+## Guided learning experience — December 28, 2026
+
+- Addressed two community usability reports: simplify repetitive curriculum labels and descriptions, highlight the next unchecked concept, and make the beginner route explicit.
+- Home now recommends the next concept (with a separate resume-last-lesson action when appropriate); unit and curriculum lists use compact rows and optional project groups. Existing routes remain accessible.
+- Lesson sections provide a learn → practice → transfer sequence, directional actions after successful submissions, and direct return-to-explanation controls. Unit review feedback and each CAD project link to exact relevant concepts. Project prerequisite counts use existing progress, never a new lock.
+- Adapted general design principles from [Duolingo's learning path](https://blog.duolingo.com/new-duolingo-home-screen-design/), [Brilliant's learning paths](https://brilliant.org/help/features/what-are-learning-paths/), and [Khan Academy's mastery documentation](https://support.khanacademy.org/hc/en-us/articles/115002552631-What-are-Course-and-Unit-Mastery); no proprietary interface or content copied.
+- No changes to question content, grading, CAD geometry, v1 backup format, tracking, or deployment protection. Cache bumped. Local automated quality checks passed; browser execution blocked by missing Chromium binary.
+
 ## Visitor tracking removal — owner-requested
 
 - Remove all visitor tracking runtime code, settings controls, third-party resource permissions, related tests and cache entries. Update privacy and README; retain local learning records, Search Console verification, and GitHub Pages hosting. Previous measurement entries below are historical, not release instructions.

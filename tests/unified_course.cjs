@@ -42,6 +42,34 @@ vm.runInContext(`
   confirm=()=>true;localStorage.setItem=()=>{throw Error('synthetic quota')};assert.equal(wbReset(),false);assert.equal(JSON.stringify(state),beforeReset);
   localStorage.setItem=oldWrite;assert.equal(wbReset(),true);assert.equal(state.workspace.bookmarks.length,0);assert.equal(state.workspace.units,'SI');assert.equal(state.theme,'system');confirm=oldConfirm;state=beforeWorkspace;
   assert.equal(ACADEMY_LESSONS.length,40);
+  // Guided route: start, feedback, checked lesson, next recommendation, exact lesson/project links.
+  const guideBefore=state;state=defaults();
+  assert.match(academyHome(),/href="#concept:C01">Start here/);
+  assert.equal((academyLearn().match(/compact-lesson is-next/g)||[]).length,1);
+  assert.match(academyLearn(),/compact-lesson is-next" href="#concept:C01"/);
+  assert.ok(!academyLearn().includes('Not started'));
+  assert.ok(!academyLearn().includes(academyLesson('C02').goal));
+  assert.match(academyLessonPage('C01'),/data-section="lesson-practice"/);
+  assert.match(academyLessonPage('C01'),/data-section="lesson-explanation"/);
+  function answerData(qs){const d={};qs.forEach((q,i)=>{if(q.kind==='multi'){d['q'+i+'_confirmed']='1';for(const j of q.answer)d['q'+i+'_'+j]='1'}else d['q'+i]=String(q.answer)});return d}
+  const firstLesson=academyLesson('C01'),practiceResult={innerHTML:''},transferResult={innerHTML:''};
+  academySubmit({dataset:{id:'C01',kind:'practice'},querySelector:()=>practiceResult},answerData(firstLesson.practice));
+  assert.match(practiceResult.innerHTML,/Continue to transfer check/);
+  academySubmit({dataset:{id:'C01',kind:'transfer'},querySelector:()=>transferResult},answerData([firstLesson.transfer]));
+  assert.equal(academyStatus(firstLesson),'Checked');
+  assert.match(transferResult.innerHTML,/href="#concept:C02">Next concept/);
+  state.workspace.last='C01';
+  assert.match(academyHome(),/href="#concept:C02">Continue learning/);
+  assert.match(academyHome(),/href="#concept:C01">Resume last lesson/);
+  assert.match(academyLearn(),/compact-lesson is-next" href="#concept:C02"/);
+  const unitResult={innerHTML:''};academySubmit({dataset:{id:'U1',kind:'unit'},querySelector:()=>unitResult},answerData(academyUnit('U1').lessons.map(l=>l.review)));
+  for(const l of academyUnit('U1').lessons)assert.ok(unitResult.innerHTML.includes('href="#concept:'+l.id+'"'));
+  for(const p of COURSE_APPLICATIONS)for(const id of PROJECT_CONCEPTS[p.id]){
+    assert.ok(academyProjectPage(p.id).includes('href="#concept:'+id+'"'));
+    assert.ok(academyLessonPage(id).includes('href="#project:'+p.id+'"'));
+  }
+  state=guideBefore;
+
   // Exercise the published answer keys after option shuffling.
   for(const lesson of ACADEMY_LESSONS){
     for(const q of [...lesson.practice,lesson.transfer,lesson.review]){

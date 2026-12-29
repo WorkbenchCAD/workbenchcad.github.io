@@ -1,3 +1,8 @@
+## P1 — Guided learning experience (community feedback)
+
+- Review · Prominent start/resume, compact curriculum rows with next concept highlight, ordered lesson actions, per-question unit review links, and optional projects with exact concept references. All synthetic route, content and progress regressions pass.
+- Blocked · Visual and interaction review in a real browser at 320, 390, 768 and 1440 px. The new focused browser test is ready; executable unavailable in this workstation. Owner review before release and outreach.
+
 ## P1 — Visitor tracking removal
 
 - Review · Remove the tracking client and all runtime, CSS, UI, tests and CSP permissions. Owner requests removal of the external property. Confirm after protected owner deployment; retain no new tracking.

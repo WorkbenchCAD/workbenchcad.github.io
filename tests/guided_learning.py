@@ -1,0 +1,87 @@
+"""Synthetic beginner journey and responsive layout checks; no external resources."""
+import functools
+import http.server
+import os
+from pathlib import Path
+import sys
+import threading
+from playwright.sync_api import sync_playwright
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args): pass
+
+site = Path(sys.argv[1]).resolve()
+screens = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+if screens: screens.mkdir(parents=True, exist_ok=True)
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(site)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+url = f'http://127.0.0.1:{server.server_port}/'
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or ('/usr/lib/chromium/chromium' if Path('/usr/lib/chromium/chromium').exists() else None))
+    context = browser.new_context(viewport={'width': 1440, 'height': 900}, service_workers='block')
+    context.route('**/*', lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
+    page = context.new_page()
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto(url)
+    def open_route(target):
+        page.evaluate('(target)=>location.hash=target',target)
+        page.wait_for_function('(target)=>route===target',arg=target)
+        assert page.locator('main h1').count()==1
+    def fit():
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), (page.url,page.viewport_size)
+    def answer(kind):
+        qs = page.evaluate("(kind)=>kind==='practice'?academyLesson('C01').practice:[academyLesson('C01').transfer]",kind)
+        form = page.locator(f'form[data-kind="{kind}"]')
+        for i,q in enumerate(qs):
+            if q['kind']=='multi':
+                for j in q['answer']: form.locator(f'[name=q{i}_{j}]').check()
+                form.locator(f'[name=q{i}_confirmed]').check()
+            elif q['kind']=='number': form.locator(f'[name=q{i}]').fill(str(q['answer']))
+            else: form.locator(f'[name=q{i}][value="{q["answer"]}"]').check()
+        form.locator('button[type=submit]').click()
+        assert 'saved locally' in form.locator('.academy-result').inner_text()
+        return form
+    assert page.locator('.hero-copy .primary').inner_text()=='Start here'
+    page.locator('.hero-copy .primary').click()
+    page.wait_for_function("route==='concept:C01'")
+    page.get_by_role('button',name='Try the practice exercise').click()
+    assert page.evaluate("document.activeElement.id==='lesson-practice'")
+    page.locator('#lesson-practice').get_by_role('button',name='Review this lesson').click()
+    assert page.evaluate("document.activeElement.id==='lesson-explanation'")
+    page.get_by_role('button',name='Try the practice exercise').click()
+    practice=answer('practice')
+    practice.get_by_role('button',name='Continue to transfer check').click()
+    assert page.evaluate("document.activeElement.id==='lesson-transfer'")
+    transfer=answer('transfer')
+    assert page.locator('.academy-titleline .academy-status').inner_text()=='Checked'
+    transfer.get_by_role('link',name='Next concept').click()
+    page.wait_for_function("route==='concept:C02'")
+    open_route('learn')
+    assert page.locator('.compact-lesson.is-next').count()==1
+    assert page.locator('.compact-lesson.is-next').get_attribute('href')=='#concept:C02'
+    assert page.locator('.compact-lesson').count()==40
+    assert all('Not started' not in text for text in page.locator('.curriculum-lessons').all_inner_texts())
+    assert page.locator('.compact-lesson small').count()==0
+    page.reload()
+    assert page.locator('.compact-lesson.is-next').get_attribute('href')=='#concept:C02'
+    open_route('project:P01')
+    page.locator('a[href="#concept:C06"]').click()
+    page.wait_for_function("route==='concept:C06'")
+    assert page.locator('a[href="#project:P01"]').count()>0
+    open_route('home')
+    assert page.locator('.hero-copy .primary').get_attribute('href')=='#concept:C02'
+    assert page.get_by_role('link',name='Resume last lesson').get_attribute('href')=='#concept:C06'
+    for width in (320,390,768,1440):
+        page.set_viewport_size({'width':width,'height':900})
+        for target in ('home','learn','unit:U1','concept:C01','project:P01','dashboard','search','bookmarks'):
+            open_route(target); fit()
+            if screens and target in ('home','learn','concept:C01'):
+                page.screenshot(path=str(screens/f'{target.replace(":","-")}-{width}.png'))
+    page.evaluate("state.theme='dark';wbApplyTheme()")
+    open_route('learn');fit()
+    if screens: page.screenshot(path=str(screens/'learn-dark.png'))
+    assert not errors,errors
+    browser.close()
+server.shutdown()
+print('Guided learning: first lesson, practice, transfer, next lesson, exact project links, resume, reload and 33 responsive/dark layout checks passed.')
