@@ -1,3 +1,11 @@
+## Guided learning experience — December 28, 2026
+
+- Baseline main 5b109a3, no open PRs returned, main quality workflow succeeded, production HTTP 200.
+- Geometry: 162 reference targets, 162 independent Boolean checks, 102 legacy static schedules. Seven public boundary tests; all app JavaScript parsed; legacy/advanced regression suites passed.
+- Clean public build: 45 HTML pages, 547 internal links, 76 unified routes, 10 CAD projects, support pages, backup compatibility and stale-tab/import guard passed.
+- New VM assertions: fresh learner starts at C01; correct practice offers transfer; correct transfer marks C01 checked and links C02; resume and recommended next are distinct; exactly one recommended curriculum row; no per-row Not started or goal subtitles; each unit-review result and each project maps to exact concepts. No changes to content or grading.
+- Added tests/guided_learning.py for actual browser flow and 33 responsive/dark checks. Browser launch failed because the installed Chromium launcher points to a missing executable; the Playwright-bundled binary is also unavailable. Layout, keyboard interaction, visual screenshots and browser/offline verification remain pending. No native CAD verification or learner effectiveness claim.
+
 ## Ground-up page measurement replacement — December 28, 2026
 
 Reviewed current main c3a0b64 and merged #20. The actual returning Workbench page was still v9 after the successful v10 deployment; navigating away and back released the old worker and exposed v10's fresh consent prompt. The signed-in previous stream still showed no data in the last 48 hours. No new account settings or history were changed.

@@ -310,3 +310,52 @@ th {color:var(--text); background:var(--accentsoft)}
 
 
 #wb-orbit-view{touch-action:none;cursor:grab}#wb-orbit-view:active{cursor:grabbing}
+
+/* Guided learning: a single recommended action, compact lists, and explicit lesson steps. */
+.academy-recommendation{display:flex;align-items:center;justify-content:space-between;gap:20px;border:2px solid var(--accent);border-radius:14px;background:var(--accentsoft);padding:20px 24px;margin:0 0 24px}
+.academy-recommendation .academy-overline{margin:0 0 5px}
+.academy-recommendation h2{font-size:clamp(21px,3vw,27px);margin:0}
+.academy-recommendation p:not(.academy-overline){font-size:14px;margin:6px 0 0}
+.academy-recommendation-action{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex-shrink:0}
+.academy-unit-next{border:2px solid var(--accent);background:var(--accentsoft)}
+.academy-unitcard{min-height:148px;padding:17px}
+.academy-unitcard h2{margin:0 0 15px}
+.hero-next{margin:12px 0 0;font-size:14px!important}
+.academy-hero .hero-facts{margin-top:14px}
+.curriculum-unit{padding:18px 22px}
+.curriculum-unit.current-unit{border-color:var(--accent)}
+.curriculum-unit .academy-unithead p{font-size:13px;margin:4px 0 0}
+.curriculum-lessons{margin-top:5px}
+.academy-lessonrow.compact-lesson{grid-template-columns:28px minmax(0,1fr) auto 14px;gap:10px;padding:12px 9px;min-height:51px;border-bottom:1px solid var(--line)}
+.compact-lesson strong{font-weight:600;overflow-wrap:anywhere}
+.compact-lesson.is-next{border:1px solid var(--accent);border-left-width:4px;border-radius:8px;background:var(--accentsoft);margin:5px 0;padding-left:9px}
+.compact-lesson.is-next strong{font-weight:800;color:var(--text)}
+.compact-lesson .lesson-done{color:var(--good);font-size:17px;font-weight:800}
+.compact-lesson .lesson-arrow{color:var(--muted)}
+.next-label{color:var(--accent);border-color:var(--accent);background:var(--panel)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.curriculum-projects{margin:12px 0 0;padding:10px 0 0;border:0;border-top:1px solid var(--line);border-radius:0}
+.curriculum-projects summary{padding:8px 0;cursor:pointer;font-weight:650;color:var(--muted)}
+.academy-lesson-guide{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:16px 0 8px}
+.lesson-guide-steps{display:flex;flex-wrap:wrap;gap:5px}
+.lesson-guide-steps .academy-button{border-color:transparent;background:transparent;font-weight:650;padding:8px 10px}
+.lesson-guide-steps .academy-button:hover{background:var(--accentsoft);border-color:var(--accent)}
+.lesson-guide-next{flex-shrink:0}
+#lesson-explanation,#lesson-practice,#lesson-transfer{scroll-margin-top:16px}
+.academy-explain>[data-section]{margin-top:16px}
+#lesson-practice h2,#lesson-transfer h2{margin-bottom:8px}
+#lesson-practice [data-section=lesson-explanation],#lesson-transfer [data-section=lesson-explanation]{font-size:13px;padding:6px 10px}
+.academy-result .academy-button{margin-top:8px}
+@media(max-width:760px){
+ .academy-recommendation{align-items:flex-start;flex-direction:column;padding:16px}
+ .academy-recommendation-action{justify-content:flex-start;flex-shrink:1}
+ .academy-lessonrow.compact-lesson{grid-template-columns:24px minmax(0,1fr) auto;gap:8px}
+ .compact-lesson .lesson-arrow{display:none}
+ .curriculum-unit{padding:14px}
+}
+@media(max-width:420px){
+ .academy-lessonrow.compact-lesson{grid-template-columns:20px minmax(0,1fr) auto;padding:11px 5px;gap:6px}
+ .compact-lesson .academy-status{font-size:11px;padding:3px 5px}
+ .lesson-guide-steps .academy-button{padding:6px 7px;font-size:12px}
+ .academy-unitcard{min-height:130px}
+}
