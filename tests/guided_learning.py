@@ -78,9 +78,37 @@ with sync_playwright() as pw:
     assert page.locator('.hero-copy .primary').get_attribute('href')=='#concept:C02'
     assert page.get_by_role('link',name='Resume last lesson').get_attribute('href')=='#concept:C06'
     assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()")=='#ffffff'
+    # Placement uses a single visible question, preserves answers while navigating,
+    # enables an honest skip, and never changes local course progress.
+    open_route('placement')
+    original_progress = page.evaluate("localStorage.getItem('workbench-cad-v1')")
+    form = page.locator('form[data-form="placement"]')
+    questions = page.evaluate('PLACEMENT.map(([,q])=>q)')
+    assert form.locator('[data-placement-step]:visible').count()==1
+    assert form.locator('[data-placement-position]').inner_text()=='Question 1 of 12'
+    assert form.get_by_role('button',name='Back').is_disabled()
+    for i,q in enumerate(questions):
+        assert form.locator('[data-placement-step]:visible').count()==1
+        assert form.locator('[data-placement-position]').inner_text()==f'Question {i+1} of 12'
+        if i!=1: # Deliberately leave the first numerical answer blank.
+            item=form.locator(f'[name=q{i}]')
+            if q['kind']=='number': item.fill(str(q['answer']))
+            else: form.locator(f'[name=q{i}][value="{q["answer"]}"]').check()
+        if i==1:
+            form.get_by_role('button',name='Back').click()
+            assert form.locator(f'[name=q0][value="{questions[0]["answer"]}"]').is_checked()
+            form.get_by_role('button',name='Next question').click()
+        form.locator('[data-placement-next]').click()
+    assert '11 / 12 correct' in form.locator('.academy-result').inner_text()
+    assert 'Unanswered' in form.locator('.academy-result').inner_text()
+    assert page.evaluate("localStorage.getItem('workbench-cad-v1')")==original_progress
+    form.get_by_role('button',name='Retake placement check').click()
+    assert form.locator('[data-placement-position]').inner_text()=='Question 1 of 12'
+    assert form.locator('[data-placement-answered]').inner_text()=='0 answered'
+    assert form.locator('input:checked').count()==0
     for width in (320,390,768,1440):
         page.set_viewport_size({'width':width,'height':900})
-        for target in ('home','learn','unit:U1','concept:C01','project:P01','dashboard','search','bookmarks'):
+        for target in ('home','learn','unit:U1','concept:C01','project:P01','dashboard','search','bookmarks','placement'):
             open_route(target); fit()
             if screens and target in ('home','learn','concept:C01'):
                 page.screenshot(path=str(screens/f'{target.replace(":","-")}-{width}.png'))
@@ -91,4 +119,4 @@ with sync_playwright() as pw:
     assert not errors,errors
     browser.close()
 server.shutdown()
-print('Guided learning: first lesson, practice, transfer, next lesson, exact project links, resume, reload and 33 responsive/dark layout checks passed.')
+print('Guided learning: first lesson, practice, transfer, next lesson, exact project links, resume, reload and placement navigation, 37 responsive/dark layout checks passed.')

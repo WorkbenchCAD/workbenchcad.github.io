@@ -1,3 +1,10 @@
+## Placement-check feedback — December 29, 2026
+
+- Remote main 54f24b1 (PR #26) has no open PRs at baseline. Verified each of the 17 modified remote-main blobs against the staged previous release before reproducing its entire tree in an isolated worktree. Original checkout and its pending local files were preserved.
+- All required local checks passed: 162 numerical geometry targets, 162 Boolean cross-sections, 102 model schedules, seven build-boundary tests, app JS syntax, regression and advanced lab, 45 public pages and 507 internal links, 76 interactive routes, ten projects, old v1 backups and stale-tab protection, support pages and diff whitespace.
+- New synthetic assertions cover 12 steps with one visible question, progress/answered count, navigation boundaries, back/retake, blank and invalid answers, all-correct and skipped scores, recommendation and unchanged learning state/storage. Questions remain original and software-neutral. No actual native CAD or learner effectiveness inference.
+- Added real-browser regression for interactive answers, backtracking, a skipped numerical answer, retake, progress preservation and four viewport widths. Playwright could not launch because its Chromium executable is missing, so candidate browser/keyboard and visual review remain pending. Existing production desktop/mobile observations apply only to PR #26, not this candidate.
+
 ## Learning experience polish — December 28, 2026
 
 - Verified remote main f7fbfed against the local baseline, successful main quality; no open PRs. Production light and dark theme colors previously verified.

@@ -1,3 +1,7 @@
+## Placement-check feedback release
+
+- Review the 12-question placement wizard, back/retake, skip behavior, six-unit recommendation and explanations on desktop and mobile with synthetic answers. Review candidate CI and native browser behavior before owner-initiated protected deployment. Placement does not alter saved learning records. No new external services or tracking.
+
 # Consolidated weekly owner review
 
 Nonurgent decisions are recorded here for one weekly review. Report possible financial costs, imminent data exposure or destructive-operation blockers immediately. Agents must not change account settings, request expanded access or self-approve any deployment.
