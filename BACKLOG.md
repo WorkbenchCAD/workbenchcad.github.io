@@ -1,3 +1,8 @@
+## P1 — White/blue visual polish and redundant controls
+
+- Review · White/slate/blue interface; accessible theme token contrast, distinct reading/diagram/practice surfaces, simplified lesson controls, collapsed secondary tools, and single next-lesson footer. Synthetic checks across all 40 lessons pass.
+- Blocked · Real desktop/mobile visual and keyboard review of the new release; executable unavailable. Owner reviews and deploys separately.
+
 ## P1 — Guided learning experience (community feedback)
 
 - Review · Prominent start/resume, compact curriculum rows with next concept highlight, ordered lesson actions, per-question unit review links, and optional projects with exact concept references. All synthetic route, content and progress regressions pass.
