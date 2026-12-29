@@ -316,7 +316,7 @@ vm.runInContext(`{
   assert.equal(validState(JSON.parse(JSON.stringify(state))).academy.practice.C01,3);
   assert.throws(()=>academyRestore({practice:{C01:4},transfer:{}}));
   assert.throws(()=>academyRestore({practice:{C01:0},transfer:{C01:'yes'}}));
-  assert.match(academyHome(),/Learn CAD\./);assert.match(academyProgress(),/1 of 40 concepts checked/);
+  assert.match(academyHome(),/Continue learning CAD/);assert.match(academyProgress(),/1 of 40 concepts checked/);
   assert.ok(!academyHome().includes('Practice library'));assert.match(academyLearn(),/Design-intent capstone/);
   state=before;location.hash='';
   console.log('Concept academy: 40 lessons, 200 distinct questions, 34 interactive diagrams, all routes, grading, review and legacy backup passed');

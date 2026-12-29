@@ -55,6 +55,10 @@ with sync_playwright() as pw:
     transfer=answer('transfer')
     assert page.locator('.academy-titleline .academy-status').inner_text()=='Checked'
     assert transfer.locator('a[href="#concept:C02"]').count()==0
+    page.locator('[name=original]').fill('12000')
+    page.locator('[name=updated]').fill('15000')
+    page.get_by_role('button',name='Check volumes').click()
+    assert 'First volume check complete!' in page.locator('.starter-form .academy-result').inner_text()
     page.locator('.academy-lessonfooter').get_by_role('link',name='Next concept').click()
     page.wait_for_function("route==='concept:C02'")
     open_route('learn')
@@ -66,6 +70,7 @@ with sync_playwright() as pw:
     page.reload()
     assert page.locator('.compact-lesson.is-next').get_attribute('href')=='#concept:C02'
     open_route('project:P01')
+    page.locator('.project-prerequisites summary').click()
     page.locator('a[href="#concept:C06"]').click()
     page.wait_for_function("route==='concept:C06'")
     assert page.locator('a[href="#project:P01"]').count()>0

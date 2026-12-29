@@ -1,3 +1,10 @@
+## Learning experience polish — December 28, 2026
+
+- Verified remote main f7fbfed against the local baseline, successful main quality; no open PRs. Production light and dark theme colors previously verified.
+- Geometry: 162 signed-prism targets, 162 Boolean cross-sections, 102 static model schedules; 7 public boundary tests and legacy/advanced regression passed. Public build: 45 pages, 507 internal links, 76 unified routes, ten projects, old v1 backup and storage guard.
+- Synthetic tests cover first-volume answers (including empty and nonfinite inputs), first-volume persistence, review due dates and successful rescheduling, v1 missing-field defaults and rejected invalid values, guided routing, exact concept/project links and light/dark contrast. Native CAD dimensions and user retention are not claims established by these tests.
+- Real browser test attempted; Playwright could not launch because installed Chromium/headless shell was missing. Candidate visual, responsive, keyboard and offline update verification remain pending. No actual learner data used, no deployment.
+
 ## White/blue visual polish — December 28, 2026
 
 - Baseline main b16e162; no open maintenance PRs; baseline main CI succeeded; production HTTP 200.

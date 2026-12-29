@@ -36,3 +36,7 @@ Merging a PR or passing CI is not approval to deploy. Every production deploymen
 ## Visitor tracking removal
 
 - Review the tracking-free release and initiate protected production deployment after CI. Close Workbench tabs and reopen to activate the new offline cache; do not reset learning progress or clear all site data. Confirm the public learning pages make only same-origin resource requests. Keep separate Search Console verification intact.
+
+## Learning experience release
+- Review the compact homepage/course flow, first-volume activity (not native CAD verification), review scheduling, collapsed curriculum and mobile drawing access. Validate the candidate using a real browser before release; owner initiates protected deployment after checks. No tracking, accounts or external integration added.
+- No open PRs were present at the baseline; retain merged PR history and validation sources.

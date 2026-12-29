@@ -1,3 +1,8 @@
+## P1 — Learning experience and repository polish
+
+- Review · Compact white-first homepage, original beginner model diagram, first-model volume checks, continue/resume, optional local spaced review, collapsible curriculum units, concise project links and mobile drawing access; retire redundant display helpers and stale visual-test assumptions.
+- Blocked · Candidate browser validation: Chromium executable absent locally; novice study and native CAD checks remain separate review gates.
+
 ## P1 — White/blue visual polish and redundant controls
 
 - Review · White/slate/blue interface; accessible theme token contrast, distinct reading/diagram/practice surfaces, simplified lesson controls, collapsed secondary tools, and single next-lesson footer. Synthetic checks across all 40 lessons pass.
