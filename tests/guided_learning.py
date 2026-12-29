@@ -45,17 +45,17 @@ with sync_playwright() as pw:
     assert page.locator('.hero-copy .primary').inner_text()=='Start here'
     page.locator('.hero-copy .primary').click()
     page.wait_for_function("route==='concept:C01'")
-    page.get_by_role('button',name='Try the practice exercise').click()
+    assert page.locator('button[data-section]').count()==1
+    page.get_by_role('button',name='Jump to practice').click()
     assert page.evaluate("document.activeElement.id==='lesson-practice'")
-    page.locator('#lesson-practice').get_by_role('button',name='Review this lesson').click()
-    assert page.evaluate("document.activeElement.id==='lesson-explanation'")
-    page.get_by_role('button',name='Try the practice exercise').click()
     practice=answer('practice')
-    practice.get_by_role('button',name='Continue to transfer check').click()
-    assert page.evaluate("document.activeElement.id==='lesson-transfer'")
+    assert practice.get_by_text('Practice complete.',exact=False).is_visible()
+    assert practice.locator('button[data-section]').count()==0
+    page.locator('#lesson-transfer').scroll_into_view_if_needed()
     transfer=answer('transfer')
     assert page.locator('.academy-titleline .academy-status').inner_text()=='Checked'
-    transfer.get_by_role('link',name='Next concept').click()
+    assert transfer.locator('a[href="#concept:C02"]').count()==0
+    page.locator('.academy-lessonfooter').get_by_role('link',name='Next concept').click()
     page.wait_for_function("route==='concept:C02'")
     open_route('learn')
     assert page.locator('.compact-lesson.is-next').count()==1
@@ -72,6 +72,7 @@ with sync_playwright() as pw:
     open_route('home')
     assert page.locator('.hero-copy .primary').get_attribute('href')=='#concept:C02'
     assert page.get_by_role('link',name='Resume last lesson').get_attribute('href')=='#concept:C06'
+    assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()")=='#ffffff'
     for width in (320,390,768,1440):
         page.set_viewport_size({'width':width,'height':900})
         for target in ('home','learn','unit:U1','concept:C01','project:P01','dashboard','search','bookmarks'):
@@ -79,6 +80,7 @@ with sync_playwright() as pw:
             if screens and target in ('home','learn','concept:C01'):
                 page.screenshot(path=str(screens/f'{target.replace(":","-")}-{width}.png'))
     page.evaluate("state.theme='dark';wbApplyTheme()")
+    assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()")=='#111827'
     open_route('learn');fit()
     if screens: page.screenshot(path=str(screens/'learn-dark.png'))
     assert not errors,errors

@@ -1,3 +1,10 @@
+## White and blue visual polish — December 28, 2026
+
+- Owner feedback: replace blended blue-green panels with white, neutral slate surfaces, navy text and a single strong blue for primary actions. Lighter navigation, more whitespace, clearer separators, blue brand mark, and matching dark-mode palette. Preserve meaningful green success, amber warnings and diagram reference colors.
+- Removed duplicate lesson jump bar, adjacent practice and transfer navigation, repeated explanation links and duplicate next-lesson actions from successful feedback. One unobtrusive jump to distant practice remains; a review link appears only after an incorrect answer, and one next/previous footer remains.
+- Combined bookmark, study guide and notes in an optional Lesson tools disclosure. Removed duplicated unit recommendation card and progress action when resume equals next. Preserved all lesson/project links, content, grading, preferences, local data and storage.
+- Added contrast checks for the shipped light and dark palettes and all-lesson regression assertions for navigation. Bumped offline cache. Automated checks passed; real browser executable unavailable.
+
 ## Guided learning experience — December 28, 2026
 
 - Addressed two community usability reports: simplify repetitive curriculum labels and descriptions, highlight the next unchecked concept, and make the beginner route explicit.

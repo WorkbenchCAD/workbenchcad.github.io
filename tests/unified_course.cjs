@@ -1,6 +1,19 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const site=path.resolve(process.argv[2]||'_site');
+// Check the exact shipped theme token pairs for readable text and controls (WCAG 2.1 AA).
+const css=fs.readFileSync(path.join(site,'style.css'),'utf8');
+function tokens(selector){const start=css.indexOf(selector+' {'),end=css.indexOf('}',start);assert.ok(start>=0);return Object.fromEntries([...css.slice(start,end).matchAll(/--([\w-]+):(#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3}))(?:;|\s)/g)].map(m=>[m[1],m[2]]))}
+function lum(hex){let h=hex.slice(1);if(h.length===3)h=[...h].map(x=>x+x).join('');return [0,2,4].map((i)=>{const x=parseInt(h.slice(i,i+2),16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0)}
+function contrast(a,b){let x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+for(const selector of [':root',':root[data-theme=dark]']){
+ const t=tokens(selector);
+ for(const [a,b,min] of [['text','bg',4.5],['muted','bg',4.5],['text','surface',4.5],['muted','surface',4.5],['navtext','nav',4.5],['accent','accentsoft',4.5],['accent','panel',4.5],['accent','surface',4.5],['good','success-soft',4.5],['control-line','panel',3]]){
+  assert.ok(contrast(t[a],t[b])>=min,selector+' '+a+'/'+b);
+ }
+ assert.ok(contrast('#fff',t.primary)>=4.5);assert.ok(contrast('#fff',t['primary-hover'])>=4.5);
+}
+assert.equal(tokens(':root').bg,'#ffffff');
 const nodes=new Map(),storage=new Map(),events=new Map();
 const el=s=>{if(!nodes.has(s))nodes.set(s,{innerHTML:'',textContent:'',style:{},classList:{remove(){},contains(){return false},toggle(){return false}},setAttribute(){},focus(){}});return nodes.get(s)};
 const ctx=vm.createContext({window:{addEventListener(){},scrollTo(){}},document:{querySelector:el,documentElement:{dataset:{}},body:{classList:{remove(){},toggle(){}}},addEventListener(k,f){events.set(k,f)}},location:{hash:''},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},setTimeout:()=>0,clearTimeout(){},confirm:()=>true,assert,console});
@@ -49,15 +62,31 @@ vm.runInContext(`
   assert.match(academyLearn(),/compact-lesson is-next" href="#concept:C01"/);
   assert.ok(!academyLearn().includes('Not started'));
   assert.ok(!academyLearn().includes(academyLesson('C02').goal));
-  assert.match(academyLessonPage('C01'),/data-section="lesson-practice"/);
-  assert.match(academyLessonPage('C01'),/data-section="lesson-explanation"/);
+  for(const l of ACADEMY_LESSONS){
+    const html=academyLessonPage(l.id);
+    assert.equal((html.match(/data-section="lesson-practice"/g)||[]).length,1,l.id);
+    assert.ok(!html.includes('data-section="lesson-transfer"')&&!html.includes('data-section="lesson-explanation"'),l.id);
+    assert.ok(!html.includes('Try the practice exercise')&&!html.includes('lesson-guide'),l.id);
+    assert.equal((html.match(/class="academy-lessonfooter"/g)||[]).length,1,l.id);
+    assert.equal((html.match(/data-kind="practice"/g)||[]).length,1,l.id);
+    assert.equal((html.match(/data-kind="transfer"/g)||[]).length,1,l.id);
+    assert.ok(html.includes('<summary>Lesson tools</summary>'));
+  }
+  assert.ok(!academyUnitPage('U1').includes('academy-recommendation'));
   function answerData(qs){const d={};qs.forEach((q,i)=>{if(q.kind==='multi'){d['q'+i+'_confirmed']='1';for(const j of q.answer)d['q'+i+'_'+j]='1'}else d['q'+i]=String(q.answer)});return d}
   const firstLesson=academyLesson('C01'),practiceResult={innerHTML:''},transferResult={innerHTML:''};
   academySubmit({dataset:{id:'C01',kind:'practice'},querySelector:()=>practiceResult},answerData(firstLesson.practice));
-  assert.match(practiceResult.innerHTML,/Continue to transfer check/);
+  assert.match(practiceResult.innerHTML,/Practice complete/);
+  assert.ok(!practiceResult.innerHTML.includes('data-section='));
+  const wrongResult={innerHTML:''};
+  academySubmit({dataset:{id:'C01',kind:'practice'},querySelector:()=>wrongResult},{});
+  assert.match(wrongResult.innerHTML,/data-section="lesson-explanation"/);
+  academySubmit({dataset:{id:'C01',kind:'practice'},querySelector:()=>practiceResult},answerData(firstLesson.practice));
   academySubmit({dataset:{id:'C01',kind:'transfer'},querySelector:()=>transferResult},answerData([firstLesson.transfer]));
   assert.equal(academyStatus(firstLesson),'Checked');
-  assert.match(transferResult.innerHTML,/href="#concept:C02">Next concept/);
+  assert.match(transferResult.innerHTML,/Concept checked/);
+  assert.ok(!transferResult.innerHTML.includes('Next concept')&&!transferResult.innerHTML.includes('data-section='));
+  assert.match(academyLessonPage('C01'),/href="#concept:C02">Next concept/);
   state.workspace.last='C01';
   assert.match(academyHome(),/href="#concept:C02">Continue learning/);
   assert.match(academyHome(),/href="#concept:C01">Resume last lesson/);

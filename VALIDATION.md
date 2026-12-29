@@ -1,3 +1,11 @@
+## White/blue visual polish — December 28, 2026
+
+- Baseline main b16e162; no open maintenance PRs; baseline main CI succeeded; production HTTP 200.
+- 162 geometry reference targets and Boolean checks; 102 legacy schedules; 7 build-boundary tests; all app JS syntax; legacy, advanced lab and assembly regression suites passed.
+- Clean build: 45 public pages, 547 internal links, 76 runtime routes; legacy import, backup, storage guards and support pages passed. No grading or geometry change.
+- New assertions: 24 light/dark contrast token pairs meet selected 4.5:1 text or 3:1 control targets; all 40 lesson pages have exactly one initial practice jump, no transfer/explanation jumps before an attempt, one lesson footer, both assessment forms, and an optional tools disclosure. Correct practice/transfer feedback has no redundant navigation; incorrect feedback links to its explanation. Unit review/project exact lesson links and subsequent recommendations remain tested.
+- Updated synthetic browser test for the natural scroll flow and both theme backgrounds. Playwright failed to launch because Chromium's executable is absent. Actual visual, viewport, keyboard and offline review remain pending; token contrast is not a full accessibility audit. No release or outreach performed.
+
 ## Guided learning experience — December 28, 2026
 
 - Baseline main 5b109a3, no open PRs returned, main quality workflow succeeded, production HTTP 200.

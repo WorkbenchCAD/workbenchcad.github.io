@@ -29,6 +29,8 @@ Nonurgent decisions are recorded here for one weekly review. Report possible fin
 
 | OA-18 | Review the guided learning PR after CI, run the focused browser test and inspect the beginner flow at all four widths; confirm optional projects and exact lesson links work before promoting. | Before guided learning release |
 
+| OA-19 | Review white/blue visual polish and simplified controls on desktop/mobile after checks; verify lesson tools, feedback, notes and bookmarks in a synthetic browser session. Owner alone initiates deployment. | Before visual polish release |
+
 Merging a PR or passing CI is not approval to deploy. Every production deployment, new external integration and potentially destructive operation requires specific owner approval. No separate external outreach messages, accounts, subscriptions or paid resources are authorized.
 
 ## Visitor tracking removal
