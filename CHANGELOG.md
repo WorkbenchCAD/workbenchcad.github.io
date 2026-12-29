@@ -1,3 +1,11 @@
+## Learning experience polish — December 28, 2026
+
+- Compact the homepage and show a first parametric block, with real reference model renders for later projects. Make the curriculum unit groups collapsible and the recommended unit open by default.
+- Add an optional 40 × 30 × 10 mm first model and changed-length volume check (12,000 and 15,000 mm³), using the existing C01 lesson and local progress. Record numerical completion only, not native CAD proficiency.
+- Reuse Review practice for missed questions and a local spaced review: one day after the first checked concept, seven days after successful review. Older checked concepts become eligible without rewriting their records. Restore older v1 backups unchanged except optional new fields defaulted.
+- Add optional answer explanations, reduce repeated progress prose and project UI, clarify full-size drawing access and static interactive links, remove unused helpers, duplicate styles and obsolete browser test assumptions. Retain dark mode, original question IDs, project data, privacy controls, host origin and protected release gates.
+- The latest merged PRs are preserved as history; no open PRs required closure. No tracking, outreach or deployment.
+
 ## White and blue visual polish — December 28, 2026
 
 - Owner feedback: replace blended blue-green panels with white, neutral slate surfaces, navy text and a single strong blue for primary actions. Lighter navigation, more whitespace, clearer separators, blue brand mark, and matching dark-mode palette. Preserve meaningful green success, amber warnings and diagram reference colors.

@@ -41,13 +41,13 @@ with sync_playwright() as pw:
         page.wait_for_function("route==='home'")
         page.locator('.featured-grid').scroll_into_view_if_needed()
         page.wait_for_function("Array.from(document.querySelectorAll('main img')).every(x=>x.complete&&x.naturalWidth>0)")
-        assert page.locator('.hero-model img').count()==1
-        assert page.locator('.featured-project img').count()==3
+        assert page.locator('.hero-model .starter-diagram').count()==1
+        assert page.locator('.featured-project img').count()==4
         assert page.locator('.academy-continue').count()==0
         page.evaluate('window.scrollTo(0,0)')
         if screens: page.screenshot(path=str(screens/f'home-{width}.png'),full_page=True)
     # Verify the selected model links and one interactive lesson.
-    page.locator('.hero-model').click()
+    page.locator('.featured-project[href="#project:P10"]').click()
     page.wait_for_function("route==='project:P10'")
     assert page.locator('.project-preview img').count()==1
     page.evaluate("location.hash='concept:C01'")
@@ -55,10 +55,10 @@ with sync_playwright() as pw:
     assert page.locator('.ad-svg').count()==1
     page.evaluate("state.academy.practice.C01=ACADEMY_LESSONS[0].practice.length;state.academy.transfer.C01=true;save();location.hash='home'")
     page.wait_for_function("route==='home'")
-    assert '1 / 40 concepts checked' in page.locator('.academy-continue').inner_text()
+    assert '1 of 40 concepts checked' in page.locator('.home-progress').inner_text()
     page.reload()
-    assert '1 / 40 concepts checked' in page.locator('.academy-continue').inner_text()
-    page.locator('#theme').click()
+    assert '1 of 40 concepts checked' in page.locator('.home-progress').inner_text()
+    page.evaluate("state.theme='dark';wbApplyTheme()")
     assert page.locator('html').get_attribute('data-theme')=='dark'
     if screens:page.screenshot(path=str(screens/'home-dark.png'),full_page=True)
     page.set_viewport_size({'width':390,'height':844})

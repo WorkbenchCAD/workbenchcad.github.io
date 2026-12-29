@@ -58,6 +58,19 @@ vm.runInContext(`
   // Guided route: start, feedback, checked lesson, next recommendation, exact lesson/project links.
   const guideBefore=state;state=defaults();
   assert.match(academyHome(),/href="#concept:C01">Start here/);
+  assert.match(academyHome(),/First build: a parametric block/);
+  assert.match(academyLessonPage('C01'),/data-form="starter-check"/);
+  assert.ok(!academyLessonPage('C02').includes('starter-check'));
+  assert.deepEqual(academyStarterGrade({original:'12000',updated:'15000'}),[true,true]);
+  assert.deepEqual(academyStarterGrade({original:'',updated:'Infinity'}),[false,false]);
+  const starterResult={innerHTML:''};
+  academyStarterSubmit({querySelector:()=>starterResult},{original:12000,updated:15000});
+  assert.equal(state.workspace.starterChecked,true);
+  assert.match(starterResult.innerHTML,/Saved locally/);
+  const legacy=defaults();delete legacy.workspace.reviewDue;delete legacy.workspace.starterChecked;
+  assert.deepEqual(validState(legacy).workspace,wbEmpty());
+  assert.throws(()=>wbRestore({...wbEmpty(),reviewDue:{C01:-1}}));
+  assert.throws(()=>wbRestore({...wbEmpty(),starterChecked:'yes'}));
   assert.equal((academyLearn().match(/compact-lesson is-next/g)||[]).length,1);
   assert.match(academyLearn(),/compact-lesson is-next" href="#concept:C01"/);
   assert.ok(!academyLearn().includes('Not started'));
@@ -84,6 +97,16 @@ vm.runInContext(`
   academySubmit({dataset:{id:'C01',kind:'practice'},querySelector:()=>practiceResult},answerData(firstLesson.practice));
   academySubmit({dataset:{id:'C01',kind:'transfer'},querySelector:()=>transferResult},answerData([firstLesson.transfer]));
   assert.equal(academyStatus(firstLesson),'Checked');
+  assert.ok(state.workspace.reviewDue.C01>Date.now());
+  assert.equal(wbDueLessons(state.workspace.reviewDue.C01-1).length,0);
+  assert.equal(wbDueLessons(state.workspace.reviewDue.C01)[0].id,'C01');
+  state.workspace.reviewDue.C01=0;
+  assert.match(wbReview(),/Refresh earlier concepts/);
+  const spacedResult={innerHTML:''},spacedButton={setAttribute(){}};
+  wbReviewSubmit({dataset:{key:'C01:review:0'},querySelector:s=>s==='button'?spacedButton:spacedResult},answerData([firstLesson.review]));
+  assert.match(spacedResult.innerHTML,/revisit this concept in a week/);
+  assert.equal(wbDueLessons().length,0);
+  assert.ok(state.workspace.reviewDue.C01>Date.now()+6*WB_DAY);
   assert.match(transferResult.innerHTML,/Concept checked/);
   assert.ok(!transferResult.innerHTML.includes('Next concept')&&!transferResult.innerHTML.includes('data-section='));
   assert.match(academyLessonPage('C01'),/href="#concept:C02">Next concept/);
