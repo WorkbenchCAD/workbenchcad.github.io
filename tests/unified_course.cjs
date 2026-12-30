@@ -164,7 +164,44 @@ vm.runInContext(`
   old.attempts=[{id:'test-1',exam:'WA1',date:'2026-12-26',results:Array.from({length:COURSE_COMPAT.exams[0].options.length},()=>({topic:'synthetic',prompt:'synthetic',correct:true,actual:'2',expected:'2',explanation:'synthetic'})),tol:1,reason:'submitted',minutes:1}];
   const imported=validState(old);assert.equal(imported.lessons.L01,true);assert.equal(imported.projectChecks['P01:A'],true);assert.equal(imported.records.B01.note,'synthetic');assert.equal(imported.attempts[0].score,100);assert.equal(Object.keys(imported.academy.practice).length,0);
   let p=COURSE_APPLICATIONS[0],r=p.states[0],f={dataset:{id:p.id,stage:'A'},querySelector(){return {textContent:''}}};applicationSubmit(f,{mass:r.mass,centroid:r.centroid,dimension:r.measurement});assert.equal(state.projectChecks['P01:A'],true);
-  const answers=Object.fromEntries(PLACEMENT.map(([,q],i)=>['q'+i,String(q.answer)]));const out={innerHTML:''};placementSubmit({querySelector:()=>out},answers);assert.ok(out.innerHTML.includes('12 / 12 correct'));
+  // Placement is an unscored diagnostic, with one visible step and no learning-record writes.
+  const placementHTML=academyPlacement();
+  assert.match(placementHTML,/Question 1 of 12/);
+  assert.equal((placementHTML.match(/data-placement-step="/g)||[]).length,12);
+  assert.equal((placementHTML.match(/data-placement-step="[0-9]+" hidden/g)||[]).length,11);
+  assert.match(placementHTML,/novalidate/);
+  assert.equal(PLACEMENT.filter(([,q])=>q.kind==='number').length,2);
+  for(const [id,q] of PLACEMENT){
+    assert.ok(academyUnit(id));
+    if(q.kind==='choice'){assert.equal(q.options.length,3);assert.equal(new Set(q.options).size,3);assert.ok(q.options[q.answer]);}
+  }
+  const answers=Object.fromEntries(PLACEMENT.map(([,q],i)=>['q'+i,String(q.answer)]));
+  assert.equal(placementAnswered(answers),12);
+  assert.equal(placementAnswered({q0:'99',q1:' ',q8:'Infinity'}),0);
+  assert.equal(placementAnswered({q0:'0',q1:'25'}),2);
+  const priorPlacement=JSON.stringify(state),priorPlacementStorage=localStorage.getItem('workbench-cad-v1');
+  const controls=new Map(),steps=PLACEMENT.map((_,i)=>({hidden:i!==0,querySelector:()=>({focus(){}})}));
+  const placementForm={dataset:{step:'0'},querySelectorAll:()=>steps,querySelector(key){if(!controls.has(key))controls.set(key,{innerHTML:'',textContent:'',focus(){}});return controls.get(key)},reset(){}};
+  placementAdvance(placementForm,{q0:answers.q0});
+  assert.equal(placementForm.dataset.step,'1');
+  assert.equal(steps.filter(x=>!x.hidden).length,1);assert.equal(steps[1].hidden,false);
+  assert.equal(controls.get('[data-placement-position]').textContent,'Question 2 of 12');
+  assert.equal(controls.get('[data-placement-answered]').textContent,'1 answered');
+  placementAction(placementForm,'back');assert.equal(placementForm.dataset.step,'0');
+  assert.equal(controls.get('[data-placement-action="back"]').disabled,true);
+  placementShowStep(placementForm,11);
+  assert.equal(controls.get('[data-placement-next]').textContent,'See recommended starting point');
+  placementAdvance(placementForm,answers);
+  assert.ok(controls.get('.academy-result').innerHTML.includes('12 / 12 correct'));
+  assert.equal(controls.get('[data-placement-flow]').hidden,true);
+  placementAction(placementForm,'restart');
+  assert.equal(placementForm.dataset.step,'0');assert.equal(controls.get('[data-placement-flow]').hidden,false);
+  assert.equal(controls.get('.academy-result').innerHTML,'');
+  const out={innerHTML:''};const missing={...answers};delete missing.q0;placementSubmit({querySelector:()=>out},missing);
+  assert.ok(out.innerHTML.includes('11 / 12 correct'));assert.ok(out.innerHTML.includes('Unanswered'));
+  assert.ok(out.innerHTML.includes('Recommended: start with Think in 3D'));
+  assert.equal(JSON.stringify(state),priorPlacement);
+  assert.equal(localStorage.getItem('workbench-cad-v1'),priorPlacementStorage);
 `,ctx);
 // Two independent tabs share only the synthetic progress store.
 function openTab(){

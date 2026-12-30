@@ -1,3 +1,9 @@
+## Placement-check feedback — December 29, 2026
+
+- Replace the long 12-question placement page with one question at a time, explicit position and answered count, Back/Next navigation and a clean retake. Allow blank answers rather than forcing guesses; unanswered questions recommend the same review as incorrect answers.
+- Rewrite ten multiple-choice items to test realistic CAD misconceptions in the same six units and retain the two numerical items, per-unit scoring, recommendation and local-only/non-mastery behavior. Show expected answers and explanations after completion.
+- Bump the coherent offline shell cache and extend synthetic and optional browser regression tests. Do not deploy automatically.
+
 ## Learning experience polish — December 28, 2026
 
 - Compact the homepage and show a first parametric block, with real reference model renders for later projects. Make the curriculum unit groups collapsible and the recommended unit open by default.

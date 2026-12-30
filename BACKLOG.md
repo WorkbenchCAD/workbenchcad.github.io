@@ -1,3 +1,8 @@
+## P2 — Placement-check usability and diagnostic quality
+
+- Review · Present one question at a time, a position indicator and answered count; backtracking retains answers in the current form and blanks count as review. Replace giveaway distractors with plausible CAD misconceptions. Explain results and permit a clean retake; no saved progress or mastery changes.
+- Blocked · Real candidate browser/keyboard and learner validation: automated synthetic route and grading tests pass, but Chromium is unavailable locally. Owner review and protected release remain required.
+
 ## P1 — Learning experience and repository polish
 
 - Review · Compact white-first homepage, original beginner model diagram, first-model volume checks, continue/resume, optional local spaced review, collapsible curriculum units, concise project links and mobile drawing access; retire redundant display helpers and stale visual-test assumptions.

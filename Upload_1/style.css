@@ -380,3 +380,15 @@ th {color:var(--text); background:var(--accentsoft)}
 .academy-button.text-link,.academy-hero .academy-button.text-link{border-color:transparent;background:transparent;color:var(--accent);padding:10px 7px;min-height:44px}
 .academy-button.text-link:hover{text-decoration:underline!important;text-underline-offset:4px}
 .lesson-complete{color:var(--good);font-weight:700}
+
+/* Placement check: a single visible question with explicit, accessible progress. */
+.placement-quiz{max-width:800px}
+.placement-status{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:14px;font-weight:650}
+.placement-progress{display:block;width:100%;height:10px;margin:10px 0 20px;accent-color:var(--primary)}
+.placement-quiz [data-placement-step][hidden],.placement-quiz [data-placement-flow][hidden]{display:none}
+.placement-quiz .academy-question{margin-top:0;padding-bottom:8px}
+.placement-hint{font-size:13px;color:var(--muted);margin:4px 0 18px}
+.placement-actions{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.placement-actions button{min-height:44px}
+.placement-actions button:disabled{opacity:.62;cursor:default}
+.placement-quiz .academy-result:focus{outline-offset:4px}
